@@ -127,7 +127,8 @@ const ldJson = JSON.stringify(graph(nodes)).replace(/</g, '\\u003c');
       </div>
       <div class="page-rail" aria-hidden="true"></div>
     </div>
-    {/* Menu inert-behind and card spotlight. Its hash is in the CSP (astro.config.mjs). */}
-    <script is:inline set:html={enhanceScript} />
+    {/* Menu inert-behind and card spotlight. Its hash is in the CSP (astro.config.mjs). A module, so it
+        doesn't block parsing: a classic script here made Firefox land deep links under the header. */}
+    <script is:inline type="module" set:html={enhanceScript} />
   </body>
 </html>

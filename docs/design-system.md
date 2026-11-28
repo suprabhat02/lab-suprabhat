@@ -450,7 +450,8 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   their own row under the brand. Without JavaScript the sheet still opens and
   closes natively.
 - **Inline scripts:** only `theme-inline.js` (in `<head>`) and
-  `enhance-inline.js` (end of `<body>`), each hashed into the CSP. Together they
+  `enhance-inline.js` (end of `<body>`, as an inline `type="module"` script so it
+  never blocks parsing), each hashed into the CSP. Together they
   must stay under 2.5 KB gzipped per page (`report-sizes.mjs`). Nothing else
   goes inline; anything bigger is a bundled script on the page that needs it.
 - Card spotlight: `[data-spotlight]` grids get a 240px accent radial under the
