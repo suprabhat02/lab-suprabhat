@@ -6,9 +6,14 @@ import sitemap from '@astrojs/sitemap';
 
 const site = 'https://lab.suprabhat-dev.com';
 
-// The pre-paint theme script is inlined by BaseLayout; its hash must be in the CSP.
-const themeScript = readFileSync(new URL('./src/scripts/theme-inline.js', import.meta.url), 'utf8');
-const themeScriptHash = `sha256-${createHash('sha256').update(themeScript).digest('base64')}`;
+// BaseLayout inlines these scripts byte for byte (?raw); each one's hash must be in the CSP.
+/** @param {string} file */
+function inlineScriptHash(file) {
+  const source = readFileSync(new URL(`./src/scripts/${file}`, import.meta.url), 'utf8');
+  return /** @type {`sha256-${string}`} */ (`sha256-${createHash('sha256').update(source).digest('base64')}`);
+}
+const themeScriptHash = inlineScriptHash('theme-inline.js');
+const enhanceScriptHash = inlineScriptHash('enhance-inline.js');
 
 /** Map each tool page to its `updatedAt` so the sitemap reflects the `tools` collection. */
 function toolLastModified() {
@@ -63,7 +68,7 @@ export default defineConfig({
         "manifest-src 'self'",
       ],
       scriptDirective: {
-        hashes: [/** @type {`sha256-${string}`} */ (themeScriptHash)],
+        hashes: [themeScriptHash, enhanceScriptHash],
       },
     },
   },

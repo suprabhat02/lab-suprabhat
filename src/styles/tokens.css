@@ -144,6 +144,7 @@
     --selection-bg: light-dark(#ffd1c6, #642114);
     /* Translucent accent washes; the contrast gate composites them over the surfaces they sit on. */
     --link-tint: color-mix(in oklab, var(--accent-vivid) 16%, transparent);
+    --shadow-sheet: 0 0 48px -12px color-mix(in oklab, black 45%, transparent);
     --shadow-card-hover: 0 12px 32px -14px color-mix(in oklab, var(--accent-vivid) 35%, transparent);
     --shadow-primary: inset 0 1px 0 color-mix(in oklab, white 25%, transparent), 0 1px 2px rgb(0 0 0 / 0.2);
     --glow-primary: 0 8px 24px -8px color-mix(in oklab, var(--accent-vivid) 55%, transparent);
@@ -310,7 +311,7 @@
     --textarea-min: 16rem;
     --pane-min: 22rem;
     --contender-min: 24rem;
-    --menu-width: 24rem;
+    --menu-width: 26rem;
     --table-min: 40rem;
     --audit-table-min: 42rem;
     --column-number: 4rem;
@@ -339,6 +340,7 @@
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --duration-fast: 150ms;
+    --duration-sheet: 240ms;
   }
 
   @media (width >= 40rem) {

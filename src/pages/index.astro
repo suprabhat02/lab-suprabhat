@@ -38,7 +38,7 @@ const tools = await getTools();
   <section class="section section-deferred" aria-labelledby="tools-title" data-tone="tint">
     <div class="wrap flow">
       <SectionHeader id="tools-title" title="Tools" icon="layout-grid" size="display" />
-      <ul class="tool-list tool-list-bento" role="list">
+      <ul class="tool-list tool-list-bento" role="list" data-spotlight>
         {tools.map((tool) => (
           <ToolCard tool={tool} />
         ))}

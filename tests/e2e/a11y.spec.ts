@@ -229,7 +229,7 @@ test('every button is a pill of at least 24px, and icon-only buttons are named',
       await expect(button).toHaveCSS('border-top-left-radius', '9999px');
     }
     // The .button-icon convention: no visible text, so it must carry a name.
-    for (const icon of await page.locator('.button-icon').all()) {
+    for (const icon of await page.locator('.button-icon:visible').all()) {
       await expect(icon, route).toHaveAccessibleName(/\S/);
     }
   }
@@ -386,34 +386,7 @@ test('home lists tools in learning order with one full-item link each', async ({
   await expect(page).toHaveURL(/\/specificity\/$/);
 });
 
-test('native mobile menu opens and closes by keyboard without scripting', async ({ browser }) => {
-  const context = await browser.newContext({
-    javaScriptEnabled: false,
-    viewport: { width: 320, height: 640 },
-  });
-  const page = await context.newPage();
-  try {
-    await page.goto('http://localhost:4322/playground/');
-    const summary = page.locator('.menu-summary');
-    const nav = page.locator('.site-nav');
-    await expect(nav).toBeHidden();
-    await summary.focus();
-    await page.keyboard.press('Enter');
-    await expect(nav).toBeVisible();
-    for (const link of await nav.locator('a').all()) {
-      const box = await link.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(24);
-      expect(box?.height).toBeGreaterThanOrEqual(24);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    await summary.focus();
-    await page.keyboard.press('Space');
-    await expect(nav).toBeHidden();
-    await expect(summary).toBeFocused();
-  } finally {
-    await context.close();
-  }
-});
+// The mobile menu is covered in nav.spec.ts.
 
 // ---------- Section rhythm, split layouts and bento (step 3) ----------
 

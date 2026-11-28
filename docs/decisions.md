@@ -234,11 +234,11 @@ All text pairs exceed 4.5:1, including small accent text; every border and focus
 pair exceeds 3:1. Surface differences are quiet grouping cues, not the sole
 indication of an interactive boundary.
 
-The workbench uses CSS sticky inputs from 64rem and a native navigation
-disclosure below 80rem, where the full five-link header no longer fits reliably.
-The header remains one row, so its sticky offset stays equal to `--header-height`.
-The menu opens and closes with Enter or Space on its summary; it is not a
-scripted popup.
+The workbench uses CSS sticky inputs from 64rem and, below 80rem, where the full
+five-link header no longer fits reliably, a native popover navigation sheet (it
+replaced the original `<details>` disclosure on 2026-11-28; see "Navigation sheet
+and inline enhancement" below). The header remains one row, so its sticky offset
+stays equal to `--header-height`.
 
 The specificity duel already compares side-by-side inputs. It keeps that layout
 and uses the shared workbench's stacked output variant for suggestions and tabs,
@@ -437,3 +437,17 @@ Step 3 of the redesign. These are the calls made while building it, with the rea
 - **Home link strip wording.** "Why this lab exists" and "More work on suprabhat-dev.com" are the brief's labels for the old "Read why this lab exists" and "see more work on" links. The lead keeps the two existing sentences.
 - **Ten section icons registered** (`book-open`, `flag`, `flask-conical`, `hammer`, `layout-grid`, `link`, `list-checks`, `package`, `shield-check`, `user`). They're Lucide icons through the existing per-icon imports; no new dependency.
 - **The footer stays outside the bands.** It isn't a `main` section; it keeps its own `--surface` and top border.
+
+## Navigation sheet and inline enhancement (2026-11-28)
+
+Step 4 of the redesign. The owner found the `<details>` dropdown "generic and old".
+
+- **Popover first.** The sheet is a `<div popover>` opened by `popovertarget` on the menu button. The browser does open, close, Esc, light dismiss (the backdrop, where the sheet doesn't fill the screen), the top layer and focus return, with or without JavaScript. A bundled dialog script would have broken the zero-bundled-JS budget on `/` and `/about/` for things the platform already does.
+- **One wrapper, a clean `nav`.** The popover wraps a sheet header (brand and close button), a tool-count eyebrow, the `<nav aria-label="Main">` and a footer. From 80rem, and wherever `:popover-open` isn't supported, the wrapper is `display: contents` and the sheet-only parts are hidden, so the nav is the same inline row as before and `.site-nav a` is still exactly the nav links. DOM order (brand, sheet, theme toggle, menu button) is the visual order at every width.
+- **Inline scripts get their own budget.** "Zero JS" on `/` and `/about/` always meant zero bundled JS (`external > 0` in `report-sizes.mjs`); the theme script was already inline. `src/scripts/enhance-inline.js` is inlined at the end of `<body>` the same way, hashed into the CSP by the same `inlineScriptHash()` helper in `astro.config.mjs`, and `report-sizes.mjs` now fails any page whose inline JS exceeds 2.5 KB gzipped. Theme plus enhance is 1.82 KB.
+- **What the script adds, and only that.** On open it makes every element outside the sheet's ancestor path `inert` (so Tab and screen readers stay in the sheet) and moves focus to the first link; on `beforetoggle` to closed it removes `inert` first, so the browser can return focus to the menu button; it closes an open sheet when the viewport reaches 80rem, where the sheet would otherwise be stuck in the top layer. Elements that were already inert are left alone.
+- **The card spotlight is back.** It was dropped in step 2 because it needed JS on zero-JS pages. Under the inline budget it costs a few hundred bytes: one delegated `pointermove` per `[data-spotlight]` grid, one `requestAnimationFrame` per frame, `--mx`/`--my` written through the CSSOM (allowed by the CSP, unlike style attributes). Only for `(hover: hover) and (pointer: fine)` without reduced motion. Until the script writes the variables the gradient is invalid and draws nothing, so without JS the cards keep the plain CSS hover.
+- **Category or description under each link.** It is CSS generated content from `data-meta` with empty alt text (`content: attr(data-meta) / ''`), so it isn't part of the link's accessible name or its text. Browsers without the alt-text syntax use the plain declaration above it.
+- **Per-tool nav icons fail soft.** `toolNavIcon()` maps slugs to icons and falls back to the category icon, so a new tool gets a sensible icon instead of a build error; the category icon map itself still fails closed.
+- **Header buttons stay at 2rem.** The menu button matches the theme toggle (`button-sm`, 32px), which passes WCAG 2.5.8 (24px). Sheet rows are 64px and the close button 44px.
+- **Fallback is checked by its rules.** Every engine under test supports the Popover API, so the e2e test reads the `@supports not selector(:popover-open)` rules and asserts they hide the menu button and lay the links out inline.

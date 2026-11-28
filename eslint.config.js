@@ -23,6 +23,7 @@ export default defineConfig(
         matchMedia: 'readonly',
         requestAnimationFrame: 'readonly',
         Element: 'readonly',
+        HTMLElement: 'readonly',
       },
     },
   },
@@ -36,7 +37,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/scripts/theme-inline.js'],
+    files: ['src/scripts/theme-inline.js', 'src/scripts/enhance-inline.js'],
     rules: { 'no-var': 'off', 'no-empty': 'off', '@typescript-eslint/no-unused-vars': 'off' },
   },
 );

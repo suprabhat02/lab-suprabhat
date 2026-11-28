@@ -6,6 +6,7 @@ import '../styles/layout.css';
 import '../styles/components.css';
 import '../styles/utilities.css';
 import themeScript from '../scripts/theme-inline.js?raw';
+import enhanceScript from '../scripts/enhance-inline.js?raw';
 import SkipLink from '../components/SkipLink.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -126,5 +127,7 @@ const ldJson = JSON.stringify(graph(nodes)).replace(/</g, '\\u003c');
       </div>
       <div class="page-rail" aria-hidden="true"></div>
     </div>
+    {/* Menu inert-behind and card spotlight. Its hash is in the CSP (astro.config.mjs). */}
+    <script is:inline set:html={enhanceScript} />
   </body>
 </html>

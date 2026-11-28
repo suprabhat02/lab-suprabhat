@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const KB = 1024;
-const budgets = { pageJs: 15 * KB, zeroJsPages: ['index.html', 'about/index.html'], css: 20 * KB };
+// zeroJsPages ship no bundled JS at all; inline scripts (theme, enhance) have their own budget.
+const budgets = {
+  pageJs: 15 * KB,
+  inlineJs: 2.5 * KB,
+  zeroJsPages: ['index.html', 'about/index.html'],
+  css: 20 * KB,
+};
 
 const gz = (file) => gzipSync(readFileSync(join(dist, file))).length;
 const fmt = (n) => `${(n / KB).toFixed(2)} KB`;
@@ -47,6 +53,7 @@ function staticGraph(entry, seen = new Set()) {
   return seen;
 }
 
+console.log(`  Inline JS budget: ${fmt(budgets.inlineJs)} per page`);
 for (const page of files.filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(join(dist, page), 'utf8');
   const srcs = [...html.matchAll(/<script[^>]+src="\/([^"]+\.js)"/g)].map((m) => m[1]);
@@ -59,7 +66,8 @@ for (const page of files.filter((f) => f.endsWith('.html'))) {
   const inlineGz = inline ? gzipSync(inline).length : 0;
   const total = external + inlineGz;
   const zeroJs = budgets.zeroJsPages.includes(page);
-  const over = zeroJs ? external > 0 : total > budgets.pageJs;
+  const overInline = inlineGz > budgets.inlineJs;
+  const over = overInline || (zeroJs ? external > 0 : total > budgets.pageJs);
   if (over) failed = true;
   console.log(
     `  page ${page.padEnd(26)} initial JS ${fmt(total).padStart(10)} (bundled ${fmt(external)}, inline ${fmt(inlineGz)})${over ? '  OVER BUDGET' : ''}`,
