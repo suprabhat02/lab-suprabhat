@@ -136,6 +136,20 @@ test('navigating from the open sheet lands on a page with the sheet closed', asy
   expect(await page.evaluate(() => document.querySelector<HTMLElement>('.site-main')?.inert)).toBe(false);
 });
 
+/**
+ * Animations with a perceptible duration. The reduced-motion override leaves 0.01ms transitions,
+ * which any engine can still report as running for a frame, so those are not counted.
+ */
+async function perceptibleAnimations(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.getAnimations().filter((animation) => {
+        const duration = Number(animation.effect?.getComputedTiming().duration ?? 0);
+        return duration > 1;
+      }).length,
+  );
+}
+
 test.describe('reduced motion', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -145,7 +159,7 @@ test.describe('reduced motion', () => {
       await page.goto(route);
       await page.waitForLoadState('load');
       await page.waitForTimeout(100);
-      expect(await page.evaluate(() => document.getAnimations().length), route).toBe(0);
+      expect(await perceptibleAnimations(page), route).toBe(0);
     }
     await page.goto('/');
     const winner = page.locator('.hero-panel:visible .hero-contender[data-winner]');
@@ -155,7 +169,7 @@ test.describe('reduced motion', () => {
     // Switching pairs is instant too; the global override leaves only 0.01ms transitions.
     await chip(page, 1).click();
     await page.waitForTimeout(50);
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(await perceptibleAnimations(page)).toBe(0);
   });
 });
 
