@@ -1,11 +1,11 @@
 ---
-// The same buildDuel call as the home hero, so the card can't disagree with it.
+// The same buildDuel call as the home hero's first pair, so the card can't disagree with it.
 import { buildDuel } from '../../lib/app/model';
-import { HERO_SELECTORS } from '../../lib/app/defaults';
+import { HERO_PAIRS } from '../../lib/app/defaults';
 import { calculate } from '../../lib/cascade/specificity';
 import { formatSpecificity } from '../../lib/cascade/math';
 
-const duel = buildDuel(HERO_SELECTORS, calculate);
+const duel = buildDuel(HERO_PAIRS[0].selectors, calculate);
 if (!duel.comparison) throw new Error('The specificity preview needs two valid selectors.');
 const winner = duel.comparison.effectiveWinner;
 ---

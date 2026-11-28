@@ -7,8 +7,9 @@ import { toolNavIcon, type IconName } from '../lib/icons';
 
 interface Props {
   path: string;
+  progress?: boolean;
 }
-const { path } = Astro.props;
+const { path, progress = false } = Astro.props;
 
 interface NavItem {
   href: string;
@@ -33,7 +34,7 @@ const links: NavItem[] = [
 const SHEET_ID = 'site-nav';
 ---
 
-<header class="site-header">
+<header class="site-header" data-progress={progress || undefined}>
   <div class="wrap site-header-inner">
     <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
       lab

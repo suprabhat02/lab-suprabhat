@@ -31,9 +31,21 @@ interface Props {
   /** This page's own schema.org nodes; the Person and the WebSite are added for every page. */
   jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
+  /** Draws the scroll-linked reading-progress bar under the header (long reading pages). */
+  progress?: boolean;
 }
 
-const { title, description, path, og, ogAlt, breadcrumbs = [], jsonLd = [], noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  og,
+  ogAlt,
+  breadcrumbs = [],
+  jsonLd = [],
+  noindex = false,
+  progress = false,
+} = Astro.props;
 const site = Astro.site ?? new URL('https://lab.suprabhat-dev.com');
 const canonical = new URL(path, site).href;
 const ogImage = new URL(`/og/${og}.png`, site).href;
@@ -119,7 +131,7 @@ const ldJson = JSON.stringify(graph(nodes)).replace(/</g, '\\u003c');
     <div class="page-shell">
       <div class="page-rail" aria-hidden="true"></div>
       <div class="page-column">
-        <SiteHeader path={path} />
+        <SiteHeader path={path} progress={progress} />
         <main class="site-main" id="main" tabindex="-1">
           <slot />
         </main>
