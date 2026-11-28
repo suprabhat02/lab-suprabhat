@@ -5,7 +5,7 @@ import ToolCard from '../components/ToolCard.astro';
 import HeroDuel from '../components/HeroDuel.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeader from '../components/SectionHeader.astro';
-import { HERO_SELECTORS } from '../lib/app/defaults';
+import { HERO_PAIRS } from '../lib/app/defaults';
 
 const tools = await getTools();
 ---
@@ -31,7 +31,7 @@ const tools = await getTools();
           device and with any assistive technology.
         </p>
       </div>
-      <HeroDuel selectors={HERO_SELECTORS} />
+      <HeroDuel pairs={HERO_PAIRS} />
     </div>
   </section>
 

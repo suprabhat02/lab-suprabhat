@@ -212,7 +212,13 @@ for (const theme of ['dark', 'light']) {
 test('fits a 320px viewport and has a working listing and OG image', async ({ page, request }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Accessible Name Wars', exact: true }).click();
+  const card = page.getByRole('link', { name: 'Accessible Name Wars', exact: true });
+  // Centred, the card has finished its scroll-linked settle, so the click lands where it's drawn.
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect
+    .poll(() => card.evaluate((el) => getComputedStyle(el.closest('.tool-item') ?? el).translate))
+    .toMatch(/^(none|0px)$/);
+  await card.click();
   await expect(page).toHaveURL(/\/accessible-name\/$/);
   await page.waitForLoadState('load');
   await page.evaluate(() => document.fonts.ready);

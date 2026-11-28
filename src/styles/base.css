@@ -34,6 +34,37 @@
     navigation: auto;
   }
 
+  /* Cross-document transitions: the header (view-transition-name in layout.css) holds still while
+     the page under it leaves upward and arrives from below. Names must be unique per page, or the
+     browser skips the transition; tests/e2e/motion.spec.ts checks every route. */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(site-header) {
+      animation: none;
+    }
+
+    ::view-transition-old(root) {
+      animation: page-out var(--duration-page) var(--ease-emphasis) both;
+    }
+
+    ::view-transition-new(root) {
+      animation: page-in var(--duration-page) var(--ease-emphasis) both;
+    }
+  }
+
+  @keyframes page-out {
+    to {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
   /* Font settings copied from tailwindcss.com. Optical size follows font-optical-sizing, not a fixed opsz. */
   :where(html) {
     accent-color: var(--accent-solid);

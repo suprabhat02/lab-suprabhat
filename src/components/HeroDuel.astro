@@ -1,40 +1,70 @@
 ---
-import { renderToString } from '../lib/view/h';
+import { renderToString, rich } from '../lib/view/h';
 import type { VNode } from '../lib/view/h';
 import { scoreView, verdictView } from '../lib/app/views';
 import { buildDuel } from '../lib/app/model';
 import { calculate } from '../lib/cascade/specificity';
+import type { HeroPair } from '../lib/app/defaults';
+import Icon from './Icon.astro';
 
 interface Props {
-  selectors: readonly [string, string];
+  pairs: readonly HeroPair[];
 }
-const { selectors } = Astro.props;
+const { pairs } = Astro.props;
+// components.css shows the checked pair's panel with one sibling-combinator rule per position.
+if (pairs.length < 1 || pairs.length > 3)
+  throw new Error(`The hero picker styles 1 to 3 pairs, not ${pairs.length}.`);
 // The real engine, at build time: the numbers on the home page can't drift from the tool's.
-const duel = buildDuel(selectors, calculate);
-if (!duel.comparison) throw new Error(`Hero duel needs two valid selectors: ${selectors.join(' vs ')}`);
-const winner = duel.comparison.effectiveWinner;
+const duels = pairs.map((pair) => {
+  const duel = buildDuel(pair.selectors, calculate);
+  if (!duel.comparison)
+    throw new Error(`Hero duel needs two valid selectors: ${pair.selectors.join(' vs ')}`);
+  return { pair, duel, winner: duel.comparison.effectiveWinner };
+});
 const html = (nodes: VNode[]) => nodes.map(renderToString).join('');
 ---
 
 <div class="hero-demo">
   <figure class="hero-duel" data-hero-duel>
-    <div class="hero-stage">
-      <div class="hero-panel">
-        <div class="contenders hero-contenders">
-          {duel.contenders.map((contender, index) => (
-            <div class="contender hero-contender" data-winner={index === winner || undefined}>
-              <p class="label">Selector {index + 1}</p>
-              <p>
-                <code class="hero-selector">{contender.input}</code>
-              </p>
-              <div class="score" set:html={html(scoreView(contender, index, duel))} />
+    {/* Radios, labels and the stage are siblings, so the checked radio picks its panel without :has(). */}
+    <fieldset class="hero-picker">
+      <legend class="hero-picker-legend">Try a pair</legend>
+      {duels.map(({ pair }, index) => (
+        <>
+          <input
+            class="hero-pair visually-hidden"
+            type="radio"
+            name="hero-pair"
+            id={`hero-pair-${index + 1}`}
+            value={index + 1}
+            checked={index === 0}
+          />
+          <label class="hero-chip" for={`hero-pair-${index + 1}`}>
+            <Icon name="check" size={16} class="hero-chip-check" />
+            <span set:html={html(rich(pair.label))} />
+          </label>
+        </>
+      ))}
+      <div class="hero-stage" aria-live="polite" data-hero-stage>
+        {duels.map(({ duel, winner }) => (
+          <div class="hero-panel">
+            <div class="contenders hero-contenders">
+              {duel.contenders.map((contender, index) => (
+                <div class="contender hero-contender" data-winner={index === winner || undefined}>
+                  <p class="label">Selector {index + 1}</p>
+                  <p>
+                    <code class="hero-selector">{contender.input}</code>
+                  </p>
+                  <div class="score" set:html={html(scoreView(contender, index, duel))} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <p class="hero-verdict" set:html={html(verdictView(duel))} />
+            <p class="hero-verdict" set:html={html(verdictView(duel))} />
+          </div>
+        ))}
       </div>
-    </div>
-    <figcaption>Which selector wins? Computed at build time.</figcaption>
+    </fieldset>
+    <figcaption>Which selector wins? Every pair is computed at build time.</figcaption>
   </figure>
   <p class="hero-demo-link">
     <a href="/specificity/">View the full tool</a>

@@ -337,10 +337,16 @@
     --og-border-width: 12;
     --font-og-family: Figtree;
     --focus-outline: var(--stroke-emphasis) solid var(--focus-ring);
+    /* Motion vocabulary (docs/design-system.md, Motion): nothing animates with other values. */
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-emphasis: cubic-bezier(0.2, 0, 0, 1);
     --duration-fast: 150ms;
     --duration-sheet: 240ms;
+    --duration-page: 280ms;
+    --duration-reveal: 600ms;
+    --reveal-distance: 1.5rem;
+    --shadow-header: 0 1px 12px -4px color-mix(in oklab, black 30%, transparent);
   }
 
   @media (width >= 40rem) {

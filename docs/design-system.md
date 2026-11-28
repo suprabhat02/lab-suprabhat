@@ -421,6 +421,24 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   count. Its caps are in em, because `ch` follows the fallback's "0": the h1 at
   11em (about 18ch) and the lede at 48em (about 75ch at 18px; in two columns the
   5/12 column is narrower, so the column sets the width).
+- **Hero pair picker.** `HERO_PAIRS` (`src/lib/app/defaults.ts`) holds three
+  labelled pairs; `HeroDuel.astro` builds a duel for each at build time and
+  throws if any is invalid. Above the stage, a `<fieldset>` with the visible
+  legend "Try a pair" holds three real radios (visually hidden), each followed by
+  its `.hero-chip` label: the `button-sm` look (32px pill, `--fill`, a 1px
+  `--border` ring, `--accent-border` ring on hover). Checked is `--accent-tint`,
+  an `--accent-border` ring, `--accent-text`, weight 600 and a check icon, so it
+  never relies on colour alone. The focus ring is the standard outline on the
+  chip, drawn on `:focus` because WebKit drops `:focus-visible` when arrow keys
+  move through a radio group. Radios, labels and the stage are siblings, so
+  `.hero-pair:nth-of-type(n):checked ~ .hero-stage > .hero-panel:nth-child(n)`
+  shows the matching panel without `:has()` or JavaScript; the others are
+  `display: none`, out of the accessibility tree. The stage is
+  `aria-live="polite"` (whether a `display` change is announced varies by
+  screen reader). Forced colors: chips get a `ButtonText` border, the checked
+  one a `Highlight` border (not a fill: some platforms' `HighlightText` on
+  `Highlight` is under 4.5:1). The picker styles at most three pairs; `HeroDuel.astro`
+  refuses more. The first pair is also the Specificity card preview.
 - **Forced colors.** The hatch, glow, hairlines and dot grid are hidden; seams
   become a real `CanvasText` rule; the hero stage and previews get real borders,
   and cards and panes keep theirs.
@@ -539,6 +557,7 @@ column, header first. DOM order is visual order.
   summary.
 - Hover and focus are as in Cards above. On fine pointers the preview also scales
   to 1.02 on hover; reduced motion removes it.
+- Each card settles the last `--reveal-distance` as it scrolls in (see Motion).
 - The tools index keeps plain cards without previews.
 
 ### Card previews
@@ -550,7 +569,8 @@ column, header first. DOM order is visual order.
   until it has one. A unit test checks the registry against the collection.
 - Every value a preview shows is computed at build time by the repo's own code,
   or is non-numeric illustration. Never hand-type a result.
-  - Specificity: `buildDuel(HERO_SELECTORS)`, the same call as the hero.
+  - Specificity: `buildDuel(HERO_PAIRS[0].selectors)`, the same call as the
+    hero's first pair.
   - Playground: `PLAYGROUND_SELECTOR` (the tool's starting selector) split into
     parts by `calculate()`, with the `.part` underlines and an ID / Class / Type
     legend.
@@ -568,6 +588,68 @@ column, header first. DOM order is visual order.
   the whole-card link still gets every click.
 - Forced colors: real borders, no dot grid, bars in `CanvasText` with the peak
   in `Highlight`.
+
+## Motion
+
+Motion is a layer on top of a finished, static page. Every rule below sits in
+`@media (prefers-reduced-motion: no-preference)`, and every scroll-linked one
+also in `@supports (animation-timeline: …)`, so reduced motion and browsers
+without scroll-driven animations (Firefox today) get the final state. The
+global override in `utilities.css` stays as the safety net.
+
+| Token               | Value                            | Use                                            |
+| ------------------- | -------------------------------- | ---------------------------------------------- |
+| `--duration-fast`   | 150ms                            | Hover and state transitions                    |
+| `--duration-sheet`  | 240ms                            | The navigation sheet                           |
+| `--duration-page`   | 280ms                            | Page transitions, the hero's ticks and winner  |
+| `--duration-reveal` | 600ms                            | Bento card settle (scaled to its scroll range) |
+| `--ease-standard`   | `cubic-bezier(0.4, 0, 0.2, 1)`   | Hover and state transitions                    |
+| `--ease-out`        | `cubic-bezier(0.2, 0.7, 0.2, 1)` | The sheet, the tool's numeral roll             |
+| `--ease-emphasis`   | `cubic-bezier(0.2, 0, 0, 1)`     | Page transitions, the hero load moment         |
+| `--reveal-distance` | 1.5rem                           | How far a bento card travels as it settles     |
+
+Rules:
+
+- Animate only `transform`, `translate`, `scale`, `opacity` and colour, never
+  `transition: all`. The header's shadow keeps its geometry and animates only
+  its colour.
+- **The opacity rule.** Nothing is ever below full opacity because the user
+  hasn't scrolled to it, or while the page loads. Axe and the contrast checks
+  run on whatever state the page is in, and find-in-page and print must see
+  everything. Scroll reveals use `translate` and `scale` only. The one opacity
+  fade is the page transition's snapshot of the old and new page.
+- At most one orchestrated load moment per page, ending within 900ms.
+
+Where motion is used:
+
+- **Page transitions** (`base.css`): cross-document View Transitions. The old
+  page fades out and rises 0.5rem, the new one fades in from 0.75rem below, over
+  `--duration-page` with `--ease-emphasis`. The header is its own group
+  (`view-transition-name: site-header`) with its group animation off, so it holds
+  still. View transition names must be unique per page or the browser skips the
+  transition; an e2e test checks every route.
+- **Home hero load moment** (`components.css`): both score triples settle in
+  column by column (IDs, classes, types, 60ms apart, a `--score-tick-offset`
+  translate), then the winner's border draws from `--border` to
+  `--accent-border` with a `scale` from 0.98, and "Wins" goes from `--text-muted`
+  to `--accent-text`. Done by 680ms. Choosing another pair replays it on the new
+  panel, because `display: none` restarts its animations.
+- **Header on scroll** (`layout.css`): over the first 8rem of scroll the bottom
+  rule goes from `--border-subtle` to `--border` and `--shadow-header` comes in.
+  The height never changes.
+- **Reading progress** on tool pages, About and Methodology (`progress` on
+  `BaseLayout`, `data-progress` on the header): a 2px `--accent-solid` bar over
+  the header's bottom rule, `scale: 0 1` to `1 1` on `scroll(root)`, growing
+  from the inline start (`transform-origin` has no logical keywords, so RTL swaps
+  it with `:dir(rtl)`). Decorative, absent in forced colors and when the header
+  stops being sticky below 32rem of height.
+- **Bento cards** (`components.css`): each card translates from
+  `--reveal-distance` to 0 on its `view()` timeline over `entry 0% entry 60%`.
+  A card that is only partly in view at load is still mid-settle; at 1440×900
+  and 390×844 the cards start below the fold, and an e2e test checks that any
+  card in view at load is in its final position.
+
+Nothing else gets scroll motion: no reveals on headings, paragraphs or sections.
 
 ## Adding a tool: ten steps
 

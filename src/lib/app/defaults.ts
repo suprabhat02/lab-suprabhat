@@ -1,7 +1,20 @@
 import type { AppInputs, ShareState } from '../cascade/share';
 
-/** The home hero duel and the Specificity card preview: one call, the same numbers. */
-export const HERO_SELECTORS = ['#nav .link', 'nav ul li a:hover'] as const;
+export interface HeroPair {
+  /** The chip label; backticks mark code. */
+  readonly label: string;
+  readonly selectors: readonly [string, string];
+}
+
+/**
+ * The home hero's pair picker. Each label's claim is checked against the engine in
+ * src/lib/__tests__/hero-pairs.test.ts. The first pair is also the Specificity card preview.
+ */
+export const HERO_PAIRS = [
+  { label: 'IDs vs classes', selectors: ['#nav .link', 'nav ul li a:hover'] },
+  { label: '`:where()` adds nothing', selectors: [':where(#nav) .link', 'nav .link'] },
+  { label: '`:is()` takes its strongest', selectors: [':is(#nav, .menu) a', '.menu .link a'] },
+] as const satisfies readonly [HeroPair, ...HeroPair[]];
 
 /** Selector Playground's starting selector, also split into parts by its card preview. */
 export const PLAYGROUND_SELECTOR = '#nav .link:hover > a::before';

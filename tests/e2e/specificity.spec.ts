@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { HERO_PAIRS } from '../../src/lib/app/defaults';
 import { buildDuel } from '../../src/lib/app/model';
 import { calculate } from '../../src/lib/cascade/specificity';
 
@@ -32,25 +33,38 @@ async function expectManualCopy(page: Page) {
 }
 
 test.describe('home hero duel', () => {
-  test('renders without JavaScript, with buildDuel numbers and a text winner label', async ({ browser }) => {
+  test('renders without JavaScript, and its radios switch between buildDuel results', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     try {
       await page.goto('http://localhost:4322/');
       const figure = page.locator('figure[data-hero-duel]');
-      await expect(figure.locator('figcaption')).toHaveText('Which selector wins? Computed at build time.');
-      const selectors = await figure.locator('.hero-selector').allTextContents();
-      expect(selectors).toHaveLength(2);
-      const duel = buildDuel(selectors, calculate);
-      if (!duel.comparison) throw new Error('The hero selectors must both be valid.');
-      for (const [index, contender] of duel.contenders.entries()) {
-        const card = figure.locator('.hero-contender').nth(index);
-        await expect(card.locator('.numeral')).toHaveText((contender.best?.value ?? []).map(String));
-        const won = index === duel.comparison.effectiveWinner;
-        await expect(card.locator('.outcome')).toHaveText(won ? 'Wins' : 'Loses');
-        if (won) await expect(card).toHaveAttribute('data-winner');
+      await expect(figure.locator('figcaption')).toHaveText(
+        'Which selector wins? Every pair is computed at build time.',
+      );
+      const picker = figure.getByRole('group', { name: 'Try a pair', exact: true });
+      await expect(picker.getByRole('radio')).toHaveCount(HERO_PAIRS.length);
+      await expect(picker.getByRole('radio').first()).toBeChecked();
+      for (const [pairIndex, pair] of HERO_PAIRS.entries()) {
+        const radio = picker.getByRole('radio', { name: pair.label.replace(/`/g, ''), exact: true });
+        await figure.locator(`label[for="${await radio.getAttribute('id')}"]`).click();
+        await expect(radio).toBeChecked();
+        const panel = figure.locator('.hero-panel').nth(pairIndex);
+        await expect(panel).toBeVisible();
+        await expect(figure.locator('.hero-panel:visible')).toHaveCount(1);
+        const selectors = await panel.locator('.hero-selector').allTextContents();
+        expect(selectors).toEqual([...pair.selectors]);
+        const duel = buildDuel(selectors, calculate);
+        if (!duel.comparison) throw new Error('The hero selectors must both be valid.');
+        for (const [index, contender] of duel.contenders.entries()) {
+          const card = panel.locator('.hero-contender').nth(index);
+          await expect(card.locator('.numeral')).toHaveText((contender.best?.value ?? []).map(String));
+          const won = index === duel.comparison.effectiveWinner;
+          await expect(card.locator('.outcome')).toHaveText(won ? 'Wins' : 'Loses');
+          if (won) await expect(card).toHaveAttribute('data-winner');
+        }
+        await expect(panel.locator('.hero-verdict')).toHaveText(duel.comparison.reason.replace(/`/g, ''));
       }
-      await expect(figure.locator('.hero-verdict')).toHaveText(duel.comparison.reason.replace(/`/g, ''));
       await expect(page.getByRole('link', { name: 'View the full tool', exact: true })).toHaveAttribute(
         'href',
         '/specificity/',

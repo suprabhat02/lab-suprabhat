@@ -266,6 +266,10 @@
       display: none;
     }
 
+    .site-header[data-progress]::after {
+      display: none;
+    }
+
     /* The seam becomes a real rule. */
     [data-tone]:has(+ [data-tone]) {
       border-block-end: var(--stroke-hairline) solid CanvasText;
@@ -314,10 +318,74 @@
     z-index: 10;
     background: var(--bg);
     border-block-end: var(--stroke-hairline) solid var(--border-subtle);
+    /* Its own view-transition group, held still while the page changes under it (base.css). */
+    view-transition-name: site-header;
 
     /* At high zoom levels a sticky bar would cover too much of the page. */
     @media (height < 32rem) {
       position: static;
+    }
+  }
+
+  /* Scroll-linked detail: colour and transform only, and only where the browser can link it to
+     scroll. Elsewhere the header keeps its resting look, and there is no progress bar. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      /* Over the first 8rem the rule darkens and a soft shadow comes in; the height never changes.
+         Longhands: the minifier folds a bare shorthand plus timeline into one declaration that
+         Chromium rejects. */
+      .site-header {
+        animation-name: header-settle;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 8rem;
+      }
+
+      /* Reading progress on long pages, drawn over the header's bottom rule. Decorative. */
+      @media (height >= 32rem) {
+        .site-header[data-progress]::after {
+          content: '';
+          position: absolute;
+          inset-inline: 0;
+          inset-block-end: calc(-1 * var(--stroke-hairline));
+          block-size: var(--stroke-emphasis);
+          background: var(--accent-solid);
+          /* transform-origin has no logical keywords, so the start edge is set per direction. */
+          transform-origin: left;
+          pointer-events: none;
+          animation-name: reading-progress;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: scroll(root);
+        }
+
+        .site-header[data-progress]:dir(rtl)::after {
+          transform-origin: right;
+        }
+      }
+    }
+  }
+
+  @keyframes header-settle {
+    from {
+      border-block-end-color: var(--border-subtle);
+      box-shadow: 0 1px 12px -4px transparent;
+    }
+
+    to {
+      border-block-end-color: var(--border);
+      box-shadow: var(--shadow-header);
+    }
+  }
+
+  @keyframes reading-progress {
+    from {
+      scale: 0 1;
+    }
+
+    to {
+      scale: 1 1;
     }
   }
 
