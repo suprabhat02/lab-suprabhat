@@ -22,7 +22,8 @@
       border-inline: var(--stroke-hairline) solid var(--pattern-fg);
       background-image: var(--hatch);
       background-size: 10px 10px;
-      background-attachment: fixed;
+      /* Never background-attachment: fixed. It takes scrolling off the compositor in Chromium, so
+         the whole viewport repaints on every scroll frame and a busy main thread stalls the scroll. */
     }
   }
 
@@ -266,6 +267,7 @@
       display: none;
     }
 
+    .site-header::before,
     .site-header[data-progress]::after {
       display: none;
     }
@@ -280,10 +282,46 @@
     }
   }
 
-  /* Below-the-fold sections: skip style and layout until they're near the viewport. */
+  /* Below-the-fold sections: skip style and layout until they're near the viewport.
+     The placeholder height must be close to the real one. When it's far off, the page grows by
+     thousands of pixels the moment the section renders mid-scroll: the scrollbar jumps and scrolling
+     feels stuck. Measured heights per width band; tests/e2e/scroll.spec.ts fails if any drifts more
+     than 15%, so update these when the content changes. `auto` then remembers the real size. */
   .section-deferred {
     content-visibility: auto;
     contain-intrinsic-size: auto var(--deferred-block);
+  }
+
+  .section-tools {
+    --deferred-block: 155rem;
+
+    @media (width >= 30rem) {
+      --deferred-block: 134rem;
+    }
+
+    @media (width >= 48rem) {
+      --deferred-block: 88rem;
+    }
+  }
+
+  .section-explainer {
+    --deferred-block: 800rem;
+
+    @media (width >= 22.5rem) {
+      --deferred-block: 690rem;
+    }
+
+    @media (width >= 30rem) {
+      --deferred-block: 575rem;
+    }
+
+    @media (width >= 48rem) {
+      --deferred-block: 540rem;
+    }
+
+    @media (width >= 64rem) {
+      --deferred-block: 470rem;
+    }
   }
 
   .prose {
@@ -320,6 +358,8 @@
     border-block-end: var(--stroke-hairline) solid var(--border-subtle);
     /* Its own view-transition group, held still while the page changes under it (base.css). */
     view-transition-name: site-header;
+    /* Contains the scroll-linked rule layer below, under the header's own content. */
+    isolation: isolate;
 
     /* At high zoom levels a sticky bar would cover too much of the page. */
     @media (height < 32rem) {
@@ -327,14 +367,24 @@
     }
   }
 
-  /* Scroll-linked detail: colour and transform only, and only where the browser can link it to
-     scroll. Elsewhere the header keeps its resting look, and there is no progress bar. */
+  /* Scroll-linked detail: opacity and transform only, so it runs on the compositor and never
+     repaints the page while scrolling. Only where the browser can link it to scroll; elsewhere the
+     header keeps its resting look, and there is no progress bar. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
-      /* Over the first 8rem the rule darkens and a soft shadow comes in; the height never changes.
+      /* Over the first 8rem a darker rule and a soft shadow fade in. They live on a decorative
+         layer whose only animated property is opacity; the header's height never changes.
          Longhands: the minifier folds a bare shorthand plus timeline into one declaration that
          Chromium rejects. */
-      .site-header {
+      .site-header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        inset-block-end: calc(-1 * var(--stroke-hairline));
+        z-index: -1;
+        border-block-end: var(--stroke-hairline) solid var(--border);
+        box-shadow: var(--shadow-header);
+        pointer-events: none;
         animation-name: header-settle;
         animation-timing-function: linear;
         animation-fill-mode: both;
@@ -369,13 +419,11 @@
 
   @keyframes header-settle {
     from {
-      border-block-end-color: var(--border-subtle);
-      box-shadow: 0 1px 12px -4px transparent;
+      opacity: 0;
     }
 
     to {
-      border-block-end-color: var(--border);
-      box-shadow: var(--shadow-header);
+      opacity: 1;
     }
   }
 

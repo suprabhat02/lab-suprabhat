@@ -611,8 +611,14 @@ global override in `utilities.css` stays as the safety net.
 Rules:
 
 - Animate only `transform`, `translate`, `scale`, `opacity` and colour, never
-  `transition: all`. The header's shadow keeps its geometry and animates only
-  its colour.
+  `transition: all`.
+- **Scroll-linked animations are stricter: `opacity` and transforms only.**
+  Those are the properties a scroll timeline can run on the compositor; colour
+  or `box-shadow` would repaint on every scroll frame. `tests/e2e/scroll.spec.ts`
+  reads each scroll-linked animation's keyframes and fails otherwise.
+- **Never `background-attachment: fixed`.** It moves scrolling to the main
+  thread in Chromium, so the whole viewport repaints per frame and a busy main
+  thread stalls the scroll. The same spec checks every route.
 - **The opacity rule.** Nothing is ever below full opacity because the user
   hasn't scrolled to it, or while the page loads. Axe and the contrast checks
   run on whatever state the page is in, and find-in-page and print must see
@@ -634,9 +640,10 @@ Where motion is used:
   `--accent-border` with a `scale` from 0.98, and "Wins" goes from `--text-muted`
   to `--accent-text`. Done by 680ms. Choosing another pair replays it on the new
   panel, because `display: none` restarts its animations.
-- **Header on scroll** (`layout.css`): over the first 8rem of scroll the bottom
-  rule goes from `--border-subtle` to `--border` and `--shadow-header` comes in.
-  The height never changes.
+- **Header on scroll** (`layout.css`): a decorative `::before` layer behind the
+  header's content carries the darker `--border` rule and `--shadow-header`, and
+  only its opacity goes from 0 to 1 over the first 8rem of scroll. The height
+  never changes; the layer is absent in forced colors.
 - **Reading progress** on tool pages, About and Methodology (`progress` on
   `BaseLayout`, `data-progress` on the header): a 2px `--accent-solid` bar over
   the header's bottom rule, `scale: 0 1` to `1 1` on `scroll(root)`, growing
