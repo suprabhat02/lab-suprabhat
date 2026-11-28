@@ -27,7 +27,7 @@
     }
   }
 
-  /* Full-bleed 1px rules above and below a row; .page-shell clips them to the viewport. */
+  /* Full-bleed hairline rules above and below a row; .page-shell clips them to the viewport. */
   .hairlines {
     position: relative;
 
@@ -124,7 +124,7 @@
 
       &:hover {
         text-decoration-line: underline;
-        text-decoration-thickness: var(--stroke-hairline);
+        text-decoration-thickness: var(--underline-thickness);
       }
     }
   }

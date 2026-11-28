@@ -13,6 +13,7 @@ export const ICON_NAMES = [
   'check',
   'chevron-right',
   'copy',
+  'file-search',
   'flag',
   'flask-conical',
   'hammer',
@@ -22,14 +23,13 @@ export const ICON_NAMES = [
   'list-checks',
   'menu',
   'moon',
-  'mouse-pointer-click',
   'package',
   'plus',
-  'scan-search',
   'shield-check',
   'sun',
   'swords',
   'tag',
+  'text-cursor-input',
   'user',
   'x',
 ] as const;
@@ -44,13 +44,15 @@ export const CATEGORY_ICONS = {
 } as const satisfies Record<ToolCategory, IconName>;
 
 /**
- * The navigation sheet's icon for each tool, by slug. A tool missing here falls back to its
- * category icon, so a new tool never breaks the build or the menu.
+ * Each tool's own icon, by slug, shared by the navigation sheet and the tool cards so both show the
+ * same mark. Each says what the tool does: selectors that fight, a selector being typed, a stylesheet
+ * searched, the label that names an element. A tool missing here falls back to its category icon,
+ * so a new tool never breaks the build or the menu.
  */
 const TOOL_NAV_ICONS: Readonly<Record<string, IconName>> = {
   specificity: 'swords',
-  playground: 'mouse-pointer-click',
-  'stylesheet-audit': 'scan-search',
+  playground: 'text-cursor-input',
+  'stylesheet-audit': 'file-search',
   'accessible-name': 'tag',
 };
 

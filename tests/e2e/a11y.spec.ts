@@ -2,6 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+/** A length token's value as the page resolves it, so stroke assertions follow the token ladder. */
+const strokeToken = (page: Page, token: string) =>
+  page.evaluate((t) => getComputedStyle(document.documentElement).getPropertyValue(t).trim(), token);
+
 const ROUTES = [
   '/',
   '/specificity/',
@@ -152,7 +156,9 @@ test('header exposes every tool and marks the current page', async ({ page }) =>
     // The current page is marked by weight and an accent bar, not colour alone; nav links have no underline.
     expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('600');
     expect(await current.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
-    expect(await current.evaluate((el) => getComputedStyle(el).borderBlockEndWidth)).toBe('2px');
+    expect(await current.evaluate((el) => getComputedStyle(el).borderBlockEndWidth)).toBe(
+      await strokeToken(page, '--stroke-emphasis'),
+    );
   }
 });
 
@@ -186,7 +192,8 @@ test('selection and focus-ring tokens resolve to the accent palette in both them
       const style = getComputedStyle(el);
       return { color: style.outlineColor, width: style.outlineWidth, offset: style.outlineOffset };
     });
-    expect(outline).toEqual({ color: expected[theme].focus, width: '2px', offset: '2px' });
+    const emphasis = await strokeToken(page, '--stroke-emphasis');
+    expect(outline).toEqual({ color: expected[theme].focus, width: emphasis, offset: emphasis });
   }
 });
 
@@ -314,7 +321,8 @@ test('tool cards: accent border, shadow and arrow on hover; focus gets the colou
   await page.goto('/');
   const card = page.locator('.tool-item').first();
   const arrow = card.locator('.tool-arrow');
-  await expect(card.locator('.tool-category svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(card.locator('.tool-icon svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(card.locator('.tool-category')).toBeVisible();
   await expect(arrow).toHaveCSS('opacity', '0.6');
   const accentBorder = await card.evaluate((el) => {
     const probe = document.createElement('span');
@@ -355,7 +363,7 @@ test('selected, current and pressed states have a non-colour indicator in dark m
     const style = getComputedStyle(el);
     return { weight: style.fontWeight, border: style.borderBlockEndWidth };
   });
-  expect(tabStyle).toEqual({ weight: '600', border: '3px' });
+  expect(tabStyle).toEqual({ weight: '600', border: await strokeToken(page, '--stroke-focus') });
   for (const name of ['Add selector', 'Compare selectors']) {
     const button = page.getByRole('button', { name, exact: true });
     await button.hover();

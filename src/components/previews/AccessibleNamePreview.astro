@@ -10,7 +10,14 @@ const { name } = result.value;
 ---
 
 <div class="preview-rows">
-  <code class="preview-chip">{html}</code>
+  <code class="preview-chip">
+    {html.split(' ').map((token, index) => (
+      <>
+        {index > 0 && ' '}
+        <span class="preview-token">{token}</span>
+      </>
+    ))}
+  </code>
   <div class="preview-row" data-current>
     <span class="preview-label">Name</span>
     <span class="preview-score">“{name.value}”</span>

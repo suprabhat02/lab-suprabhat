@@ -22,75 +22,73 @@
   unicode-range: U+0100-0130, U+0132-0151, U+0154-024F;
 }
 
-/* IBM's own split files, unmodified (Plex is a Reserved Font Name); ranges are IBM's.
-   No local(): an installed copy may be a version without ss02 and zero. */
+/* Geist Mono (OFL-1.1) from Fontsource, unmodified; unicode ranges are Fontsource's. An upright #,
+   a slashed zero and no slab serifs keep selectors and scores clear at small sizes. */
+
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-Regular-Latin1.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-400-normal.woff2') format('woff2');
   unicode-range:
-    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A,
-    U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-Regular-Latin2.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-ext-400-normal.woff2') format('woff2');
   unicode-range:
-    U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF,
-    U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE,
-    U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-Medium-Latin1.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-500-normal.woff2') format('woff2');
   unicode-range:
-    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A,
-    U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-Medium-Latin2.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-ext-500-normal.woff2') format('woff2');
   unicode-range:
-    U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF,
-    U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE,
-    U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-SemiBold-Latin1.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-600-normal.woff2') format('woff2');
   unicode-range:
-    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A,
-    U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-SemiBold-Latin2.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-ext-600-normal.woff2') format('woff2');
   unicode-range:
-    U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF,
-    U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE,
-    U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Metric-matched fallbacks live in fonts.generated.css (scripts/font-fallbacks.mjs). */
@@ -109,9 +107,10 @@
     --fill-hover: light-dark(#eee9e6, #221f1d);
     --fill-active: light-dark(#e5dfdb, #2a2624);
     /* Decorative: hatched rails, full-bleed hairlines and the hero stage outline. */
+    /* At 2px these read twice as strong as the old 1px lines, so the alphas are lower. */
     --pattern-fg: light-dark(
-      color-mix(in oklab, #1c1714 5%, transparent),
-      color-mix(in oklab, white 10%, transparent)
+      color-mix(in oklab, #1c1714 7%, transparent),
+      color-mix(in oklab, white 7%, transparent)
     );
     --border-subtle: var(--pattern-fg);
     --hatch: repeating-linear-gradient(
@@ -121,7 +120,7 @@
       transparent 0,
       transparent 50%
     );
-    --border: light-dark(#d2cbc6, #403b37);
+    --border: light-dark(#d9d1cc, #332e2b);
     --border-strong: light-dark(#78706a, #8c847f);
     --border-control-on-fill: light-dark(#78706a, #8c847f);
     --text: light-dark(#1c1714, #f0ecea);
@@ -184,9 +183,15 @@
     --radius-inline: 4px;
     --radius-focus: 2px;
     --radius-pill: 9999px;
-    --stroke-hairline: 1px;
-    --stroke-emphasis: 2px;
-    --stroke-focus: 3px;
+    /* Lines. The owner found 1px borders thin and uneven, so the lightest line is 2px and the ladder
+       stays strictly increasing (hairline < emphasis < focus). The border colours are softer to match. */
+    --stroke-hairline: 2px;
+    --stroke-emphasis: 3px;
+    --stroke-focus: 4px;
+    /* Underlines are type, not lines: running-text links stay 1px (2px read as heavy), and the
+       selector anatomy markers (ID / class / type) are 2px with room below the glyphs. */
+    --underline-thickness: 1px;
+    --marker-thickness: 2px;
     /* State indicators (selector anatomy); running-text links use --link-underline-offset. */
     --underline-offset: 0.2em;
     --link-underline-offset: 3px;
@@ -198,10 +203,10 @@
       'Inter Variable', 'Inter Variable Fallback: Arial', 'Inter Variable Fallback: Segoe UI',
       'Inter Variable Fallback: Helvetica', system-ui, sans-serif;
     --font-mono:
-      'IBM Plex Mono', 'IBM Plex Mono Fallback: Consolas', 'IBM Plex Mono Fallback: Menlo',
-      'IBM Plex Mono Fallback: Courier New', ui-monospace, monospace;
+      'Geist Mono', 'Geist Mono Fallback: Consolas', 'Geist Mono Fallback: Menlo',
+      'Geist Mono Fallback: Courier New', ui-monospace, monospace;
     --font-features-sans: 'cv02', 'cv03', 'cv04', 'cv11';
-    --font-features-mono: 'ss02', 'zero';
+    --font-features-mono: normal;
     /* Deprecated for one release; remove in the release after the design-system release. */
     --font: var(--font-sans);
     --font-prose: var(--font-sans);

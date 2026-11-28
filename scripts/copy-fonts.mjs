@@ -1,5 +1,5 @@
 // Writes the self-hosted fonts into public/fonts/ and removes stale files.
-// Inter is subset from the official rsms build; IBM Plex Mono is copied unmodified (Reserved Font Name).
+// Inter is subset from the official rsms build; Geist Mono is copied unmodified from Fontsource.
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { create } from 'fontkitten';
 import subsetFont from 'subset-font';
@@ -89,20 +89,12 @@ for (const [file, ranges] of /** @type {const} */ ([
   served.add(file);
 }
 
-const plex = new URL('@ibm/plex-mono/fonts/split/woff2/', modules);
-for (const weight of ['Regular', 'Medium', 'SemiBold']) {
-  for (const subset of ['Latin1', 'Latin2']) {
-    const file = `IBMPlexMono-${weight}-${subset}.woff2`;
-    const source = new URL(file, plex);
-    const features = new Set(
-      create(readFileSync(source)).GSUB.featureList.map((/** @type {{ tag: string }} */ f) => f.tag),
-    );
-    // zero only changes the digit 0, which IBM ships in Latin1; ss02 is in both files.
-    const missing = (subset === 'Latin1' ? ['ss02', 'zero'] : ['ss02']).filter(
-      (feature) => !features.has(feature),
-    );
-    if (missing.length) throw new Error(`${file} has no ${missing.join(', ')}.`);
-    copyFileSync(source, new URL(file, to));
+// Geist Mono from Fontsource, copied unmodified: Latin and Latin Extended files per weight.
+const geist = new URL('@fontsource/geist-mono/files/', modules);
+for (const weight of [400, 500, 600]) {
+  for (const subset of ['latin', 'latin-ext']) {
+    const file = `geist-mono-${subset}-${weight}-normal.woff2`;
+    copyFileSync(new URL(file, geist), new URL(file, to));
     served.add(file);
   }
 }
@@ -110,7 +102,7 @@ for (const weight of ['Regular', 'Medium', 'SemiBold']) {
 // OFL-1.1 requires the licence to travel with the fonts.
 for (const [from, file] of [
   ['inter-ui/LICENSE.txt', 'LICENSE-Inter.txt'],
-  ['@ibm/plex-mono/LICENSE.txt', 'LICENSE-IBM-Plex.txt'],
+  ['@fontsource/geist-mono/LICENSE', 'LICENSE-Geist-Mono.txt'],
 ]) {
   copyFileSync(new URL(from, modules), new URL(file, to));
   served.add(file);

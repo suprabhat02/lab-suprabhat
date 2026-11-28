@@ -3,6 +3,10 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { HERO_PAIRS } from '../../src/lib/app/defaults';
 
+/** A length token's value as the page resolves it, so stroke assertions follow the token ladder. */
+const strokeToken = (page: Page, token: string) =>
+  page.evaluate((t) => getComputedStyle(document.documentElement).getPropertyValue(t).trim(), token);
+
 const ROUTES = [
   '/',
   '/specificity/',
@@ -61,7 +65,7 @@ test.describe('hero pair picker', () => {
     await expect(page.locator('#hero-pair-2')).toBeFocused();
     await expect(page.locator('.hero-panel').nth(1)).toBeVisible();
     await expect(chip(page, 1)).toHaveCSS('outline-style', 'solid');
-    await expect(chip(page, 1)).toHaveCSS('outline-width', '2px');
+    await expect(chip(page, 1)).toHaveCSS('outline-width', await strokeToken(page, '--stroke-emphasis'));
     for (const [index] of HERO_PAIRS.entries()) {
       const box = await chip(page, index).boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(24);
