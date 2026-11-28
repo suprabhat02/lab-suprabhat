@@ -337,11 +337,11 @@ test('tool cards: accent border, shadow and arrow on hover; focus gets the colou
   await card.locator('.tool-title a').focus();
   await expect(card).toHaveCSS('border-top-color', accentBorder);
   await expect(card).toHaveCSS('transform', 'none');
-  // The whole-card link overlay still takes the click.
-  await card.scrollIntoViewIfNeeded();
+  // The whole-card link overlay still takes the click. Focusing the link starts a smooth scroll, so
+  // let Playwright wait until the card is stable instead of clicking coordinates read mid-scroll.
   const box = await card.boundingBox();
   if (!box) throw new Error('Missing tool card.');
-  await page.mouse.click(box.x + box.width - 12, box.y + box.height - 12);
+  await card.click({ position: { x: box.width - 12, y: box.height - 12 } });
   await expect(page).toHaveURL(/\/specificity\/$/);
 });
 
