@@ -427,6 +427,37 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
 - Every grid track uses `minmax(0, …)`. Workbenches keep their own tracks, at
   full width; their paragraphs still keep `--measure`.
 
+### Navigation
+
+- **From 80rem:** an inline row of `.nav-link`s between the brand and the theme
+  toggle: no underline, a pill on hover, and the current page in weight 600 with
+  a 2px `--accent-solid` bar under it.
+- **Below 80rem:** a native popover sheet (`.nav-sheet`, `popover`), opened by
+  the `.menu-button` (`button-secondary button-sm`) with `popovertarget`. It is
+  `min(--menu-width, 100vi)` wide (26rem), full height, from the inline end,
+  on `--surface-overlay` with a 1px `--border` edge and `--shadow-sheet`, over
+  a blurred 72% `--bg` backdrop. Inside: the brand and a 44px close button, a
+  hatched strip, a mono tool-count eyebrow in `--accent-text`, the links as
+  64px rows (an `--accent-tint` icon chip, the label, the category or a short
+  description from `data-meta`, a chevron), a rule before About, and a
+  `--surface` footer with the slogan and two existing links. The current page
+  gets weight 600 and a 2px `--accent-solid` bar on the inline-start edge.
+- **Motion:** the sheet slides in over `--duration-sheet` (240ms, `--ease-out`)
+  with `@starting-style` and `allow-discrete`; links follow 30ms apart. With
+  reduced motion it fades, at most. The page behind doesn't scroll while it is
+  open (`:root:has(.nav-sheet:popover-open) { overflow: clip }`).
+- **Without the Popover API** the menu button is hidden and the links wrap on
+  their own row under the brand. Without JavaScript the sheet still opens and
+  closes natively.
+- **Inline scripts:** only `theme-inline.js` (in `<head>`) and
+  `enhance-inline.js` (end of `<body>`, as an inline `type="module"` script so it
+  never blocks parsing), each hashed into the CSP. Together they
+  must stay under 2.5 KB gzipped per page (`report-sizes.mjs`). Nothing else
+  goes inline; anything bigger is a bundled script on the page that needs it.
+- Card spotlight: `[data-spotlight]` grids get a 240px accent radial under the
+  pointer on fine pointers (`.tool-item::before`, behind the content,
+  `pointer-events: none`); none in forced colors or with reduced motion.
+
 ### Tone bands and seams
 
 - Every direct child of `main` is a band with `data-tone="plain"` (`--bg`) or

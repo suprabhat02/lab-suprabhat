@@ -321,12 +321,18 @@
     }
   }
 
+  /* Brand first; everything after it packs to the inline end. DOM order is brand, nav sheet, theme
+     toggle, menu button, and that is also the visual order at every width. */
   .site-header-inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-xs);
     min-block-size: var(--header-height);
+
+    & > .brand {
+      margin-inline-end: auto;
+    }
   }
 
   .site-nav {
@@ -336,49 +342,42 @@
     gap: 0 var(--space-xs);
   }
 
-  .site-menu {
-    margin-inline-start: auto;
-    position: relative;
+  /* Inline row: from 80rem, and wherever the Popover API is missing. The sheet wrapper drops out of
+     the box tree, so the nav sits in the header row and the sheet-only parts are hidden. */
+  @media (width >= 80rem) {
+    .nav-sheet {
+      display: contents;
+    }
   }
 
-  .menu-summary {
-    min-block-size: var(--control-size);
-    align-content: center;
-    padding-inline: var(--space-xs);
-    border: var(--stroke-hairline) solid var(--border-control-on-fill);
-    border-radius: var(--radius-control);
-    background: var(--fill);
-    cursor: pointer;
-  }
+  @supports not selector(:popover-open) {
+    .nav-sheet {
+      display: contents;
+    }
 
-  @media (width < 80rem) {
-    .site-menu .site-nav {
-      position: absolute;
-      inset-block-start: calc(100% + var(--space-xs));
-      inset-inline-end: 0;
-      inline-size: min(var(--menu-width), 100vi - 2 * var(--gutter) - 3 * var(--space-l));
-      max-block-size: calc(100dvh - var(--header-height) - var(--space-m));
-      overflow: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      padding: var(--space-xs);
-      border: var(--stroke-hairline) solid var(--border-subtle);
-      border-radius: var(--radius-control);
-      background: var(--surface-overlay);
+    /* Without the sheet the links wrap onto their own row under the brand. */
+    @media (width < 80rem) {
+      .site-nav {
+        order: 1;
+        flex-basis: 100%;
+        padding-block-end: var(--space-2xs);
+      }
     }
   }
 
   @media (width >= 80rem) {
-    @supports selector(::details-content) {
-      .site-menu::details-content {
-        display: block;
-        content-visibility: visible;
-      }
+    .nav-sheet-head,
+    .nav-sheet-eyebrow,
+    .nav-sheet-foot {
+      display: none;
+    }
+  }
 
-      .menu-summary {
-        display: none;
-      }
+  @supports not selector(:popover-open) {
+    .nav-sheet-head,
+    .nav-sheet-eyebrow,
+    .nav-sheet-foot {
+      display: none;
     }
   }
 

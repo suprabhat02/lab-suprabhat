@@ -70,7 +70,7 @@ const jsonLd = [
             eyebrow={`${category.tools.length} ${category.tools.length === 1 ? 'tool' : 'tools'}`}
           />
         </div>
-        <ul class="tool-list split-body" role="list">
+        <ul class="tool-list split-body" role="list" data-spotlight>
           {category.tools.map((tool) => (
             <ToolCard tool={tool} variant="index" />
           ))}

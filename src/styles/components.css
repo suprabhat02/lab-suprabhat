@@ -73,6 +73,370 @@
     }
   }
 
+  /* The menu button only exists for the sheet. Two classes, so it outranks .button's display,
+     which comes later in this layer. */
+  @media (width >= 80rem) {
+    .site-header .menu-button {
+      display: none;
+    }
+  }
+
+  @supports not selector(:popover-open) {
+    .site-header .menu-button {
+      display: none;
+    }
+  }
+
+  /* Sheet-only parts of a nav link: hidden in the inline row. */
+  .nav-chip,
+  .nav-chevron {
+    display: none;
+  }
+
+  /* ---------- Navigation sheet (below 80rem, where the Popover API exists) ---------- */
+
+  @supports selector(:popover-open) {
+    @media (width < 80rem) {
+      /* The popover UA styles centre it with margin: auto and draw a border; this replaces them. */
+      .nav-sheet {
+        position: fixed;
+        inset-block: 0;
+        inset-inline: auto 0;
+        display: flex;
+        flex-direction: column;
+        inline-size: min(var(--menu-width), 100vi);
+        block-size: 100dvh;
+        max-block-size: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-inline-start: var(--stroke-hairline) solid var(--border);
+        background: var(--surface-overlay);
+        color: var(--text);
+        box-shadow: var(--shadow-sheet);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        &:not(:popover-open) {
+          display: none;
+        }
+
+        /* Decorative. ::backdrop inherits custom properties only in newer engines, hence the
+           fallbacks; the sheet works without the blur. */
+        &::backdrop {
+          background: color-mix(in oklab, var(--bg, #0c0a09) 72%, transparent);
+          backdrop-filter: blur(6px);
+        }
+      }
+
+      /* Page behind an open sheet doesn't scroll. clip, not hidden, as elsewhere. */
+      :root:has(.nav-sheet:popover-open) {
+        overflow: clip;
+      }
+
+      .nav-sheet-head {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-xs);
+        min-block-size: var(--header-height);
+        padding-inline: var(--space-m) var(--space-s);
+        border-block-end: var(--stroke-hairline) solid var(--border-subtle);
+        background: var(--surface-overlay);
+
+        /* The rails' hatch, as a thin strip under the sheet header. */
+        &::after {
+          content: '';
+          position: absolute;
+          inset-inline: 0;
+          inset-block-start: 100%;
+          block-size: var(--space-xs);
+          border-block-end: var(--stroke-hairline) solid var(--border-subtle);
+          background-color: var(--surface-overlay);
+          background-image: var(--hatch);
+          background-size: 10px 10px;
+          pointer-events: none;
+        }
+      }
+
+      .nav-sheet-eyebrow {
+        margin-block-start: calc(var(--space-xs) + var(--space-l));
+        padding-inline: var(--space-m);
+        color: var(--accent-text);
+        font-family: var(--font-mono);
+        font-feature-settings: var(--font-features-mono);
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        font-weight: var(--weight-medium);
+      }
+
+      .site-nav {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: var(--space-3xs);
+        padding: var(--space-xs) var(--space-s) var(--space-l);
+      }
+
+      .site-nav .nav-link {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        column-gap: var(--space-s);
+        align-items: center;
+        min-block-size: 3.5rem;
+        padding: var(--space-2xs) var(--space-s);
+        border: 0;
+        border-inline-start: var(--stroke-emphasis) solid transparent;
+        border-radius: var(--radius-card);
+        color: var(--text);
+        font-size: var(--text-lg);
+        line-height: var(--text-lg--line-height);
+        font-weight: var(--weight-medium);
+
+        /* About is a page about the lab, not a tool: a rule sets it apart. */
+        &[data-group='site'] {
+          margin-block-start: var(--space-s);
+
+          &::before {
+            content: '';
+            position: absolute;
+            inset-inline: var(--space-s);
+            inset-block-start: calc(-1 * var(--space-s) / 2);
+            border-block-start: var(--stroke-hairline) solid var(--border-subtle);
+          }
+        }
+
+        &:hover {
+          background-color: var(--fill-hover);
+        }
+
+        /* Weight and the accent bar, not colour alone. */
+        &[aria-current='page'] {
+          border-block-end: 0;
+          border-inline-start-color: var(--accent-solid);
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+          background-color: var(--fill);
+          font-weight: var(--weight-semibold);
+        }
+      }
+
+      .nav-link[data-group] {
+        position: relative;
+      }
+
+      .nav-chip {
+        display: grid;
+        grid-row: 1 / -1;
+        place-items: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        border-radius: var(--radius-control);
+        background: var(--accent-tint);
+        color: var(--accent-text);
+      }
+
+      .nav-label {
+        align-self: end;
+      }
+
+      /* The category or a short description, from data-meta. The empty alt text after the slash
+         keeps it out of the accessible name; browsers without that syntax use the first line. */
+      .nav-link::after {
+        content: attr(data-meta);
+        content: attr(data-meta) / '';
+        grid-column: 2;
+        align-self: start;
+        color: var(--text-muted);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--weight-regular);
+      }
+
+      .nav-chevron {
+        display: block;
+        grid-column: 3;
+        grid-row: 1 / -1;
+        color: var(--text-muted);
+
+        &:dir(rtl) {
+          scale: -1 1;
+        }
+      }
+
+      .nav-sheet-foot {
+        display: grid;
+        gap: var(--space-2xs);
+        margin-block-start: auto;
+        padding: var(--space-m);
+        border-block-start: var(--stroke-hairline) solid var(--border-subtle);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+
+        & a {
+          color: var(--text-muted);
+          font-weight: var(--weight-regular);
+          text-decoration-line: none;
+          background-image: none;
+
+          &:hover {
+            color: var(--text);
+          }
+        }
+      }
+
+      .nav-sheet-slogan {
+        color: var(--text);
+        font-size: var(--text-xl);
+        line-height: var(--text-xl--line-height);
+        font-weight: var(--weight-medium);
+        letter-spacing: var(--tracking-tight);
+      }
+
+      /* Slide in from the inline end; links follow 30ms apart. */
+      @media (prefers-reduced-motion: no-preference) {
+        .nav-sheet {
+          --sheet-from: 100%;
+
+          transition:
+            translate var(--duration-sheet) var(--ease-out),
+            display var(--duration-sheet) allow-discrete,
+            overlay var(--duration-sheet) allow-discrete;
+
+          &:dir(rtl) {
+            --sheet-from: -100%;
+          }
+
+          &:not(:popover-open) {
+            translate: var(--sheet-from) 0;
+          }
+
+          &::backdrop {
+            opacity: 0;
+            transition:
+              opacity var(--duration-sheet) var(--ease-out),
+              display var(--duration-sheet) allow-discrete,
+              overlay var(--duration-sheet) allow-discrete;
+          }
+
+          &:popover-open::backdrop {
+            opacity: 1;
+          }
+
+          & .nav-link {
+            transition:
+              opacity var(--duration-sheet) var(--ease-out),
+              translate var(--duration-sheet) var(--ease-out),
+              background-color var(--duration-fast) var(--ease-standard);
+          }
+
+          & .nav-chevron {
+            transition: translate var(--duration-fast) var(--ease-standard);
+          }
+
+          & .nav-link:hover .nav-chevron {
+            translate: 2px 0;
+          }
+
+          & .nav-link:dir(rtl):hover .nav-chevron {
+            translate: -2px 0;
+          }
+        }
+
+        .nav-sheet:popover-open .nav-link {
+          transition-delay: calc(var(--i, 0) * 30ms), calc(var(--i, 0) * 30ms), 0ms;
+        }
+
+        .site-nav .nav-link:nth-child(1) {
+          --i: 1;
+        }
+
+        .site-nav .nav-link:nth-child(2) {
+          --i: 2;
+        }
+
+        .site-nav .nav-link:nth-child(3) {
+          --i: 3;
+        }
+
+        .site-nav .nav-link:nth-child(4) {
+          --i: 4;
+        }
+
+        .site-nav .nav-link:nth-child(5) {
+          --i: 5;
+        }
+
+        .site-nav .nav-link:nth-child(6) {
+          --i: 6;
+        }
+
+        .site-nav .nav-link:nth-child(n + 7) {
+          --i: 7;
+        }
+
+        @starting-style {
+          .nav-sheet:popover-open {
+            translate: var(--sheet-from) 0;
+          }
+
+          .nav-sheet:popover-open::backdrop {
+            opacity: 0;
+          }
+
+          .nav-sheet:popover-open .nav-link {
+            opacity: 0;
+            translate: calc(var(--sheet-from) / 8) 0;
+          }
+        }
+      }
+
+      /* A plain fade is the only motion left with reduced motion. */
+      @media (prefers-reduced-motion: reduce) {
+        .nav-sheet {
+          transition:
+            opacity var(--duration-fast) linear,
+            display var(--duration-fast) allow-discrete,
+            overlay var(--duration-fast) allow-discrete;
+
+          &:not(:popover-open) {
+            opacity: 0;
+          }
+        }
+
+        @starting-style {
+          .nav-sheet:popover-open {
+            opacity: 0;
+          }
+        }
+      }
+
+      @media (forced-colors: active) {
+        .nav-sheet {
+          border: var(--stroke-hairline) solid CanvasText;
+        }
+
+        .site-nav .nav-link {
+          border: var(--stroke-hairline) solid CanvasText;
+
+          &[aria-current='page'] {
+            border-inline-start: var(--stroke-focus) solid Highlight;
+          }
+        }
+
+        .nav-sheet-head::after {
+          background-image: none;
+        }
+      }
+    }
+  }
+
   /* The toggle is a .button-secondary.button-sm; it shows the icon for the current theme. */
   .theme-toggle[data-state='dark'] .theme-icon-light,
   .theme-toggle[data-state='light'] .theme-icon-dark {
@@ -1660,6 +2024,44 @@
     border-radius: var(--radius-control);
     color: var(--text-muted);
     font-size: var(--text-sm);
+  }
+
+  /* Pointer spotlight. src/scripts/enhance-inline.js writes --mx and --my on fine pointers only;
+     until it does, the gradient is invalid and draws nothing, so cards keep the plain hover. It sits
+     behind the card content (isolation) and never takes the pointer, so the whole-card link works. */
+  .tool-item {
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(
+        240px circle at var(--mx) var(--my),
+        color-mix(in oklab, var(--accent-vivid) 14%, transparent),
+        transparent 70%
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tool-item::before {
+      transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+
+    .tool-item:hover::before {
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tool-item::before {
+      display: none;
+    }
   }
 
   /* On a tint band the cards step back to --bg so they stay separate from it. */

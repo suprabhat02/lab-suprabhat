@@ -1,15 +1,36 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
 import { getTools } from '../lib/seo/tools';
+import { REPORT_URL } from '../lib/seo/links';
+import { toolNavIcon, type IconName } from '../lib/icons';
 
 interface Props {
   path: string;
 }
 const { path } = Astro.props;
-const links = [
-  ...(await getTools()).map((tool) => [`/${tool.data.slug}/`, tool.data.navLabel]),
-  ['/about/', 'About'],
+
+interface NavItem {
+  href: string;
+  label: string;
+  /** Shown only in the mobile sheet, as CSS generated content excluded from the accessible name. */
+  meta: string;
+  icon: IconName;
+  group: 'tools' | 'site';
+}
+
+const tools = await getTools();
+const links: NavItem[] = [
+  ...tools.map((tool) => ({
+    href: `/${tool.data.slug}/`,
+    label: tool.data.navLabel,
+    meta: tool.data.category,
+    icon: toolNavIcon(tool.data.slug, tool.data.category),
+    group: 'tools' as const,
+  })),
+  { href: '/about/', label: 'About', meta: 'Why this lab exists', icon: 'info', group: 'site' },
 ];
+const SHEET_ID = 'site-nav';
 ---
 
 <header class="site-header">
@@ -21,16 +42,63 @@ const links = [
       </span>
       <span class="visually-hidden"> home</span>
     </a>
-    <details class="site-menu">
-      <summary class="menu-summary">Menu</summary>
+    {/*
+      Below 80rem this is a native popover: the browser handles open, close, Esc, light dismiss,
+      the top layer and focus return, with or without JavaScript. From 80rem, and in browsers
+      without the Popover API, it is laid out inline as an ordinary row of links.
+      src/scripts/enhance-inline.js only adds inert-behind and close-at-desktop.
+    */}
+    <div class="nav-sheet" id={SHEET_ID} popover data-nav-sheet>
+      <div class="nav-sheet-head">
+        <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+          lab
+          <span class="brand-slash" aria-hidden="true">
+            /
+          </span>
+          <span class="visually-hidden"> home</span>
+        </a>
+        <button
+          class="button button-ghost button-icon nav-close"
+          type="button"
+          popovertarget={SHEET_ID}
+          popovertargetaction="hide"
+          aria-label="Close menu"
+        >
+          <Icon name="x" size={20} />
+        </button>
+      </div>
+      <p class="nav-sheet-eyebrow">{tools.length} tools</p>
       <nav class="site-nav" aria-label="Main">
-        {links.map(([href, label]) => (
-          <a class="nav-link" href={href} aria-current={path === href ? 'page' : undefined}>
-            {label}
+        {links.map((link) => (
+          <a
+            class="nav-link"
+            href={link.href}
+            aria-current={path === link.href ? 'page' : undefined}
+            data-group={link.group}
+            data-meta={link.meta}
+          >
+            <span class="nav-chip">
+              <Icon name={link.icon} size={20} />
+            </span>
+            <span class="nav-label">{link.label}</span>
+            <Icon name="chevron-right" size={16} class="nav-chevron" />
           </a>
         ))}
       </nav>
-    </details>
+      <div class="nav-sheet-foot">
+        <p class="nav-sheet-slogan">Web for all, all for web.</p>
+        <p>
+          <a href="/methodology/">How the tools are checked</a>
+        </p>
+        <p>
+          <a href={REPORT_URL}>Report a wrong result</a>
+        </p>
+      </div>
+    </div>
     <ThemeToggle />
+    <button class="button button-secondary button-sm menu-button" type="button" popovertarget={SHEET_ID}>
+      <Icon name="menu" size={16} />
+      Menu
+    </button>
   </div>
 </header>

@@ -9,15 +9,22 @@ import Copy from '@lucide/astro/icons/copy';
 import Flag from '@lucide/astro/icons/flag';
 import FlaskConical from '@lucide/astro/icons/flask-conical';
 import Hammer from '@lucide/astro/icons/hammer';
+import Info from '@lucide/astro/icons/info';
 import LayoutGrid from '@lucide/astro/icons/layout-grid';
 import Link from '@lucide/astro/icons/link';
 import ListChecks from '@lucide/astro/icons/list-checks';
+import Menu from '@lucide/astro/icons/menu';
 import Moon from '@lucide/astro/icons/moon';
+import MousePointerClick from '@lucide/astro/icons/mouse-pointer-click';
 import Package from '@lucide/astro/icons/package';
 import Plus from '@lucide/astro/icons/plus';
+import ScanSearch from '@lucide/astro/icons/scan-search';
 import ShieldCheck from '@lucide/astro/icons/shield-check';
 import Sun from '@lucide/astro/icons/sun';
+import Swords from '@lucide/astro/icons/swords';
+import Tag from '@lucide/astro/icons/tag';
 import User from '@lucide/astro/icons/user';
+import X from '@lucide/astro/icons/x';
 import type { IconName } from '../lib/icons';
 
 interface Props {
@@ -40,15 +47,22 @@ const ICONS = {
   flag: Flag,
   'flask-conical': FlaskConical,
   hammer: Hammer,
+  info: Info,
   'layout-grid': LayoutGrid,
   link: Link,
   'list-checks': ListChecks,
+  menu: Menu,
   moon: Moon,
+  'mouse-pointer-click': MousePointerClick,
   package: Package,
   plus: Plus,
+  'scan-search': ScanSearch,
   'shield-check': ShieldCheck,
   sun: Sun,
+  swords: Swords,
+  tag: Tag,
   user: User,
+  x: X,
 } satisfies Record<IconName, typeof Sun>;
 
 const { name, size = 20, label, class: className } = Astro.props;
