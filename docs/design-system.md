@@ -6,16 +6,17 @@ progressively enhanced. No decorative motion, shadows or gradients are required.
 
 ## Fonts
 
-Typography matches tailwindcss.com: Inter 4.1 for text and IBM Plex Mono for code.
+Inter 4.1 for text, as on tailwindcss.com, and Geist Mono for code. IBM Plex
+Mono was used for code until 2026-11-28; see the decision log.
 
-| Role                                                                           | Family / token                | Weight                                           |
-| ------------------------------------------------------------------------------ | ----------------------------- | ------------------------------------------------ |
-| Body, explanations, prose                                                      | Inter / `--font-sans`         | `--weight-regular` 400                           |
-| Labels, buttons, navigation, summaries, page h1, home h2                       | Inter / `--font-sans`         | `--weight-medium` 500                            |
-| Section and card headings, running-text links, `strong`, current/selected      | Inter / `--font-sans`         | `--weight-semibold` 600                          |
-| Home hero h1                                                                   | Inter / `--font-sans`         | 500, then 400 from `lg`                          |
-| Code, CSS/HTML inputs, selectors, specificity triples, numeric data, lab/ logo | IBM Plex Mono / `--font-mono` | 400; 500 for inline prose code; 600 to emphasise |
-| Eyebrow labels (`.toc-title`, `.tool-category`)                                | IBM Plex Mono / `--font-mono` | 500, `--text-xs`, uppercase, `--tracking-widest` |
+| Role                                                                           | Family / token             | Weight                                           |
+| ------------------------------------------------------------------------------ | -------------------------- | ------------------------------------------------ |
+| Body, explanations, prose                                                      | Inter / `--font-sans`      | `--weight-regular` 400                           |
+| Labels, buttons, navigation, summaries, page h1, home h2                       | Inter / `--font-sans`      | `--weight-medium` 500                            |
+| Section and card headings, running-text links, `strong`, current/selected      | Inter / `--font-sans`      | `--weight-semibold` 600                          |
+| Home hero h1                                                                   | Inter / `--font-sans`      | 500, then 400 from `lg`                          |
+| Code, CSS/HTML inputs, selectors, specificity triples, numeric data, lab/ logo | Geist Mono / `--font-mono` | 400; 500 for inline prose code; 600 to emphasise |
+| Eyebrow labels (`.toc-title`, `.tool-category`)                                | Geist Mono / `--font-mono` | 500, `--text-xs`, uppercase, `--tracking-widest` |
 
 `--weight-bold` (700) exists, but no role uses it. Tabular numerals belong on
 numeric data, not all prose. Mono ligatures are disabled. Font smoothing uses
@@ -25,9 +26,9 @@ antialiasing on macOS.
 `font-feature-settings: "cv02", "cv03", "cv04", "cv11"` (open 4, 6 and 9, and a
 single-storey a), `font-variation-settings: normal` and `font-optical-sizing:
 auto`. Optical size follows the rendered size; never pin `opsz`. Every mono
-element sets `"ss02", "zero"` (`--font-features-mono`): Plex's alternate
-lowercase and a slashed zero. Mono selectors outside `code` need that too, or
-they inherit Inter's `cv` settings.
+element sets `--font-features-mono`, which is `normal`: Geist Mono's default
+glyphs already have an upright `#` and a slashed zero. Mono selectors outside
+`code` need it too, or they inherit Inter's `cv` settings.
 
 **Identifiers are always mono.** Any string where I, l, 1, 0 and O
 must be told apart (selectors, IDs, class names, at-rules, ARIA attributes,
@@ -48,15 +49,15 @@ generated adjustments, and never use a font CDN.
   `inter-latin.woff2` (about 97 KB) and `inter-latin-ext.woff2`. The script fails
   if either loses `opsz`, `wght` or a feature that applies to its glyphs, or if
   the `unicode-range` in `tokens.css` drifts from the subset.
-- IBM Plex Mono comes from `@ibm/plex-mono` 2.5.0: Regular/Medium/SemiBold ×
-  Latin1/Latin2, copied **unmodified** with IBM's own unicode-ranges. "Plex" is
-  a Reserved Font Name, so never subset or rename these files. There is no
-  `local()` source, because an installed copy may lack `ss02`/`zero`.
-- `LICENSE-Inter.txt` and `LICENSE-IBM-Plex.txt` travel with the fonts (OFL-1.1).
+- Geist Mono comes from `@fontsource/geist-mono` 5.3.0: 400/500/600 × Latin and
+  Latin Extended, copied **unmodified** with Fontsource's unicode-ranges (about
+  10 KB per Latin file, against about 17.5 KB per Plex file). There is no
+  `local()` source, so every visitor sees the same version.
+- `LICENSE-Inter.txt` and `LICENSE-Geist-Mono.txt` travel with the fonts (OFL-1.1).
 
 Every page preloads only `/fonts/inter-latin.woff2`, with anonymous
 `crossorigin` and the exact font-face URL so preload and CSS share one request.
-Plex is not preloaded. The same-origin preview disables Vite's CORS
+Geist Mono is not preloaded. The same-origin preview disables Vite's CORS
 middleware: its `Vary: Origin` header otherwise makes WebKit refetch an
 anonymous preload as a CSS font request. Font tests count requests at a local
 forwarding origin, because WebKit's automation events also report memory-cache
@@ -64,7 +65,7 @@ reads as transfers.
 
 Capsize generates fallbacks from the served Latin files. Inter gets Arial,
 Segoe UI and Helvetica (Liberation Sans shares Arial's), measured at the
-default instance (opsz 14, wght 400). Plex gets Consolas, Menlo and Courier New.
+default instance (opsz 14, wght 400). Geist Mono gets Consolas, Menlo and Courier New.
 Matching metrics reduces layout shifts but does not guarantee zero shift.
 
 Inter does not cover Arabic. Arabic and RTL roots use a system font stack, and
@@ -97,7 +98,7 @@ In the contrast table below, **S** means `--bg`, `--surface`, `--surface-inset`,
 | `--accent-tint`                                                            | `#fff7f4` / `#1c0f0c`                                             | Callout and eyebrow backgrounds; `--accent-text`           | Status meaning                                |
 | `--accent-subtle`                                                          | unchanged                                                         | Accent context; `--accent` / `--accent-hover`              | Decorative score or syntax colours            |
 | `--success-subtle`, `--warning-subtle`, `--danger-subtle`, `--info-subtle` | unchanged                                                         | Matching status foreground                                 | Unrelated status colours                      |
-| `--pattern-fg` (`--border-subtle`)                                         | `#1c1714` at 5% / white at 10% (`color-mix`)                      | Hatched rails, full-bleed hairlines, decorative outlines   | The only outline of an input                  |
+| `--pattern-fg` (`--border-subtle`)                                         | `#1c1714` at 7% / white at 7% (`color-mix`)                       | Hatched rails, full-bleed hairlines, decorative outlines   | The only outline of an input                  |
 | `--border`                                                                 | `#d2cbc6` / `#403b37`                                             | Nonessential separators, hero contender cards              | Essential control identification              |
 
 Pressed buttons add an inset ring, selected tabs keep a 3px border and weight
@@ -254,7 +255,7 @@ One shape (a pill, `--radius-pill`), one set of states and six variants, all on
 | Variant (`.button` +) | Rest                                                            | Hover                                                   | Pressed (`:active`, `[aria-pressed='true']`) |
 | --------------------- | --------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
 | `.button-primary`     | `--accent-solid`, `--on-accent`, top highlight and small shadow | `--accent-solid-hover`, `translateY(-1px)`, accent glow | `translateY(0)`, no glow, `--on-accent` ring |
-| `.button-secondary`   | `--fill`, 1px `--border` ring (the default)                     | `--fill-hover`, `--accent-border` ring                  | `--fill-active`, `--text` ring               |
+| `.button-secondary`   | `--fill`, `--stroke-hairline` `--border` ring (the default)     | `--fill-hover`, `--accent-border` ring                  | `--fill-active`, `--text` ring               |
 | `.button-outline`     | transparent, `--border-strong` ring                             | `--fill`, `--accent-border` ring                        | `--fill-active`, `--text` ring               |
 | `.button-ghost`       | transparent, no ring                                            | `--fill`                                                | `--fill-active`, `--text` ring               |
 | `.button-link`        | a 1px `--accent-vivid` underline, no fill                       | its icon moves 2px (`arrow-up-right` moves up and out)  | no ring                                      |
@@ -266,8 +267,8 @@ One shape (a pill, `--radius-pill`), one set of states and six variants, all on
 | default      | `--control-size` 2.75rem  | 1.125rem       | `--text-sm`   |
 | `.button-lg` | `--control-large` 3.25rem | 1.5rem         | `--text-base` |
 
-- The ring is `box-shadow: inset 0 0 0 1px`, not a border. Every button also has
-  a transparent 1px border and `background-clip: padding-box`, so
+- The ring is `box-shadow: inset 0 0 0 var(--stroke-hairline)`, not a border. Every button also has
+  a transparent `--stroke-hairline` border and `background-clip: padding-box`, so
   `forced-colors: active` can swap in a real `ButtonText` border, with no box
   shadow, without changing the size.
 - Icon-to-label gap is `--space-2xs`. Targets are at least 24×24 CSS px (WCAG
@@ -404,10 +405,10 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
 - **Shell.** `BaseLayout` wraps header, main and footer in `.page-shell`. From
   `md` it is a three-column grid,
   `var(--rail) minmax(0, var(--container-wide)) var(--rail)`. The rails are empty
-  `aria-hidden` elements that run the full page height, with a 1px
+  `aria-hidden` elements that run the full page height, with a `--stroke-hairline` (2px)
   `--pattern-fg` inline border and a fixed 10px `--hatch`. Below `md` there are
   no rails.
-- **Hairlines.** `.hairlines` draws 1px `--pattern-fg` rules above and below a
+- **Hairlines.** `.hairlines` draws `--stroke-hairline` (2px) `--pattern-fg` rules above and below a
   row with `200vw` pseudo-elements from `-100vw`. They are symmetric, so RTL
   needs nothing. The heroes' inner rows use them.
 - **Clipping.** `.page-shell` has `overflow-x: clip`. Never `hidden`: that makes
@@ -416,7 +417,7 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   the left, and on the right a Specificity duel rendered at build time with
   `buildDuel` and the `scoreView`/`verdictView` helpers (`HeroDuel.astro`). The
   duel sits on a hatched double bezel (1rem outer radius and 0.5rem padding,
-  0.5rem inner radius, 1px `--pattern-fg` outlines) over a decorative
+  0.5rem inner radius, `--stroke-hairline` `--pattern-fg` outlines) over a decorative
   `--glow`. The h1 is three fixed lines so the font swap can't change its line
   count. Its caps are in em, because `ch` follows the fallback's "0": the h1 at
   11em (about 18ch) and the lede at 48em (about 75ch at 18px; in two columns the
@@ -425,7 +426,7 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   labelled pairs; `HeroDuel.astro` builds a duel for each at build time and
   throws if any is invalid. Above the stage, a `<fieldset>` with the visible
   legend "Try a pair" holds three real radios (visually hidden), each followed by
-  its `.hero-chip` label: the `button-sm` look (32px pill, `--fill`, a 1px
+  its `.hero-chip` label: the `button-sm` look (32px pill, `--fill`, a `--stroke-hairline`
   `--border` ring, `--accent-border` ring on hover). Checked is `--accent-tint`,
   an `--accent-border` ring, `--accent-text`, weight 600 and a check icon, so it
   never relies on colour alone. The focus ring is the standard outline on the
@@ -453,7 +454,7 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
 - **Below 80rem:** a native popover sheet (`.nav-sheet`, `popover`), opened by
   the `.menu-button` (`button-secondary button-sm`) with `popovertarget`. It is
   `min(--menu-width, 100vi)` wide (26rem), full height, from the inline end,
-  on `--surface-overlay` with a 1px `--border` edge and `--shadow-sheet`, over
+  on `--surface-overlay` with a `--stroke-hairline` `--border` edge and `--shadow-sheet`, over
   a blurred 72% `--bg` backdrop. Inside: the brand and a 44px close button, a
   hatched strip, a mono tool-count eyebrow in `--accent-text`, the links as
   64px rows (an `--accent-tint` icon chip, the label, the category or a short
@@ -487,7 +488,7 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   so they stay separate from it. Every text colour on `--bg` and `--surface` is
   in the contrast gate.
 - Every band that has a band after it draws the seam on its own `::after`: a
-  `--seam` (1.5rem) strip of `--hatch` with 1px `--pattern-fg` hairlines above
+  `--seam` (1.5rem) strip of `--hatch` with `--stroke-hairline` `--pattern-fg` hairlines above
   and below, full bleed (`200vw` from `-100vw`, clipped by `.page-shell`), inside
   the band's end padding. No extra DOM. It hangs off the earlier band because a
   deferred (`content-visibility: auto`) band would clip its own top edge.

@@ -8,9 +8,9 @@ import segoeUI from '@capsizecss/metrics/segoeUI';
 import helvetica from '@capsizecss/metrics/helvetica';
 
 const fonts = new URL('../public/fonts/', import.meta.url);
-const plex = {
-  ...(await fromBuffer(readFileSync(new URL('IBMPlexMono-Regular-Latin1.woff2', fonts)))),
-  familyName: 'IBM Plex Mono',
+const mono = {
+  ...(await fromBuffer(readFileSync(new URL('geist-mono-latin-400-normal.woff2', fonts)))),
+  familyName: 'Geist Mono',
 };
 // Capsize reads Inter's default instance (opsz 14, wght 400), which is what 14-16px body text renders.
 const sans = {
@@ -42,7 +42,7 @@ const menlo = {
   xWidthAvg: 1233,
 };
 
-const { fontFamily, fontFaces } = createFontStack([plex, consolas, menlo, courierNew]);
+const { fontFamily, fontFaces } = createFontStack([mono, consolas, menlo, courierNew]);
 const sansStack = createFontStack([sans, arial, segoeUI, helvetica]);
 const sansFaces = sansStack.fontFaces.replace(
   /src: (local\('Arial'\)[^;]*);/,

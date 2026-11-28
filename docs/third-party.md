@@ -5,8 +5,7 @@ Code and assets from other projects that ship with the site. Fonts carry their o
 
 ## Lucide (`@lucide/astro` 1.82.0)
 
-Icons: `accessibility`, `arrow-up-right`, `braces`, `check`, `chevron-right`, `copy`, `moon`,
-`plus` and `sun`, rendered at build time as inline SVG. Source: https://github.com/lucide-icons/lucide.
+Icons: the names in `ICON_NAMES` (`src/lib/icons.ts`), rendered at build time as inline SVG. Source: https://github.com/lucide-icons/lucide.
 The licence text below is copied unmodified from `node_modules/@lucide/astro/LICENSE`; it also covers the
 icons Lucide derives from Feather.
 

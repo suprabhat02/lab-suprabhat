@@ -65,8 +65,8 @@ test.describe('font loading', () => {
           );
         expect(mono.length).toBeGreaterThan(0);
         for (const item of mono) {
-          expect(item.family, item.tag).toMatch(/^["']?IBM Plex Mono["']?,/);
-          expect(item.features, item.tag).toBe('"ss02", "zero"');
+          expect(item.family, item.tag).toMatch(/^["']?Geist Mono["']?,/);
+          expect(item.features, item.tag).toBe('normal');
         }
         const preloads = page.locator('link[rel="preload"][as="font"]');
         const expected = await preloads.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
@@ -86,13 +86,11 @@ test.describe('font loading', () => {
         expect(faces.filter((face) => expected.includes(face.url))).toEqual([
           { family: 'Inter Variable', url: expected[0] },
         ]);
-        // English pages need only the Latin files: Inter Latin plus whichever Plex Latin1 weights are used.
+        // English pages need only the Latin files: Inter Latin plus whichever Geist Mono Latin weights are used.
         const paths = requests.map((url) => new URL(url).pathname);
         expect(paths).toContain('/fonts/inter-latin.woff2');
         for (const file of paths) {
-          expect(file).toMatch(
-            /^\/fonts\/(inter-latin|IBMPlexMono-(Regular|Medium|SemiBold)-Latin1)\.woff2$/,
-          );
+          expect(file).toMatch(/^\/fonts\/(inter-latin|geist-mono-latin-(400|500|600)-normal)\.woff2$/);
         }
         expect(new Set(requests).size).toBe(requests.length);
       } finally {
@@ -105,7 +103,7 @@ test.describe('font loading', () => {
     });
   }
 
-  test('code uses IBM Plex Mono with ss02 and the slashed zero', async ({ page }) => {
+  test('code uses Geist Mono with its default glyphs', async ({ page }) => {
     await page.goto('/specificity/');
     const code = await page
       .locator('code')
@@ -114,8 +112,8 @@ test.describe('font loading', () => {
         const style = getComputedStyle(el);
         return { family: style.fontFamily, features: style.fontFeatureSettings };
       });
-    expect(code.family).toMatch(/^["']?IBM Plex Mono["']?,/);
-    expect(code.features).toBe('"ss02", "zero"');
+    expect(code.family).toMatch(/^["']?Geist Mono["']?,/);
+    expect(code.features).toBe('normal');
   });
 
   test('only running-text links are underlined, at rest and on hover', async ({ page }) => {
@@ -156,7 +154,7 @@ test.describe('font loading', () => {
     }
   });
 
-  test('the fallback stack matches IBM Plex Mono widths closely', async ({ page }) => {
+  test('the fallback stack matches Geist Mono widths closely', async ({ page }) => {
     await page.goto('/specificity/');
     await page.evaluate(() => document.fonts.ready);
     const widths = await page.evaluate(() => {
@@ -172,11 +170,11 @@ test.describe('font loading', () => {
       };
       const stack = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
       return {
-        plex: measure(stack),
-        fallback: measure(stack.replace(/'IBM Plex Mono',/, '')),
+        mono: measure(stack),
+        fallback: measure(stack.replace(/'Geist Mono',/, '')),
       };
     });
-    expect(Math.abs(widths.fallback - widths.plex) / widths.plex).toBeLessThan(0.02);
+    expect(Math.abs(widths.fallback - widths.mono) / widths.mono).toBeLessThan(0.02);
   });
 
   test('the sans fallback stack matches Inter widths closely', async ({ page }) => {
