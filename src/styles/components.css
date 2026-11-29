@@ -2101,9 +2101,7 @@
     &:has(a:focus-visible) {
       outline: var(--focus-outline-hidden);
       outline-offset: var(--stroke-emphasis);
-      box-shadow:
-        var(--shadow-card-hover),
-        var(--focus-shadow);
+      box-shadow: var(--shadow-card-hover), var(--focus-shadow);
     }
 
     @media (prefers-reduced-motion: no-preference) {
