@@ -11,6 +11,7 @@ const ROUTES = [
   '/specificity/',
   '/playground/',
   '/accessible-name/',
+  '/focus-order/',
   '/stylesheet-audit/',
   '/about/',
   '/tools/',
@@ -140,6 +141,7 @@ test('header exposes every tool and marks the current page', async ({ page }) =>
     ['/specificity/', 'Specificity'],
     ['/playground/', 'Playground'],
     ['/accessible-name/', 'Accessible name'],
+    ['/focus-order/', 'Focus order'],
     ['/stylesheet-audit/', 'Audit'],
     ['/about/', 'About'],
   ] as const;
@@ -276,7 +278,7 @@ test('forced colors hides the decorative hatch but keeps the hero stage bordered
   await expect(card).toHaveCSS('box-shadow', 'none');
 });
 
-const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/'];
+const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/', '/focus-order/'];
 
 test('every button is a pill of at least 24px, and icon-only buttons are named', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -439,8 +441,9 @@ test('home lists tools in learning order with one full-item link each', async ({
     'Selector Playground',
     'Stylesheet Audit',
     'Accessible Name Wars',
+    'Focus Order Trace',
   ]);
-  await expect(page.locator('.tool-item')).toHaveCount(4);
+  await expect(page.locator('.tool-item')).toHaveCount(5);
   const first = page.locator('.tool-item').first();
   await expect(first.locator('a, button, input, select')).toHaveCount(1);
   await expect(first.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}/);

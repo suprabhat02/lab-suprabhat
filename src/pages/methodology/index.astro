@@ -57,6 +57,18 @@ const methods: Record<string, { checked: string[]; limits: string[] }> = {
       'Markup is capped at 4 KB. Browser-generated button labels are shown in English. Always verify the final page with your browser and assistive technology.',
     ],
   },
+  'focus-order': {
+    checked: [
+      'The engine follows the HTML standard for focusable areas and sequential focus navigation: positive tabindex first in ascending order, then document order, one stop per radio group.',
+      '`order.test.ts` covers tabindex parsing, disabled fieldsets and legends, hidden and inert content, closed details and dialogs, radio groups and each check, with hand-written expected results.',
+      '`focus-order.spec.ts` renders fixtures in Chromium, Firefox and WebKit, presses Tab through them and compares the real order with the engine’s.',
+    ],
+    limits: [
+      'It reads attributes, not the rendered page: stylesheet rules that hide or reorder content are not applied, and inline reordering styles are flagged for a person to confirm.',
+      'Browsers can add stops of their own, such as scrollable areas, and Safari tabs to links only when its keyboard setting allows. Shadow trees, iframe contents and script-driven focus are out of reach.',
+      'Accessible names come from the Accessible Name Wars engine. Markup is capped at 4 KB.',
+    ],
+  },
 };
 
 const tools = (await getTools()).filter((tool) => tool.data.status === 'live');
@@ -75,7 +87,7 @@ const versions = lockedVersions([
 const roles: Record<string, string> = {
   '@bramus/specificity': 'Specificity scores, in the tools',
   'css-tree': 'CSS and selector parsing, in the tools',
-  parse5: 'HTML parsing for the pre-rendered accessible-name example',
+  parse5: 'HTML parsing for the pre-rendered accessible-name and focus-order examples',
   'dom-accessibility-api': 'Accessible-name oracle, in unit tests',
   jsdom: 'The DOM the oracle runs on, in unit tests',
   'axe-core': 'Accessibility scans, in browser tests',

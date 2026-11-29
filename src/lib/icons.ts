@@ -18,6 +18,7 @@ export const ICON_NAMES = [
   'flask-conical',
   'hammer',
   'info',
+  'list-ordered',
   'layout-grid',
   'link',
   'list-checks',
@@ -54,6 +55,7 @@ const TOOL_NAV_ICONS: Readonly<Record<string, IconName>> = {
   playground: 'text-cursor-input',
   'stylesheet-audit': 'file-search',
   'accessible-name': 'tag',
+  'focus-order': 'list-ordered',
 };
 
 export function toolNavIcon(slug: string, category: ToolCategory): IconName {

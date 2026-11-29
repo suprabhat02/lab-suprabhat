@@ -54,7 +54,7 @@ src/
   styles/               tokens.css, base.css, layout.css, components.css, utilities.css
   content/tools/        One Markdown file per tool (the `tools` collection)
   content.config.ts
-  pages/                index, tools/, methodology/, specificity/, playground/, accessible-name/,
+  pages/                index, tools/, methodology/, specificity/, playground/, accessible-name/, focus-order/,
                         stylesheet-audit/, about/, 404, og/[slug].png.ts
 public/                 robots.txt, llms.txt, favicon.svg, manifest.webmanifest, <IndexNow key>.txt
 scripts/                copy-fonts.mjs, font-fallbacks.mjs, contrast.mjs, check-attribution.mjs,
@@ -80,6 +80,12 @@ The `/accessible-name/` page follows the same progressive-enhancement split. Its
 `src/scripts/accessible-name.ts` is the small page entry. Focus, pointer input, or a share parameter loads `accessible-name-tool.ts`. It preserves text typed while loading, replays an early Copy link click, debounces editing, announces a verdict through a polite live region, and provides a focused manual-copy field if clipboard access fails.
 
 The default name, recursive ladder, description, and repairs are static HTML. Only results and selection options are replaced after edits; the textarea retains focus. The selected markup is displayed as escaped code, never inserted into the live document. The engine receives neither the live page nor permission to fetch resources.
+
+## Focus Order Trace
+
+`src/lib/focusorder/` is framework-free and reads the same `AccNode` tree as Accessible Name Wars, through the same adapters (parse5 at build time, `DOMParser` in the browser). `order.ts` follows the HTML standard's focusable areas and sequential focus navigation: positive tabindex first in ascending order, then document order; disabled controls (including those in a disabled fieldset outside its first legend), `hidden`, inline hiding styles, `inert`, closed `details` and closed `dialog` contents are left out; a radio group gets one stop. `checks.ts` reports findings with the elements they apply to, and uses the accname engine for each stop's role and name, so the two tools can't disagree. `model.ts` turns that into view data; `views.ts` renders it with `h()` for both the build and the browser.
+
+`src/scripts/focus-order.ts` is the page entry and loads `focus-order-tool.ts` on first interaction or for a shared link, like the accessible-name page. The engine's order is checked against real browsers: `tests/e2e/focus-order.spec.ts` renders fixtures in Chromium, Firefox and WebKit and presses Tab through them. WebKit skips links and summaries by default, as Safari does, and the test allows for that.
 
 ## Stylesheet Audit
 

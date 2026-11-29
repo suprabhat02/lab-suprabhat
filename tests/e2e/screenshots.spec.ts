@@ -11,6 +11,7 @@ const routes = [
   ['specificity', '/specificity/'],
   ['playground', '/playground/'],
   ['accessible-name', '/accessible-name/'],
+  ['focus-order', '/focus-order/'],
   ['stylesheet-audit', '/stylesheet-audit/'],
   ['about', '/about/'],
   ['tools', '/tools/'],

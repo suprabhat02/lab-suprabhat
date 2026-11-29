@@ -16,6 +16,7 @@ body:
         - Selector Playground
         - Stylesheet Audit
         - Accessible Name Wars
+        - Focus Order Trace
     validations:
       required: true
   - type: textarea
