@@ -441,8 +441,9 @@ test('home lists tools in learning order with one full-item link each', async ({
     'Selector Playground',
     'Stylesheet Audit',
     'Accessible Name Wars',
+    'Focus Order Trace',
   ]);
-  await expect(page.locator('.tool-item')).toHaveCount(4);
+  await expect(page.locator('.tool-item')).toHaveCount(5);
   const first = page.locator('.tool-item').first();
   await expect(first.locator('a, button, input, select')).toHaveCount(1);
   await expect(first.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}/);
