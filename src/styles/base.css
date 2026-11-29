@@ -166,11 +166,34 @@
     background-image: none;
   }
 
-  /* An outline, not a box-shadow, so forced-colors mode still draws it. */
+  /* A box-shadow ring (tokens.css, --focus-shadow) over a transparent outline, which forced-colors
+     mode paints in Highlight (below). Elements with their own box-shadow add --focus-shadow to it
+     (components.css), so the ring is never overridden. */
   :where(:focus-visible) {
-    outline: var(--focus-outline);
+    outline: var(--focus-outline-hidden);
     outline-offset: var(--stroke-emphasis);
     border-radius: var(--radius-focus);
+    box-shadow: var(--focus-shadow);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Links in running text: the halo fills a little room around the words and the solid line sits on
+     its edge, so the ring doesn't press against the letters. A box-shadow can't leave that room
+     clear without knowing the surface colour, so the line is the outline here; links have no
+     border, so there is still only one line. */
+  :where(p, li, dd, td, figcaption, blockquote) :where(a:not(.button)):focus-visible {
+    outline: var(--stroke-hairline) solid var(--focus-ring);
+    outline-offset: 0.15em;
+    box-shadow: 0 0 0 0.15em var(--focus-halo);
+  }
+
+  /* Native checkboxes, radios, selects and ranges, and anything inside an SVG, can't show a
+     box-shadow everywhere (Safari draws native controls itself; SVG has no box-shadow), so they keep
+     a visible outline. */
+  :where(input:is([type='checkbox'], [type='radio'], [type='range']), select, svg *):focus-visible {
+    outline: var(--focus-outline);
+    box-shadow: none;
   }
 
   :where(code, kbd, samp, pre) {

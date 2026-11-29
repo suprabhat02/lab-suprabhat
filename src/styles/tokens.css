@@ -342,6 +342,15 @@
     --og-border-width: 12;
     --font-og-family: Figtree;
     --focus-outline: var(--stroke-emphasis) solid var(--focus-ring);
+    /* The focus ring is a box-shadow: a solid --focus-ring line (checked at 3:1 on every surface) and
+       a soft halo outside it. It follows the element's radius and, on an input, merges with the
+       border instead of adding a second line. A transparent outline stays underneath, because
+       forced-colors mode drops box-shadow but paints that outline in a system colour. */
+    --focus-halo: color-mix(in oklab, var(--focus-ring) 28%, transparent);
+    --focus-shadow:
+      0 0 0 var(--stroke-hairline) var(--focus-ring),
+      0 0 0 calc(var(--stroke-hairline) + var(--stroke-focus)) var(--focus-halo);
+    --focus-outline-hidden: var(--stroke-emphasis) solid transparent;
     /* Motion vocabulary (docs/design-system.md, Motion): nothing animates with other values. */
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
     --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);

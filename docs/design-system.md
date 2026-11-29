@@ -133,8 +133,8 @@ borders and focus indicators pass 3:1.
 | `--focus-ring`             | `#b42300` / `#ff4d2a` | Focus colour; S + F                                            |       5.00 |      4.53 |     62.7 |   -39.4 | An outline shorthand          |
 
 Light faint text is `#706862`, not `#78706a`: `#78706a` is 4.34:1 on the inset
-surface. Use `--focus-outline` for the complete 2px outline and keep its 2px
-offset. Scores, charts and syntax stay neutral, and a deciding score also has a
+surface. Focus uses `--focus-shadow` (see Focus below); `--focus-outline` is
+only for native controls and SVG. Scores, charts and syntax stay neutral, and a deciding score also has a
 non-colour indicator. Status always has readable wording. With
 `prefers-contrast: more`, body, secondary and faint text become primary, and
 borders and control borders become `#3d3631` / `#d6d0cc`.
@@ -168,11 +168,11 @@ Vermilion, used in a few fixed places only:
 | `--accent-border`      | `#ee4b2b` / `#b94129` | Meaningful borders                                       |
 | `--glow`               | `#ffe0d8` / `#521a0f` | The hero's radial glow (decorative)                      |
 | `--selection-bg`       | `#ffd1c6` / `#642114` | `::selection`, with `--text`                             |
-| `--focus-ring`         | `#b42300` / `#ff4d2a` | 2px focus outline at a 2px offset                        |
+| `--focus-ring`         | `#b42300` / `#ff4d2a` | The solid line of the focus ring (`--focus-shadow`)      |
 
 The places: one primary button per view; eyebrow labels (`.tool-category`,
-`.toc-title`); running-text link underlines; the focus ring (an outline, so
-forced-colors mode keeps it); text selection; native checkboxes, radios and
+`.toc-title`); running-text link underlines; the focus ring (a box-shadow over a
+transparent outline, which forced-colors mode paints); text selection; native checkboxes, radios and
 ranges through `accent-color` on the root; the hero glow; and the current nav
 link's bar.
 
@@ -273,9 +273,9 @@ One shape (a pill, `--radius-pill`), one set of states and six variants, all on
   shadow, without changing the size.
 - Icon-to-label gap is `--space-2xs`. Targets are at least 24×24 CSS px (WCAG
   2.5.8); the default is 44px.
-- `:focus-visible` keeps the site outline (2px `--focus-ring`, 2px offset), which
-  follows the pill. Don't put a button in a box that clips overflow without
-  padding for the outline.
+- `:focus-visible` adds `--focus-shadow` after the button's own inner ring, so
+  the focus ring sits outside the pill. Don't put a button in a box that clips
+  overflow without padding for the ring.
 - `:disabled` and `[aria-disabled='true']`: opacity 0.55, `cursor: not-allowed`,
   and no hover or pressed styles.
 - Transitions: only `background-color`, `box-shadow`, `transform` and `color`,
@@ -429,8 +429,8 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   its `.hero-chip` label: the `button-sm` look (32px pill, `--fill`, a `--stroke-hairline`
   `--border` ring, `--accent-border` ring on hover). Checked is `--accent-tint`,
   an `--accent-border` ring, `--accent-text`, weight 600 and a check icon, so it
-  never relies on colour alone. The focus ring is the standard outline on the
-  chip, drawn on `:focus` because WebKit drops `:focus-visible` when arrow keys
+  never relies on colour alone. The focus ring is `--focus-shadow` after the
+  chip's own ring, drawn on `:focus` because WebKit drops `:focus-visible` when arrow keys
   move through a radio group. Radios, labels and the stage are siblings, so
   `.hero-pair:nth-of-type(n):checked ~ .hero-stage > .hero-panel:nth-child(n)`
   shows the matching panel without `:has()` or JavaScript; the others are
@@ -715,3 +715,28 @@ library's single-colour `bgGradient` option creates a solid background.
 inside a shadow root: these teach the cascade, not the site's palette. System
 colours remain in forced-colour overrides. Accessibility-only reduced-motion
 overrides and visually-hidden geometry are not ordinary UI spacing.
+
+## Focus
+
+One ring, never a border plus an outline.
+
+- **Everything focusable:** `--focus-shadow`, a solid 2px `--focus-ring` line
+  (3:1 on every surface, checked by the contrast gate) and a 4px
+  `--focus-halo` (28% of the ring colour) outside it. It follows the element's
+  radius. Elements with their own `box-shadow` (buttons, hero chips, tool
+  cards) list theirs first and `--focus-shadow` after it, or the ring would be
+  overridden.
+- **Inputs and textareas:** no ring outside the border. The border itself turns
+  `--focus-ring` and the halo sits outside it, so there is one line.
+- **Links in running text** (`p`, `li`, `dd`, `td`, `figcaption`,
+  `blockquote`): the halo fills `0.15em` around the words and a 2px
+  `--focus-ring` outline sits on its edge. A box-shadow can't leave that room
+  clear without knowing the surface colour. Links have no border, so this is
+  still one line.
+- **Tool cards:** the card shows the ring; the title link inside draws none.
+- **Native checkboxes, radios, selects, ranges and anything inside an SVG** keep
+  `--focus-outline`: Safari draws native controls itself and SVG has no
+  box-shadow.
+- **Forced colors** drops every box-shadow, so each ring sits over a
+  transparent `--focus-outline-hidden`, which forced-colors mode paints in
+  `Highlight`. `tests/e2e/a11y.spec.ts` checks inputs, buttons and links there.

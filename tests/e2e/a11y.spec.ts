@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /** A length token's value as the page resolves it, so stroke assertions follow the token ladder. */
 const strokeToken = (page: Page, token: string) =>
@@ -188,12 +188,69 @@ test('selection and focus-ring tokens resolve to the accent palette in both them
     await page.keyboard.press('Tab');
     await link.focus();
     expect(await link.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
-    const outline = await link.evaluate((el) => {
+    // A link in running text: a thin focus-colour line on the edge of a soft halo.
+    const ring = await link.evaluate((el) => {
       const style = getComputedStyle(el);
-      return { color: style.outlineColor, width: style.outlineWidth, offset: style.outlineOffset };
+      return { color: style.outlineColor, width: style.outlineWidth, halo: style.boxShadow };
     });
-    const emphasis = await strokeToken(page, '--stroke-emphasis');
-    expect(outline).toEqual({ color: expected[theme].focus, width: emphasis, offset: emphasis });
+    expect(ring.color).toBe(expected[theme].focus);
+    expect(ring.width).toBe(await strokeToken(page, '--stroke-hairline'));
+    expect(ring.halo).not.toBe('none');
+  }
+});
+
+/** The ring is a box-shadow over a transparent outline; read both for the focused element. */
+const focusStyle = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      outlineColor: style.outlineColor,
+      outlineStyle: style.outlineStyle,
+      border: style.borderTopColor,
+      shadow: style.boxShadow,
+    };
+  });
+
+test('focus is one ring, not a border plus an outline', async ({ page }) => {
+  await page.goto('/playground/');
+  const focus = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    document.body.append(probe);
+    probe.style.color = 'var(--focus-ring)';
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  await page.keyboard.press('Tab');
+
+  // Inputs: the border itself turns to the focus colour, with a halo outside; no outline.
+  const input = page.locator('.input-selector');
+  await input.focus();
+  const field = await focusStyle(input);
+  expect(field.outlineColor).toBe('rgba(0, 0, 0, 0)');
+  expect(field.border).toBe(focus);
+  expect(field.shadow).not.toBe('none');
+
+  // Buttons keep their own inner ring and add the focus ring outside it.
+  const button = page.locator('main .button:visible').first();
+  await button.focus();
+  // The button's box-shadow transitions in, so wait for it to settle.
+  await expect.poll(async () => (await focusStyle(button)).shadow).toContain(focus);
+  expect((await focusStyle(button)).outlineColor).toBe('rgba(0, 0, 0, 0)');
+});
+
+test('forced colors still shows focus, as a system-colour outline', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium emulates forced colors.');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/playground/');
+  await page.keyboard.press('Tab');
+  for (const selector of ['.input-selector', 'main .button:visible', 'main p a']) {
+    const element = page.locator(selector).first();
+    await element.focus();
+    const style = await focusStyle(element);
+    // box-shadow is dropped in forced colors, so a visible outline must carry the focus.
+    expect(style.outlineStyle, selector).toBe('solid');
+    expect(style.outlineColor, selector).not.toBe('rgba(0, 0, 0, 0)');
   }
 });
 
