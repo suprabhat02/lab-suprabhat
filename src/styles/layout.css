@@ -292,7 +292,8 @@
     contain-intrinsic-size: auto var(--deferred-block);
   }
 
-  .section-tools {
+  /* Home: the tools band. */
+  .section-home-tools {
     --deferred-block: 155rem;
 
     @media (width >= 30rem) {
@@ -301,6 +302,33 @@
 
     @media (width >= 48rem) {
       --deferred-block: 88rem;
+    }
+  }
+
+  /* /specificity/: the workbenches of the two bands under the hero (ToolWorkbench `deferred`). On
+     phones and tablets the hero alone fills the first screen, so deferring these keeps the first
+     layout small; on desktop they start at the fold and render straight away. */
+  .deferred-fix {
+    --deferred-block: 105rem;
+
+    @media (width >= 22.5rem) {
+      --deferred-block: 91rem;
+    }
+
+    @media (width >= 30rem) {
+      --deferred-block: 77rem;
+    }
+  }
+
+  .deferred-panels {
+    --deferred-block: 72rem;
+
+    @media (width >= 22.5rem) {
+      --deferred-block: 65rem;
+    }
+
+    @media (width >= 30rem) {
+      --deferred-block: 59rem;
     }
   }
 
