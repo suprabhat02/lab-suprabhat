@@ -456,9 +456,9 @@ describe('accessible name fixtures', () => {
     { ariaLabel: ' aria-label="Author"', name: 'Author', outcome: 'used' },
     { ariaLabel: '', name: 'Native', outcome: 'skipped' },
   ])('keeps published step IDs and precedence with aria-label=$ariaLabel', ({ ariaLabel, name, outcome }) => {
-    const node = parseHtml(
-      `<label for="target">Native</label><input id="target"${ariaLabel}>`,
-    ).lookupId('target');
+    const node = parseHtml(`<label for="target">Native</label><input id="target"${ariaLabel}>`).lookupId(
+      'target',
+    );
     if (!node) throw new Error('Missing target');
     const result = computeName(node);
     expect(result.value).toBe(name);

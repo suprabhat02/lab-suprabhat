@@ -29,12 +29,17 @@ const WIDE = '(min-width: 80rem)';
 const FINE = '(hover: hover) and (pointer: fine)';
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
-/** jsdom has no Popover API: emulate the state, beforetoggle (sync) and toggle (after). */
+/**
+ * jsdom has no Popover API: emulate the state, beforetoggle (sync) and toggle (after). Since jsdom 31
+ * its default stylesheet hides every [popover] and nothing inside can take focus, so an open sheet
+ * is also shown, as a browser renders an open popover.
+ */
 function popoverize(el: HTMLElement) {
   let open = false;
   const fire = (newState: 'open' | 'closed') => {
     el.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState }));
     open = newState === 'open';
+    el.style.display = open ? 'block' : '';
     el.dispatchEvent(Object.assign(new Event('toggle'), { newState }));
   };
   const matches = el.matches.bind(el);
