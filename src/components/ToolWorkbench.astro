@@ -2,12 +2,25 @@
 interface Props {
   stacked?: boolean;
   inputLabel?: string;
+  /**
+   * Defer rendering until near the viewport (`content-visibility: auto`), with the measured
+   * placeholder height named here (layout.css, `.deferred-*`). Set on the workbench, not its band,
+   * because paint containment would clip the band's full-bleed seam.
+   */
+  deferred?: 'fix' | 'panels';
 }
-const { stacked = false, inputLabel } = Astro.props;
+const { stacked = false, inputLabel, deferred } = Astro.props;
 if (Astro.slots.has('input') && !inputLabel) throw new Error('A workbench input needs a group label.');
 ---
 
-<div class:list={['wrap', 'workbench', { 'workbench-stacked': stacked }]}>
+<div
+  class:list={[
+    'wrap',
+    'workbench',
+    { 'workbench-stacked': stacked },
+    deferred && ['section-deferred', `deferred-${deferred}`],
+  ]}
+>
   {Astro.slots.has('input') && (
     <div class="workbench-input flow" role="group" aria-labelledby="workbench-input-label">
       <slot name="input" />
