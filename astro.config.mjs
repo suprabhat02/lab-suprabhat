@@ -38,7 +38,7 @@ export default defineConfig({
   compressHTML: true,
   build: {
     format: 'directory',
-    inlineStylesheets: 'never',
+    inlineStylesheets: 'auto',
   },
   devToolbar: { enabled: false },
   // Same-origin assets need no CORS; Vary: Origin makes WebKit refetch preloaded fonts.

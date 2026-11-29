@@ -10,8 +10,17 @@
     }
   }
 
+  /* The column fills the viewport and main takes the spare height, so on a short page (the 404)
+     the footer sits at the bottom of the screen instead of halfway up it. */
   .page-column {
+    display: flex;
+    flex-direction: column;
     min-inline-size: 0;
+    min-block-size: 100dvh;
+
+    & > .site-main {
+      flex-grow: 1;
+    }
   }
 
   .page-rail {
@@ -302,33 +311,6 @@
 
     @media (width >= 48rem) {
       --deferred-block: 88rem;
-    }
-  }
-
-  /* /specificity/: the workbenches of the two bands under the hero (ToolWorkbench `deferred`). On
-     phones and tablets the hero alone fills the first screen, so deferring these keeps the first
-     layout small; on desktop they start at the fold and render straight away. */
-  .deferred-fix {
-    --deferred-block: 105rem;
-
-    @media (width >= 22.5rem) {
-      --deferred-block: 91rem;
-    }
-
-    @media (width >= 30rem) {
-      --deferred-block: 77rem;
-    }
-  }
-
-  .deferred-panels {
-    --deferred-block: 72rem;
-
-    @media (width >= 22.5rem) {
-      --deferred-block: 65rem;
-    }
-
-    @media (width >= 30rem) {
-      --deferred-block: 59rem;
     }
   }
 
