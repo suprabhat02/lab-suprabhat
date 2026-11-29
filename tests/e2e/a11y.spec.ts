@@ -387,10 +387,11 @@ test('home lists tools in learning order with one full-item link each', async ({
   const first = page.locator('.tool-item').first();
   await expect(first.locator('a, button, input, select')).toHaveCount(1);
   await expect(first.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}/);
-  await first.scrollIntoViewIfNeeded();
+  // Click near the corner, away from the title link itself, once the card has stopped moving: a
+  // coordinate read mid-scroll can miss it.
   const box = await first.boundingBox();
   if (!box) throw new Error('Missing tool item.');
-  await page.mouse.click(box.x + box.width - 12, box.y + box.height - 12);
+  await first.click({ position: { x: box.width - 12, y: box.height - 12 } });
   await expect(page).toHaveURL(/\/specificity\/$/);
 });
 

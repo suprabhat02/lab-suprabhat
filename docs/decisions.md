@@ -495,6 +495,8 @@ The owner found code text and numbers ugly ("even the id selector looks horrible
 
 ## Deferring the /specificity/ panels (2026-11-29)
 
+**Reverted the same day; see "Small page stylesheets inline, footer at the foot".** The measurements below stand, but the change broke deep links.
+
 `/specificity/` read 98 to 99 for mobile Performance on the owner's machine, against 100 on every other page. Lighthouse now runs in the build sandbox (Chrome has to be started with `--no-proxy-server`, otherwise every local URL fails with `CHROME_INTERSTITIAL_ERROR`), so this was measured, not guessed. There, with a faster CPU, every page reads 100; the margin that a slower machine loses is Total Blocking Time, and on this page most of it is the first layout, which at 4x CPU throttle took about 220ms (median of 5).
 
 - No single part of the page caused it: hiding the header, the hero, either panel, the explainer, the footer or the rails one at a time (the style injected into the HTML, so it applies before the first layout) each took off a share. The first layout is simply the whole page above the explainer.
@@ -502,3 +504,12 @@ The owner found code text and numbers ugly ("even the id selector looks horrible
 - The deferral sits on the workbench, not the band, because `content-visibility` brings paint containment, which would clip the band's 200vw seam to the column.
 - Result, same build sandbox, `main` against this change: first layout at 4x throttle 222ms → 170ms (median of 5); mobile TBT median 29ms → 2ms over 5 Lighthouse runs; LCP unchanged at about 0.9s.
 - The home tools band's placeholder class was renamed `.section-home-tools`: `.section-tools` was already the inspect band's class in `ToolPanels.astro`.
+
+## Small page stylesheets inline, footer at the foot (2026-11-29)
+
+A Lighthouse pass over every page (mobile and desktop) read 100 in all four categories except the 404's SEO, which is 66 on purpose: it is `noindex`. The remaining insight was render-blocking CSS.
+
+- **`build.inlineStylesheets` is `'auto'`** (was `'never'`). Tool pages loaded two blocking stylesheets: the shared `BaseLayout` file (about 13 KB) and a page file of about 1 KB, whose separate request cost a round trip. Astro now inlines stylesheets under Vite's 4 KB limit, so tool pages block on one file. Mobile LCP on `/stylesheet-audit/` and `/accessible-name/` went from about 905ms to about 753ms (3 runs each). Astro's CSP adds a hash for every inlined `<style>`; a check of the built pages found no `<style>` without its hash, and no page logs a CSP violation.
+- **`BaseLayout` stays external.** Inlining it too would save about 150ms on a first visit, but every page would then carry those 13 KB again instead of reusing the cached file, and LCP is already about 0.75s.
+- **The `/specificity/` panels are no longer deferred.** Deferring them (PR 28) put two `content-visibility` blocks above the explainer. A deep link such as `/specificity/#layers` jumps straight past them; they render afterwards, their real height differs from the placeholder by a few pixels, and the heading ends up under the sticky header (Chromium, about 1 run in 4; CI caught it). No placeholder can be exact across fonts and widths, so the rule is structural: no deferred block may sit above a heading or in-page link target outside it. `tests/e2e/scroll.spec.ts` checks that on every route; against the PR 28 build it reports 30 offenders. Mobile TBT on `/specificity/` goes back to a median of about 29ms in the sandbox, which still scores 100 there; the first layout is the whole page above the explainer, with no single part to cut.
+- **The footer sits at the bottom on short pages.** `.page-column` is a flex column at least `100dvh` tall and `main` takes the spare height. On every page longer than the screen, every section and the footer keep their exact positions (checked at 1440 and 390px); only the 404's footer moves, from halfway up the screen to its foot.

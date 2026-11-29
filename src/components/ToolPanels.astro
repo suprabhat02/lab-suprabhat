@@ -17,7 +17,7 @@ const { duel, nestingCss, nesting, cascade } = Astro.props;
 ---
 
 <section class="section" aria-labelledby="fix-title" data-tone="tint">
-  <ToolWorkbench stacked deferred="fix">
+  <ToolWorkbench stacked>
     <Fragment slot="output">
       <h2 id="fix-title">Want a different winner?</h2>
       <p class="panel-intro">
@@ -30,7 +30,7 @@ const { duel, nestingCss, nesting, cascade } = Astro.props;
 </section>
 
 <section class="section section-tools" aria-label="Inspect selectors and the cascade" data-tone="plain">
-  <ToolWorkbench stacked deferred="panels">
+  <ToolWorkbench stacked>
     <div slot="output" class="tabs" data-tabs>
       <div class="tablist" role="tablist" aria-label="Inspect" data-tablist>
         <button

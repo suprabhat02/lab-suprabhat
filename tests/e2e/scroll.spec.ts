@@ -94,6 +94,35 @@ test.describe('scrolling stays on the compositor', () => {
 });
 
 test.describe('deferred sections', () => {
+  // A deferred block above a link target makes deep links land in the wrong place: the block renders
+  // after the jump and its real height differs from the placeholder, pushing the target under the
+  // sticky header. Targets inside a deferred block are fine; the browser renders that block first.
+  test('no deferred block sits above a link target', async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route);
+      const offenders = await page.evaluate(() => {
+        const deferred = [...document.querySelectorAll('.section-deferred')];
+        const linked = new Set(
+          [...document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].map((a) => a.hash.slice(1)),
+        );
+        const targets = [...document.querySelectorAll<HTMLElement>('main [id]')].filter(
+          (el) => /^H[2-6]$/.test(el.tagName) || linked.has(el.id),
+        );
+        const out: string[] = [];
+        for (const block of deferred) {
+          for (const target of targets) {
+            if (block.contains(target)) continue;
+            if (block.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) {
+              out.push(`#${target.id} after .${[...block.classList].join('.')}`);
+            }
+          }
+        }
+        return out;
+      });
+      expect(offenders, route).toEqual([]);
+    }
+  });
+
   for (const width of [320, 390, 600, 768, 1024, 1440, 1920]) {
     test(`placeholder heights are within 15% of the real height at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
