@@ -1,0 +1,19 @@
+---
+// Three links run through the tool's own engine: the one with tabindex="1" jumps to the front.
+import { parseHtml } from '../../lib/accname/adapters/parse5';
+import { analyze } from '../../lib/focusorder/model';
+
+const html = '<a href="/">Home</a><a href="/docs" tabindex="1">Docs</a><a href="/blog">Blog</a>';
+const result = analyze(html, parseHtml);
+if (!result.ok) throw new Error(`The focus-order preview failed: ${result.error.message}`);
+---
+
+<div class="preview-rows">
+  {result.value.stops.map((stop) => (
+    <div class="preview-row" data-current={stop.jumped > 0 || undefined}>
+      <span class="preview-score">{stop.position}</span>
+      <code class="preview-chip">{stop.name}</code>
+      {stop.jumped > 0 && <span class="preview-label">tabindex="1"</span>}
+    </div>
+  ))}
+</div>

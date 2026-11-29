@@ -3,7 +3,13 @@
  * `satisfies Record<PreviewSlug, …>`, and `previewFor` throws for a slug without one, so a new
  * tool fails the build until it gets a preview.
  */
-export const PREVIEW_SLUGS = ['specificity', 'playground', 'stylesheet-audit', 'accessible-name'] as const;
+export const PREVIEW_SLUGS = [
+  'specificity',
+  'playground',
+  'stylesheet-audit',
+  'accessible-name',
+  'focus-order',
+] as const;
 
 export type PreviewSlug = (typeof PREVIEW_SLUGS)[number];
 

@@ -8,6 +8,7 @@ test.describe('font loading', () => {
     '/specificity/',
     '/playground/',
     '/accessible-name/',
+    '/focus-order/',
     '/stylesheet-audit/',
     '/about/',
     '/tools/',

@@ -11,6 +11,7 @@ const ROUTES = [
   '/specificity/',
   '/playground/',
   '/accessible-name/',
+  '/focus-order/',
   '/stylesheet-audit/',
   '/about/',
   '/tools/',
@@ -140,6 +141,7 @@ test('header exposes every tool and marks the current page', async ({ page }) =>
     ['/specificity/', 'Specificity'],
     ['/playground/', 'Playground'],
     ['/accessible-name/', 'Accessible name'],
+    ['/focus-order/', 'Focus order'],
     ['/stylesheet-audit/', 'Audit'],
     ['/about/', 'About'],
   ] as const;
@@ -276,7 +278,7 @@ test('forced colors hides the decorative hatch but keeps the hero stage bordered
   await expect(card).toHaveCSS('box-shadow', 'none');
 });
 
-const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/'];
+const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/', '/focus-order/'];
 
 test('every button is a pill of at least 24px, and icon-only buttons are named', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

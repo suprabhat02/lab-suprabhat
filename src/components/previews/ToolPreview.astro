@@ -1,6 +1,7 @@
 ---
 import AccessibleNamePreview from './AccessibleNamePreview.astro';
 import AuditPreview from './AuditPreview.astro';
+import FocusOrderPreview from './FocusOrderPreview.astro';
 import PlaygroundPreview from './PlaygroundPreview.astro';
 import SpecificityPreview from './SpecificityPreview.astro';
 import type { PreviewSlug } from '../../lib/previews';
@@ -15,6 +16,7 @@ const PREVIEWS = {
   playground: PlaygroundPreview,
   'stylesheet-audit': AuditPreview,
   'accessible-name': AccessibleNamePreview,
+  'focus-order': FocusOrderPreview,
 } satisfies Record<PreviewSlug, typeof SpecificityPreview>;
 
 const Preview = PREVIEWS[Astro.props.slug];

@@ -1,0 +1,138 @@
+@layer components {
+  .focus-html {
+    resize: vertical;
+    white-space: pre;
+    overflow-x: auto;
+    font-size: var(--text-sm);
+    line-height: var(--line-code);
+  }
+
+  .focus-verdict {
+    font-family: var(--font-sans);
+    font-size: var(--text-2xl);
+    line-height: var(--line-heading);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  [data-focus-app] .workbench-input .muted {
+    font-size: var(--text-sm);
+  }
+
+  /* The Tab order: a numbered rail of stops. The number is in the text too (visually hidden), so
+     the list reads the same without the badge. */
+  .focus-stops {
+    display: grid;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .focus-stop {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+    padding: var(--space-s);
+    border: var(--stroke-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background: var(--surface-inset);
+  }
+
+  .focus-step {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: var(--stroke-hairline) solid color-mix(in oklab, var(--accent-border) 45%, transparent);
+    border-radius: var(--radius-pill);
+    background: var(--accent-tint);
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Moved ahead by a positive tabindex: a solid badge, and the note says so in words. */
+  .focus-stop[data-jumped] .focus-step {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .focus-body {
+    --flow-space: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .focus-name {
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .focus-source {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .focus-note {
+    color: var(--accent-text);
+    font-size: var(--text-sm);
+  }
+
+  .focus-issues,
+  .focus-elements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .focus-issue {
+    padding: 0 var(--space-2xs);
+    border: var(--stroke-hairline) solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    font-size: var(--text-sm);
+  }
+
+  .focus-skipped {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      --flow-space: var(--space-3xs);
+      padding-inline-start: var(--space-s);
+      border-inline-start: var(--stroke-hairline) solid var(--border);
+    }
+  }
+
+  .focus-elements code {
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .focus-manual {
+    color: var(--text-muted);
+  }
+
+  @media (forced-colors: active) {
+    .focus-stop,
+    .focus-step,
+    .focus-issue {
+      border-color: CanvasText;
+    }
+
+    .focus-stop[data-jumped] .focus-step {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}
