@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@bramus/specificity": "^2.4.3",
+    "@bramus/specificity": "^2.4.4",
     "@fontsource-variable/figtree": "^5.3.0",
     "@lucide/astro": "1.82.0",
     "astro": "^7.4.13",
