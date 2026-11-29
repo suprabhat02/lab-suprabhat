@@ -66,6 +66,7 @@ test.describe('hero pair picker', () => {
     await expect(page.locator('.hero-panel').nth(1)).toBeVisible();
     await expect(chip(page, 1)).toHaveCSS('outline-style', 'solid');
     await expect(chip(page, 1)).toHaveCSS('outline-width', await strokeToken(page, '--stroke-emphasis'));
+    expect(await chip(page, 1).evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none');
     for (const [index] of HERO_PAIRS.entries()) {
       const box = await chip(page, index).boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(24);
