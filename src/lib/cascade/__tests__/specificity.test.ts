@@ -43,6 +43,13 @@ const VECTORS: ReadonlyArray<readonly [string, Specificity]> = [
   [':is(.a, #b) .c', [1, 1, 0]],
   ['::view-transition-group(root)', [0, 0, 1]],
   ['::view-transition-group(*)', [0, 0, 0]],
+  // Pseudo names are ASCII case-insensitive. @bramus/specificity before 2.4.4 matched
+  // pseudo-elements case-sensitively, so ::SLOTTED(.foo) lost its argument's (0,1,0).
+  ['::SLOTTED(.foo)', [0, 1, 1]],
+  [':host ::Slotted(#a)', [1, 1, 1]],
+  ['::View-Transition-Group(*)', [0, 0, 0]],
+  [':HOST(.foo)', [0, 2, 0]],
+  ['A:NOT(.B):IS(#C)', [1, 1, 1]],
   ['::selection', [0, 0, 1]],
 ];
 
