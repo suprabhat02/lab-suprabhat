@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import BrandMark from './BrandMark.astro';
 import Icon from './Icon.astro';
 import { getTools } from '../lib/seo/tools';
 import { REPORT_URL } from '../lib/seo/links';
@@ -36,6 +37,7 @@ const SHEET_ID = 'site-nav';
 <header class="site-header">
   <div class="wrap site-header-inner">
     <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+      <BrandMark />
       lab
       <span class="brand-slash" aria-hidden="true">
         /
@@ -51,6 +53,7 @@ const SHEET_ID = 'site-nav';
     <div class="nav-sheet" id={SHEET_ID} popover data-nav-sheet>
       <div class="nav-sheet-head">
         <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+          <BrandMark />
           lab
           <span class="brand-slash" aria-hidden="true">
             /

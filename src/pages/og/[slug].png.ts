@@ -46,6 +46,7 @@ export const { getStaticPaths, GET } = await OGImageRoute({
   getImageOptions: (_path, page: { title: string; description: string }) => ({
     title: page.title,
     description: page.description,
+    logo: { path: './public/icons/icon-192.png', size: [64] },
     bgGradient: [rgb('--bg')],
     border: { color: rgb('--border'), width: number('--og-border-width'), side: 'block-end' },
     padding: number('--og-padding'),

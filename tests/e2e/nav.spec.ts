@@ -20,6 +20,16 @@ async function open(page: Page) {
 test.describe('below 80rem', () => {
   test.use({ viewport: MOBILE });
 
+  test('the mark leaves each home link named lab home', async ({ page }) => {
+    await page.goto('/');
+    const home = page.getByRole('link', { name: 'lab home', exact: true });
+    await expect(home).toBeVisible();
+    await expect(home.locator('svg[aria-hidden="true"][focusable="false"]')).toHaveCount(1);
+    await open(page);
+    await expect(sheet(page).getByRole('link', { name: 'lab home', exact: true })).toBeVisible();
+    await expect(sheet(page).locator('.brand svg[aria-hidden="true"][focusable="false"]')).toHaveCount(1);
+  });
+
   test('the menu button opens a sheet with every nav link, and focus moves into it', async ({ page }) => {
     await page.goto('/specificity/');
     await expect(menuButton(page)).toBeVisible();

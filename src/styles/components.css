@@ -39,6 +39,56 @@
     color: var(--text-muted);
   }
 
+  .brand-mark {
+    flex: none;
+    margin-inline-end: var(--space-2xs);
+  }
+
+  .brand-tile {
+    fill: var(--surface-inset);
+    stroke: var(--border);
+  }
+
+  .brand-cut,
+  .brand-caret {
+    fill: var(--accent-solid);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-cut {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: rotate var(--duration-fast) var(--ease-out);
+    }
+
+    .brand:is(:hover, :focus-visible) .brand-cut {
+      rotate: 6deg;
+    }
+
+    .brand:is(:hover, :focus-visible) .brand-caret {
+      animation: brand-blink var(--duration-page) steps(1, end) 2;
+    }
+
+    @keyframes brand-blink {
+      50% { opacity: 0; }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .brand-mark {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    .brand-tile {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+    .brand-cut,
+    .brand-caret {
+      fill: LinkText;
+    }
+  }
+
   .nav-link {
     display: inline-flex;
     align-items: center;

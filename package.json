@@ -11,6 +11,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "icons": "node scripts/render-icons.mjs",
     "fonts": "node scripts/copy-fonts.mjs && node scripts/font-fallbacks.mjs",
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "predev": "npm run fonts",
