@@ -1,11 +1,13 @@
 ---
 import { REPORT_URL } from '../lib/seo/links';
 import Icon from './Icon.astro';
+import BackToTop from './BackToTop.astro';
 
 interface Props {
   home?: boolean;
+  backToTop: boolean;
 }
-const { home = false } = Astro.props;
+const { home = false, backToTop } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -32,5 +34,6 @@ const year = new Date().getFullYear();
       </p>
       <p>&copy; {year} Suprabhat Kumar. Code under the MIT license.</p>
     </div>
+    {backToTop && <BackToTop />}
   </div>
 </footer>

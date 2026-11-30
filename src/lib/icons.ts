@@ -7,6 +7,7 @@ import type { CollectionEntry } from 'astro:content';
 
 export const ICON_NAMES = [
   'accessibility',
+  'arrow-up',
   'arrow-up-right',
   'book-open',
   'braces',

@@ -92,6 +92,24 @@ test.describe('scrolling stays on the compositor', () => {
     await page.waitForTimeout(100);
     expect(await header.evaluate((el) => el.getBoundingClientRect().height)).toBe(before);
   });
+
+  test('both progress arcs finish their own half of the scroll range', async ({ page }) => {
+    await page.goto('/about/');
+    const arcs = page.locator('.to-top-half');
+    const rotations = () =>
+      arcs.evaluateAll((els) => els.map((el) => getComputedStyle(el, '::before').rotate));
+    if (!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()')))) {
+      expect(await rotations()).toEqual(['none', 'none']);
+      return;
+    }
+    await expect.poll(rotations).toEqual(['-180deg', '-180deg']);
+    await page.evaluate(() =>
+      scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * 0.75, behavior: 'instant' }),
+    );
+    await expect.poll(async () => (await rotations()).map(parseFloat)).toEqual([0, expect.closeTo(-90, 0)]);
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(rotations).toEqual(['0deg', '0deg']);
+  });
 });
 
 test.describe('deferred sections', () => {

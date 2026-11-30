@@ -276,8 +276,7 @@
       display: none;
     }
 
-    .site-header::before,
-    .site-header[data-progress]::after {
+    .site-header::before {
       display: none;
     }
 
@@ -387,7 +386,7 @@
 
   /* Scroll-linked detail: opacity and transform only, so it runs on the compositor and never
      repaints the page while scrolling. Only where the browser can link it to scroll; elsewhere the
-     header keeps its resting look, and there is no progress bar. */
+     header keeps its resting look. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
       /* Over the first 8rem a darker rule and a soft shadow fade in. They live on a decorative
@@ -410,28 +409,6 @@
         animation-range: 0 8rem;
       }
 
-      /* Reading progress on long pages, drawn over the header's bottom rule. Decorative. */
-      @media (height >= 32rem) {
-        .site-header[data-progress]::after {
-          content: '';
-          position: absolute;
-          inset-inline: 0;
-          inset-block-end: calc(-1 * var(--stroke-hairline));
-          block-size: var(--stroke-emphasis);
-          background: var(--accent-solid);
-          /* transform-origin has no logical keywords, so the start edge is set per direction. */
-          transform-origin: left;
-          pointer-events: none;
-          animation-name: reading-progress;
-          animation-timing-function: linear;
-          animation-fill-mode: both;
-          animation-timeline: scroll(root);
-        }
-
-        .site-header[data-progress]:dir(rtl)::after {
-          transform-origin: right;
-        }
-      }
     }
   }
 
@@ -442,16 +419,6 @@
 
     to {
       opacity: 1;
-    }
-  }
-
-  @keyframes reading-progress {
-    from {
-      scale: 0 1;
-    }
-
-    to {
-      scale: 1 1;
     }
   }
 
@@ -523,6 +490,120 @@
     padding-block: var(--space-l);
     background: var(--surface);
     border-block-start: var(--stroke-hairline) solid var(--border-subtle);
+  }
+
+  .site-footer:has(.to-top) {
+    --top-size: 3rem;
+    --top-gap: var(--space-s);
+    --top-end: calc(var(--top-gap) + env(safe-area-inset-bottom));
+    padding-block-end: calc(var(--top-size) + var(--top-end));
+  }
+
+  .to-top {
+    position: fixed;
+    z-index: 4;
+    inset-inline-end: calc(var(--top-gap) + env(safe-area-inset-right));
+    inset-block-end: var(--top-end);
+    display: grid;
+    place-items: center;
+    inline-size: var(--top-size);
+    block-size: var(--top-size);
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .to-top:dir(rtl) {
+    inset-inline-end: calc(var(--top-gap) + env(safe-area-inset-left));
+  }
+
+  .to-top:hover { background: var(--fill-hover); }
+  .to-top:focus-visible {
+    animation-name: none;
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border), var(--focus-shadow);
+  }
+  .to-top-half { display: none; }
+
+  @media (width <= 20rem) or (height < 32rem) {
+    .to-top {
+      position: relative;
+      inset: auto;
+      align-self: flex-end;
+    }
+    .site-footer:has(.to-top) { padding-block-end: var(--top-end); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .to-top:hover { transform: translateY(-2px); }
+      .to-top { transition: transform var(--duration-fast) var(--ease-standard); }
+    }
+    @supports (animation-timeline: scroll()) {
+      @media (forced-colors: none) {
+        @media (width > 20rem) and (height >= 32rem) {
+          .to-top {
+            animation-name: top-enter;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: scroll(root);
+            animation-range: 0 40vh;
+          }
+        }
+
+        .to-top-half {
+          display: block;
+          position: absolute;
+          inset-block: 0;
+          right: 0;
+          width: 50%;
+          overflow: clip;
+          pointer-events: none;
+        }
+        .to-top-half::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border: var(--stroke-hairline) solid var(--accent-solid);
+          border-left: 0;
+          border-radius: 0 var(--top-size) var(--top-size) 0;
+          transform-origin: left center;
+          animation-name: top-sweep;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: scroll(root);
+          animation-range: 0% 50%;
+        }
+        .to-top-half + .to-top-half {
+          left: 0;
+          right: auto;
+        }
+        .to-top-half + .to-top-half::before {
+          border-left: var(--stroke-hairline) solid var(--accent-solid);
+          border-right: 0;
+          border-radius: var(--top-size) 0 0 var(--top-size);
+          transform-origin: right center;
+          animation-range: 50% 100%;
+        }
+        @keyframes top-enter {
+          from { opacity: 0; translate: 0 calc(100% + var(--top-end)); }
+          to { opacity: 1; translate: 0 0; }
+        }
+        @keyframes top-sweep {
+          from { rotate: -180deg; }
+          to { rotate: 0deg; }
+        }
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .to-top {
+      border: var(--stroke-hairline) solid ButtonText;
+      color: ButtonText;
+      background: ButtonFace;
+    }
   }
 
   .site-footer-meta {
