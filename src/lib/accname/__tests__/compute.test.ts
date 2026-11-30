@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM, requestInterceptor } from 'jsdom';
-import { computeAccessibleDescription, computeAccessibleName } from 'dom-accessibility-api';
+import { computeAccessibleDescription, computeAccessibleName, getRole } from 'dom-accessibility-api';
 import { fromDocument } from '../adapters/dom';
 import { parseHtml } from '../adapters/parse5';
 import { computeDescription, computeName } from '../compute';
@@ -418,6 +418,47 @@ const ORACLE_DIFFERENCES: Readonly<Record<string, { name?: string; description?:
 
 const flattenTrace = (trace: ReadonlyArray<TraceStep>): TraceStep[] =>
   trace.flatMap((step) => [step, ...flattenTrace(step.children)]);
+
+describe('landmark roles and names', () => {
+  function compare(html: string, role: string, name: string, oracleRole: string | null, oracleName = name) {
+    const dom = new JSDOM(html);
+    try {
+      const element = dom.window.document.getElementById('target');
+      if (!element) throw new Error('Missing fixture target.');
+      expect(getRole(element)).toBe(oracleRole);
+      expect(computeAccessibleName(element)).toBe(oracleName);
+      for (const root of [parseHtml(html), fromDocument(dom.window.document)]) {
+        const node = root.lookupId('target');
+        if (!node) throw new Error('Missing adapter target.');
+        expect(roleOf(node)).toBe(role);
+        expect(computeName(node).value).toBe(name);
+        expect(checkName(node).some(({ code }) => code === 'prohibited-name')).toBe(role === 'generic');
+      }
+    } finally {
+      dom.window.close();
+    }
+  }
+  it.each([
+    ['header', 'banner'],
+    ['footer', 'contentinfo'],
+  ] as const)('scopes %s by element and role', (tag, role) => {
+    const target = `<${tag} id="target" aria-label="Site"></${tag}>`;
+    compare(target, role, 'Site', role);
+    // Oracle exception: "Otherwise, role=generic" and "Naming Prohibited if exposed as generic."
+    for (const scope of ['article', 'aside', 'main', 'nav', 'section'])
+      compare(`<${scope}><div>${target}</div></${scope}>`, 'generic', '', role, 'Site');
+    for (const scope of ['article', 'complementary', 'main', 'navigation', 'region'])
+      compare(`<div role="${scope}"><div>${target}</div></div>`, 'generic', '', role, 'Site');
+    compare(`<div role="group main">${target}</div>`, role, 'Site', role);
+  });
+  it('distinguishes the form role from a named landmark and recognizes search', () => {
+    compare('<form id="target"></form>', 'form', '', 'form');
+    compare('<form id="target" aria-label="Contact"></form>', 'form', 'Contact', 'form');
+    compare('<b id="n">Contact</b><form id="target" aria-labelledby="n"></form>', 'form', 'Contact', 'form');
+    // Oracle exception: ARIA in HTML specifies "role=search".
+    compare('<search id="target" aria-label="Site"></search>', 'search', 'Site', null);
+  });
+});
 
 describe('accessible name fixtures', () => {
   it.each(fixtures)('$title: expected name, description, trace, adapters, and oracle', (fixture) => {

@@ -354,6 +354,30 @@ A screenshot with a trial navigation link at 320 px showed that it wrapped onto 
 
 ## Accessible name adapters and oracle
 
+The tool displays author-facing implicit roles, not platform accessibility API roles.
+From [ARIA in HTML, semantics table](https://www.w3.org/TR/html-aria/#docconformance), the implicit-role cells read:
+
+- `header`: “If not a descendant of an article, aside, main, nav or section element, or an element with role=article, complementary, main, navigation or region then role=banner” / “Otherwise, role=generic”.
+- `footer`: “If not a descendant of an article, aside, main, nav or section element, or an element with role=article, complementary, main, navigation or region then role=contentinfo” / “Otherwise, role=generic”.
+- Both rows: “Naming Prohibited if exposed as generic.”
+- `search`: “role=search”.
+- `form`: “role=form”. “A form is not exposed as a landmark region unless it has been provided an accessible name.”
+
+The corresponding [HTML-AAM element mappings](https://www.w3.org/TR/html-aam-1.0/#el-header) distinguish platform exposure:
+
+| HTML Specification | WAI-ARIA mapping cell |
+| --- | --- |
+| header (scoped to the body element) | banner role |
+| header (scoped to the main element, or a sectioning content element) | sectionheader role |
+| footer (scoped to the body element) | contentinfo role |
+| footer (scoped to the main element, or a sectioning content element) | sectionfooter role |
+| search | search role |
+| form | form role |
+
+The form comment says: “If a form has no accessible name, do not expose the element as a landmark.”
+An unnamed form therefore still shows its role, but is not a named landmark. The role oracle does not scope header/footer,
+allows their labels in sectioning contexts, and has no implicit search mapping. Tests pin those differences explicitly.
+
 Sharing pasted HTML is opt-in: rendering and editing never encode it into the URL. Only pressing "Copy link" updates the URL and offers the share link; incoming `?s=` links still restore their saved state. Pasted markup may contain sensitive content, and URL-encoded data can persist in browser history or reach server logs when a link is opened. Base64url is not encryption.
 
 The headless naming engine uses read-only snapshots rather than DOM globals. The browser adapter wraps an inert document created with `DOMParser`; the build adapter uses parse5 8.1.1, checked with `npm view`. This avoids shipping a second HTML parser to visitors. No pasted nodes are adopted into the live page. Unit tests use a script-capable jsdom environment with intercepted resources; browser tests separately assert no markup-triggered requests or dialogs.
