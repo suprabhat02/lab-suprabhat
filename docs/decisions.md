@@ -301,6 +301,12 @@ not the public-content Lighthouse SEO gate.
 
 ## Hosting
 
+**Accepted static-host risks.** GitHub Pages controls HSTS. Meta tags cannot enforce CSP
+`frame-ancestors` or deliver Permissions-Policy. The site has no logins or state-changing server
+actions, so we accept the remaining risk rather than introduce another host or proxy. The meta CSP
+restricts inline scripts by hash, and pasted input is never executed. See the [security policy](../SECURITY.md)
+for scope and private reporting. Dependency review checks PRs, but is not a required merge check.
+
 - **GitHub Pages, not Hostinger FTP.** `lab.suprabhat-dev.com` already resolved to `suprabhat02.github.io`, like the main site, and the domain is verified for GitHub Pages on the account. Pages through Actions needs no stored secrets (OIDC), no DNS changes, and gives free HTTPS and a CDN.
 - **What that gives up:** custom response headers. There is no `Strict-Transport-Security`, `Permissions-Policy`, `X-Content-Type-Options` or `frame-ancestors` from us, and caching is GitHub's fixed `max-age=600`, so fingerprinted `/_astro/` files aren't `immutable`. CSP and referrer policy still apply through `<meta>` tags. If headers become necessary, put a CDN that can set them in front, or move to a host that supports them.
 - **No `CNAME` file in `public/`.** With an Actions-based Pages deploy the custom domain comes from the repository settings, and a `CNAME` file in the artifact is ignored.
