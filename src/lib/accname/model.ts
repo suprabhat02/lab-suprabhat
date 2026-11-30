@@ -34,6 +34,8 @@ export function analyze(html: string, selected: number, parse: (html: string) =>
     (node) =>
       !node.tag.startsWith('#') &&
       (nameFrom(node) !== 'prohibited' ||
+        node.tag === 'header' ||
+        node.tag === 'footer' ||
         attr(node, 'role') !== undefined ||
         attr(node, 'aria-label') !== undefined ||
         attr(node, 'aria-labelledby') !== undefined),

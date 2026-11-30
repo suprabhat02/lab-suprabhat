@@ -3,6 +3,18 @@ import { expect, test } from '@playwright/test';
 
 const route = '/accessible-name/';
 
+test('shows header roles in document and article scope', async ({ page }) => {
+  await page.goto(route);
+  await page
+    .getByLabel('Your HTML', { exact: true })
+    .fill('<header></header><article><header></header></article>');
+  await expect(page.getByLabel('Element to check').locator('option')).toHaveText([
+    'banner: header',
+    'article: article',
+    'generic: header',
+  ]);
+});
+
 test('keeps the source and answer beside the trace, with sticky input', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(route);

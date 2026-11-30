@@ -37,6 +37,8 @@ const NATIVE_ROLES: Readonly<Record<string, string>> = {
   h5: 'heading',
   h6: 'heading',
   nav: 'navigation',
+  search: 'search',
+  form: 'form',
   main: 'main',
   dialog: 'dialog',
   option: 'option',
@@ -119,7 +121,17 @@ function explicitRole(node: AccNode): string | undefined {
   return tokens(attr(node, 'role')).find((token) => Object.hasOwn(ROLE_NAMES, token));
 }
 
+const SCOPING_ELEMENTS = new Set(['article', 'aside', 'main', 'nav', 'section']);
+const SCOPING_ROLES = new Set(['article', 'complementary', 'main', 'navigation', 'region']);
+
 export function implicitRole(node: AccNode): string {
+  if (node.tag === 'header' || node.tag === 'footer') {
+    for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+      if (SCOPING_ELEMENTS.has(ancestor.tag) || SCOPING_ROLES.has(explicitRole(ancestor) ?? ''))
+        return 'generic';
+    }
+    return node.tag === 'header' ? 'banner' : 'contentinfo';
+  }
   if (node.tag === 'a' || node.tag === 'area') return attr(node, 'href') !== undefined ? 'link' : 'generic';
   if (node.tag === 'input') {
     const type = inputType(node);
@@ -146,12 +158,12 @@ export function implicitRole(node: AccNode): string {
       ? 'html-summary'
       : 'generic';
   }
-  if (node.tag === 'section' || node.tag === 'form') {
+  if (node.tag === 'section') {
     const hasAuthorName =
       flat(attr(node, 'aria-label') ?? '') ||
       tokens(attr(node, 'aria-labelledby')).some((id) => node.lookupId(id) !== null) ||
       flat(attr(node, 'title') ?? '');
-    return hasAuthorName ? (node.tag === 'section' ? 'region' : 'form') : 'generic';
+    return hasAuthorName ? 'region' : 'generic';
   }
   return NATIVE_ROLES[node.tag] ?? 'generic';
 }
