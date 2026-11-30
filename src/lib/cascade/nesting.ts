@@ -3,6 +3,29 @@ import { err, ok } from './types';
 import type { Result } from './types';
 
 export const MAX_NESTING_LENGTH = 2000;
+// Bound both retained selector text and replacement work across sibling and nested rules.
+export const MAX_EXPANDED_CHARACTERS = 50_000;
+export const MAX_NESTING_SUBSTITUTIONS = 1024;
+
+export class ExpansionLimit extends Error {}
+
+export class NestingBudget {
+  private characters = 0;
+  private substitutions = 0;
+
+  reserve(characters: number, substitutions: number): void {
+    if (this.characters + characters > MAX_EXPANDED_CHARACTERS)
+      throw new ExpansionLimit(
+        'This nesting expands to more than 50,000 characters of selectors. Use fewer & per rule or fewer levels.',
+      );
+    if (this.substitutions + substitutions > MAX_NESTING_SUBSTITUTIONS)
+      throw new ExpansionLimit(
+        'This nesting needs more than 1,024 substitutions. Use fewer & per rule or fewer levels.',
+      );
+    this.characters += characters;
+    this.substitutions += substitutions;
+  }
+}
 
 export interface ExpandedRule {
   /** The nested selector as written. */
@@ -66,33 +89,38 @@ function nestingOffsets(selector: string): number[] {
  * Expands one nested selector against its parent selector list.
  * A parent list becomes `:is(<list>)`; a single parent is substituted directly when that is equivalent.
  */
-export function expandSelector(parents: ReadonlyArray<string>, child: string): string[] {
-  const listForm = `:is(${parents.join(', ')})`;
+export function expandSelector(
+  parents: ReadonlyArray<string>,
+  child: string,
+  budget = new NestingBudget(),
+): string[] {
   const single = parents.length === 1 ? (parents[0] ?? '').trim() : null;
-
-  return splitTopLevel(child).map(({ start, end }) => {
+  const wrappedLength =
+    5 + (single?.length ?? parents.reduce((n, p) => n + p.length, 0) + 2 * Math.max(0, parents.length - 1));
+  let wrapped: string | undefined;
+  const wrappedParent = () => (wrapped ??= `:is(${single ?? parents.join(', ')})`);
+  let complex: boolean | undefined;
+  const startsWithType = single !== null && /^[a-zA-Z_*|\\-]/.test(single);
+  return splitTopLevel(child).map(({ start, end }, index) => {
     const item = child.slice(start, end).trim();
     const offsets = nestingOffsets(item);
-
+    const separator = index === 0 ? 0 : 2;
     if (offsets.length === 0) {
-      // A nested rule without `&` is treated as `& <rule>`.
-      return `${single ?? listForm} ${item}`;
+      budget.reserve(separator + (single?.length ?? wrappedLength) + 1 + item.length, 1);
+      return `${single ?? wrappedParent()} ${item}`;
     }
-
+    const needsWrap = (at: number) =>
+      single === null ||
+      (at > 0 &&
+        ((complex ??= hasTopLevelCombinator(single)) ||
+          (startsWithType && !BREAK_BEFORE.test(item[at - 1] ?? ' '))));
+    let length = separator + item.length - offsets.length;
+    for (const at of offsets) length += needsWrap(at) ? wrappedLength : (single?.length ?? 0);
+    budget.reserve(length, offsets.length);
     let out = '';
     let last = 0;
     for (const at of offsets) {
-      const before = item.slice(0, at);
-      const atStart = before.trim() === '';
-      const prev = before.at(-1) ?? ' ';
-      const glued = !BREAK_BEFORE.test(prev);
-      let replacement = listForm;
-      if (single !== null) {
-        const startsWithType = /^[a-zA-Z_*|-]/.test(single) || /^\\/.test(single);
-        if (atStart) replacement = single;
-        else if (!hasTopLevelCombinator(single) && !(glued && startsWithType)) replacement = single;
-        else replacement = `:is(${single})`;
-      }
+      const replacement = single === null || needsWrap(at) ? wrappedParent() : single;
       out += item.slice(last, at) + replacement;
       last = at + 1;
     }
@@ -114,7 +142,19 @@ interface Frame {
 const CONDITIONAL = /^@(media|supports|container|layer|scope|starting-style)\b/i;
 
 /** Expands nested CSS into flat rules. Never throws. */
-export function expandNesting(css: string): Result<NestingOutput> {
+export function expandNesting(css: string, budget = new NestingBudget()): Result<NestingOutput> {
+  try {
+    return expandStylesheet(css, budget);
+  } catch (error) {
+    return err(
+      error instanceof ExpansionLimit
+        ? error.message
+        : 'This nesting could not be expanded. Check the selectors or simplify the nesting.',
+    );
+  }
+}
+
+function expandStylesheet(css: string, budget: NestingBudget): Result<NestingOutput> {
   if (css.length > MAX_NESTING_LENGTH) {
     return err(
       `This CSS is ${css.length.toLocaleString('en')} characters long. The limit is 2,000; trim it and try again.`,
@@ -192,7 +232,7 @@ export function expandNesting(css: string): Result<NestingOutput> {
               // Declarations in a nested @media/@supports act like `& { … }`: one :is() of the parent list.
               const rule: MutableRule = {
                 source: '&',
-                selectors: parents.length > 1 ? [`:is(${parents.join(', ')})`] : [...parents],
+                selectors: expandSelector(parents, '&', budget),
                 depth: frame.depth + 1,
                 atRules,
                 declarations: [],
@@ -213,22 +253,22 @@ export function expandNesting(css: string): Result<NestingOutput> {
         }
         let selectors: string[];
         if (frame.parents) {
-          selectors = expandSelector(frame.parents, prelude);
+          selectors = expandSelector(frame.parents, prelude, budget);
         } else {
           selectors = ranges.map((r) => prelude.slice(r.start, r.end).trim());
-          if (selectors.some((s) => nestingOffsets(s).length > 0)) {
+          selectors = selectors.map((s, index) => {
+            const offsets = nestingOffsets(s);
+            budget.reserve((index ? 2 : 0) + s.length + 5 * offsets.length, offsets.length);
+            if (!offsets.length) return s;
             notes.add('`&` in a top-level rule means `:scope`, which matches the document root here.');
-            selectors = selectors.map((s) => {
-              const offsets = nestingOffsets(s);
-              let out = '';
-              let last = 0;
-              for (const at of offsets) {
-                out += `${s.slice(last, at)}:scope`;
-                last = at + 1;
-              }
-              return out + s.slice(last);
-            });
-          }
+            let out = '';
+            let last = 0;
+            for (const at of offsets) {
+              out += `${s.slice(last, at)}:scope`;
+              last = at + 1;
+            }
+            return out + s.slice(last);
+          });
         }
         const rule: MutableRule = {
           source: prelude.replace(/\s+/g, ' '),

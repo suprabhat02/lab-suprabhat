@@ -19,7 +19,7 @@ const methods: Record<string, { checked: string[]; limits: string[] }> = {
       'Nesting expansion, the duel verdict, fix suggestions and the seven-step cascade resolver have their own suites (`nesting.test.ts`, `compare-suggest.test.ts`, `cascade.test.ts`) with hand-written expected results. They have no external oracle.',
     ],
     limits: [
-      'Selectors over 1,000 characters are rejected, and nesting expansion is capped at 2,000 characters.',
+      'Selectors over 1,000 characters are rejected. Nesting input is capped at 2,000 characters; the expanded rules together may contain up to 50,000 selector characters and use up to 1,024 substitutions.',
       'Unknown pseudo-classes are counted like classes but flagged. Invalid arguments in the forgiving `:is()` and `:where()` lists are dropped with a warning.',
       "The cascade resolver decides between the two to four declarations you describe. It doesn't read your page or your stylesheet.",
     ],

@@ -4,7 +4,13 @@ export { add, compareSpecificity, formatSpecificity, ZERO } from './math';
 export { calculate, strongest, forgiveLists, MAX_SELECTOR_LENGTH } from './specificity';
 export { compare, columnSentence, decidingColumn, columnIndex } from './compare';
 export type { Column, Comparison, Contender } from './compare';
-export { expandNesting, expandSelector, MAX_NESTING_LENGTH } from './nesting';
+export {
+  expandNesting,
+  expandSelector,
+  MAX_NESTING_LENGTH,
+  MAX_EXPANDED_CHARACTERS,
+  MAX_NESTING_SUBSTITUTIONS,
+} from './nesting';
 export type { ExpandedRule, NestingOutput } from './nesting';
 export { resolveCascade, resolveLayerOrder, STEP_NAMES } from './cascade';
 export type {

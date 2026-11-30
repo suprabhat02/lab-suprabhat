@@ -12,6 +12,11 @@ function audit(css: string) {
 }
 
 describe('stylesheet parsing', () => {
+  it('identifies an oversized intermediate rule, not an oversized pasted stylesheet', () => {
+    const parent = `.${'a'.repeat(470)}`;
+    const result = parseStylesheet(`${parent},${parent}{&,&,&{&{}}}`);
+    expect(!result.ok && result.error.message).toMatch(/intermediate nesting rule exceeds 2,000/);
+  });
   it.each([
     ['type', 'a {}', 'a', [0, 0, 1]],
     ['class', '.a {}', '.a', [0, 1, 0]],

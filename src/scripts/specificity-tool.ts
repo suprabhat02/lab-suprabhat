@@ -258,7 +258,13 @@ export function start(app: HTMLElement, tabs: TabsController): void {
 
   function renderNesting(): void {
     if (!calc || !els.nestingOutput) return;
-    mount(els.nestingOutput, nestingView(buildNesting(state.nesting, calc)));
+    try {
+      mount(els.nestingOutput, nestingView(buildNesting(state.nesting, calc)));
+    } catch {
+      mount(els.nestingOutput, [
+        errorMessage('The nesting result could not be displayed. Simplify the selectors and try again.'),
+      ]);
+    }
   }
   const renderNestingSoon = debounce(renderNesting, 150);
 

@@ -12,6 +12,23 @@ function expand(css: string): NestingOutput {
 const selectorsOf = (css: string) => expand(css).rules.map((r) => r.selector);
 
 describe('nesting expander', () => {
+  it('reserves selector characters across siblings, including the last character', () => {
+    const parent = `.${'a'.repeat(999)}`;
+    const css = (suffix: string) => `${parent}{${'&{}'.repeat(48)}&${suffix}{}}`;
+    expect(expand(css('')).rules.reduce((sum, rule) => sum + rule.selector.length, 0)).toBe(50_000);
+    const start = performance.now();
+    const over = expandNesting(css('x'));
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(!over.ok && over.error.message).toMatch(/50,000 characters of selectors/);
+  });
+
+  it('counts substitutions even when the expanded text stays short', () => {
+    const css = (count: number) => `.a{${'&'.repeat(count)}{}}`;
+    expect(expandNesting(css(1024)).ok).toBe(true);
+    const over = expandNesting(css(1025));
+    expect(!over.ok && over.error.message).toMatch(/1,024 substitutions/);
+  });
+
   it('`.a, #b { & .c {} }` → `:is(.a, #b) .c` → (1,1,0)', () => {
     const out = expand('.a, #b { & .c {} }');
     expect(out.rules.map((r) => r.selector)).toEqual(['.a, #b', ':is(.a, #b) .c']);

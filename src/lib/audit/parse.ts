@@ -1,7 +1,13 @@
 import parse from 'css-tree/parser';
 import { ident } from 'css-tree/utils';
 import type { Node, Declaration } from 'css-tree/parser';
-import { expandNesting } from '../cascade/nesting';
+import {
+  expandNesting,
+  expandSelector,
+  ExpansionLimit,
+  MAX_NESTING_LENGTH,
+  NestingBudget,
+} from '../cascade/nesting';
 import { skipOpaque, splitTopLevel } from '../cascade/scan';
 import { calculate } from '../cascade/specificity';
 import { err, ok } from '../cascade/types';
@@ -97,6 +103,7 @@ export function parseStylesheet(css: string): Result<Stylesheet> {
   const normalized = explicitNesting(css);
   if (!normalized.ok) return normalized;
   const entries: Entry[] = [];
+  const budget = new NestingBudget();
   const layerChildren = new Map<string, string[]>();
   const notes = new Set<string>();
   let rule = 0;
@@ -165,7 +172,30 @@ export function parseStylesheet(css: string): Result<Stylesheet> {
   };
   const expand = (parent: string | null, child: string, line: number): string | null => {
     if (!parent && !hasNesting(child)) return child;
-    const expanded = expandNesting(parent ? `${parent}{${child}{}}` : `${child}{}`);
+    if ((parent?.length ?? 0) + child.length + (parent ? 4 : 2) > MAX_NESTING_LENGTH) {
+      failure = `Line ${line}: the intermediate nesting rule exceeds 2,000 characters after expansion. Shorten the selectors or use fewer levels.`;
+      return null;
+    }
+    if (parent) {
+      if (splitTopLevel(child).some(({ start, end }) => !child.slice(start, end).trim())) {
+        failure = `Line ${line}: the nested selector list has an empty item.`;
+        return null;
+      }
+      const parents = splitTopLevel(parent).map(({ start, end }) =>
+        parent
+          .slice(start, end)
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .trim(),
+      );
+      try {
+        return expandSelector(parents, child, budget).join(', ');
+      } catch (error) {
+        if (!(error instanceof ExpansionLimit)) throw error;
+        failure = `Line ${line}: ${error.message}`;
+        return null;
+      }
+    }
+    const expanded = expandNesting(`${child}{}`, budget);
     if (!expanded.ok) {
       failure = `Line ${line}: ${expanded.error.message}`;
       return null;
@@ -198,6 +228,7 @@ export function parseStylesheet(css: string): Result<Stylesheet> {
         continue;
       }
       flush();
+      if (failure) return;
       if (node.type === 'Raw') {
         if (node.value.trim() && node.value.trim() !== ';')
           failure = `Unrecognized CSS near line ${node.loc?.start.line ?? 1}.`;

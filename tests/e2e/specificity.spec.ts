@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { HERO_PAIRS } from '../../src/lib/app/defaults';
+import { DEFAULT_INPUTS, HERO_PAIRS } from '../../src/lib/app/defaults';
+import { encodeState } from '../../src/lib/cascade/share';
 import { buildDuel } from '../../src/lib/app/model';
 import { calculate } from '../../src/lib/cascade/specificity';
 
@@ -325,6 +326,19 @@ test.describe('tabs', () => {
 });
 
 test.describe('nesting and cascade', () => {
+  test('an over-budget shared stylesheet leaves the tabs usable', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    const nesting = `.${'a'.repeat(999)}{${'&{}'.repeat(48)}&x{}}`;
+    const link = encodeState({ v: 1, mode: 'nesting', inputs: { ...DEFAULT_INPUTS, nesting } });
+    if (!link.ok) throw new Error(link.error.message);
+    await page.goto(`/specificity/?s=${link.value}`);
+    await expect(page.locator('[data-nesting-output]')).toContainText('50,000 characters of selectors');
+    const tab = page.getByRole('tab', { name: 'Anatomy' });
+    await tab.click({ timeout: 2000 });
+    await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 2000 });
+    expect(errors).toEqual([]);
+  });
   test('nesting expander shows the :is() form and its specificity', async ({ page }) => {
     await page.goto('/specificity/');
     await page.getByRole('tab', { name: 'Nesting' }).click();
