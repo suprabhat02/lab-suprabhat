@@ -28,7 +28,7 @@ small screens, including without JavaScript.
 
 ## Run it
 
-Requires Node 22.23.4 or newer (CI uses Node 24) and npm.
+Requires Node 22.23.4 or newer and npm. CI and deploy use the Node version in [`.nvmrc`](.nvmrc).
 
 ```sh
 npm install
