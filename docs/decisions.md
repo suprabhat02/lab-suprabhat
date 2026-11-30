@@ -325,6 +325,8 @@ The one gap is mobile performance on `/specificity/` (individual runs 96 to 100;
 
 ## Testing notes
 
+Nesting can copy a parent selector more than once, so limiting the pasted CSS alone does not bound the result. Before constructing expanded selectors, reserve their joined length against a 50,000-character budget and count at most 1,024 substitutions (including implicit parents). Both limits apply across rules: the first bounds retained text, the second bounds replacement work even for short parents. Shared links and typed input use the same check.
+
 - Playwright disables JavaScript through DevTools, but Chromium's parser still treats scripting as on, so the no-JS test checks the `<noscript>` markup rather than its visibility. The pre-rendered results are checked directly.
 - The axe scans use the WCAG 2.0 to 2.2 A/AA tags plus best practices and fail on any serious or critical violation, on every route in both themes, for each tab panel, and in forced-colors mode.
 - **Every e2e test runs in Chromium, Firefox and WebKit.** Differences handled in the tests, not the site:

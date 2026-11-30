@@ -14,7 +14,7 @@ import {
 } from './lib/cascade';
 ```
 
-No function throws on bad input. Fallible functions return a `Result`:
+The stylesheet and selector-analysis entry points return a `Result` on bad input:
 
 ```ts
 type Result<T, E = ParseError> = { ok: true; value: T } | { ok: false; error: E };
@@ -101,6 +101,8 @@ const r = expandNesting('.a, #b { & .c { color: red } }');
 
 Handles multi-level nesting, `&` anywhere (`.x &`), implicit `&`, compound `&.b`, nested selector lists, `@media`/`@supports`/`@container`/`@layer`/`@scope` blocks (with a note that they can change order of appearance), comments and strings. A single parent is substituted directly when that's equivalent; a list, or a complex parent in a non-leading position, becomes `:is(…)`. `expandSelector(parents, child)` is exported for single selectors. Input is capped at 2,000 characters.
 
+Expanded selector lists share a 50,000-character budget (including list separators) and a 1,024-substitution budget across rules. `expandNesting` returns an error before constructing an over-budget selector. The lower-level `expandSelector` throws on budget exhaustion.
+
 ## `resolveCascade(input)` (cascade.ts)
 
 ```ts
@@ -178,7 +180,7 @@ Hidden attributes, `aria-hidden`, and supported inline hiding declarations are r
 `src/lib/audit/` is a headless stylesheet pipeline:
 
 - `parseStylesheet(css)` returns `Result<Stylesheet>`. It checks the 100 KB UTF-8 limit before parsing with the installed css-tree parser. Entries contain source order, selector text, a full specificity triple, source line, conditional chain, layer path, declaration counts and importance. Only the first 5,000 entries are scored; `truncated` identifies a partial report.
-- Nesting uses `expandNesting`, and specificity uses `calculate`, not a second scoring implementation. The existing 1,000-character selector and 2,000-character nesting-expansion limits remain explicit errors. The compatibility scanner masks nested selector preludes for css-tree's explicit-`&` parser while preserving every source offset and newline; the originals are passed to the nesting engine. It also rejects unbalanced blocks instead of accepting css-tree's EOF recovery.
+- Nesting uses the cascade engine's shared expansion budget, and specificity uses `calculate`, not a second scoring implementation. The 1,000-character scoring limit and the 2,000-character limit on an intermediate parent/child rule remain explicit errors. The compatibility scanner masks nested selector preludes for css-tree's explicit-`&` parser while preserving every source offset and newline; the originals are passed to the nesting engine. It also rejects unbalanced blocks instead of accepting css-tree's EOF recovery.
 - Empty style rules remain entries. Declarations after nested rules and inside nested conditional groups form separate declaration runs in source order. Rule metrics count these runs; comma-separated selector entries share a rule ID so declarations are not counted twice.
 - Layer paths are grouped hierarchically in first-declared sibling order, including empty declarations and separately numbered anonymous layers. Escaped identifiers are normalized with css-tree's identifier utilities. Expanded layer-path text has a separate 100 KB bound to prevent quadratic growth from deeply dotted names. Unlayered entries have `layer: null`. Conditions are recorded, not evaluated. Imports, descriptors and unsupported at-rule groups are excluded with a note.
 - `metrics(entries)` uses the existing `compare` function for lexicographic maximum and median. For an even count, the lower middle triple is the median. The histogram counts entries by their first non-zero column; “ID weight” excludes IDs neutralized by `:where()`.
