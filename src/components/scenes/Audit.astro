@@ -1,0 +1,28 @@
+---
+import { analyze } from '../../lib/audit/model';
+const result = analyze(`@layer reset, base, app;
+  @layer reset { a {} .link {} #nav .link {} a:hover {} }
+  @layer base { .card {} #pane {} }
+  @layer app { .item {} button {} }`);
+if (!result.ok) throw new Error(result.error.message);
+const { entries, layers } = result.value;
+const points = entries.map(({specificity: [a,b,c]}, i) => ({
+  x: 16 + i * 22, y: 121 - Math.min(72, a * 60 + b * 10 + c * 2), peak: a > 0,
+}));
+---
+
+<rect class="scene-panel" x="4" y="10" width="312" height="140" rx="8" />
+<text class="scene-small" x="16" y="33">Specificity</text>
+<path class="scene-rule" d="M16 66h154 M16 94h154 M16 122h154 M185 26v108" />
+<defs><clipPath id="audit-scene-plot"><rect class="scene-draw" x="10" y="26" width="168" height="108" /></clipPath></defs>
+<polyline class="scene-ink" clip-path="url(#audit-scene-plot)" points={points.map(p => `${p.x},${p.y}`).join(' ')} />
+{points.filter(p => p.peak).map((p,i) => <g transform={`translate(${p.x} ${p.y})`}>
+  <circle class="scene-accent-fill" r="3" /><circle class="scene-pulse scene-ink" r="7" data-step={i + 2} />
+</g>)}
+<text class="scene-small" x="196" y="33">@layer</text>
+{layers.map((layer,i) => <g transform={`translate(196 ${44 + i*30})`}>
+  <g class="scene-slide" data-step={i}>
+    <rect class="scene-pill" width={100 - i*8} height="23" rx="5" />
+    <text class="scene-label" x="9" y="16">{layer}</text>
+  </g>
+</g>)}

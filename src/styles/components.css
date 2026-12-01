@@ -2347,13 +2347,10 @@
           grid-column: 1;
         }
 
-        & > .tool-preview {
+        & > .tool-scene {
           grid-column: 2;
           grid-row: 1 / -1;
           margin-block: 0;
-          /* The well is as tall as the card, so the preview grows to fill it instead of floating
-             small in the middle of an empty box. */
-          --preview-size: var(--text-base);
         }
       }
     }
@@ -2374,219 +2371,6 @@
   @keyframes card-settle {
     from {
       translate: 0 var(--reveal-distance);
-    }
-  }
-
-  /* ---------- Card previews ---------- */
-
-  /* Decorative and computed at build time (src/components/previews/). The card's own text says
-     everything; the well never takes the pointer, so the whole-card link still gets the click. */
-  .tool-preview {
-    display: grid;
-    place-items: center;
-    min-block-size: 8rem;
-    margin-block: var(--space-xs);
-    padding: var(--space-m);
-    border: var(--stroke-hairline) solid var(--border-subtle);
-    border-radius: var(--radius-control);
-    background-color: var(--surface-inset);
-    background-image: var(--dots);
-    background-size: 16px 16px;
-    color: var(--text);
-    /* Everything inside is sized in em from this, so a wider well can scale the whole preview. */
-    font-size: var(--preview-size, var(--text-sm));
-    line-height: 1.45;
-    overflow: hidden;
-    pointer-events: none;
-    overflow-wrap: normal;
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: transform var(--duration-fast) var(--ease-standard);
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .tool-item:hover .tool-preview {
-      transform: scale(1.02);
-    }
-  }
-
-  .preview-rows {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs);
-    max-inline-size: 100%;
-  }
-
-  .preview-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs) var(--space-xs);
-  }
-
-  .tool-preview {
-    container-type: inline-size;
-  }
-
-  .tool-preview code {
-    overflow-wrap: anywhere;
-  }
-
-  /* Code breaks between tokens, not at the hyphen in aria-label, once the well has room for the
-     longest token; a narrower well still breaks anywhere rather than overflow. */
-  @container (width >= 19.5em) {
-    .preview-token {
-      white-space: nowrap;
-    }
-  }
-
-  .preview-chip {
-    padding: var(--space-3xs) var(--space-2xs);
-    border: var(--stroke-hairline) solid var(--border);
-    border-radius: var(--radius-inline);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 1em;
-  }
-
-  .preview-score {
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-feature-settings: var(--font-features-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  code.preview-score {
-    padding: 0;
-    background: none;
-    font-size: 1em;
-  }
-
-  /* The winner, the peak or the computed name: accent and a text label, never colour alone. */
-  .preview-row[data-current] {
-    & .preview-chip {
-      border-color: var(--accent-border);
-    }
-
-    & .preview-score {
-      color: var(--accent-text);
-      font-weight: var(--weight-semibold);
-    }
-  }
-
-  .preview-label {
-    padding-inline: var(--space-2xs);
-    border-radius: var(--radius-pill);
-    background: var(--accent-tint);
-    color: var(--accent-text);
-    font-size: 0.86em;
-    line-height: var(--text-base--line-height);
-    font-weight: var(--weight-semibold);
-  }
-
-  .preview-source {
-    color: var(--text-muted);
-    font-size: 0.86em;
-  }
-
-  .preview-parts {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-s);
-  }
-
-  .preview-selector {
-    padding: 0;
-    background: none;
-    font-size: 1.29em;
-    line-height: var(--line-code);
-
-    & .part[data-kind='id'] {
-      border-radius: var(--radius-inline);
-      background: var(--accent-tint);
-      color: var(--accent-text);
-      text-decoration-color: var(--accent-text);
-    }
-  }
-
-  .preview-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-    color: var(--text-muted);
-    font-size: 0.86em;
-  }
-
-  .preview-key {
-    text-decoration-line: underline;
-    text-decoration-thickness: var(--marker-thickness);
-    text-underline-offset: var(--underline-offset);
-
-    &[data-key='id'] {
-      padding-inline: var(--space-3xs);
-      border-radius: var(--radius-inline);
-      background: var(--accent-tint);
-      color: var(--accent-text);
-    }
-
-    &[data-key='class'] {
-      text-decoration-style: dashed;
-    }
-
-    &[data-key='type'] {
-      text-decoration-style: dotted;
-    }
-  }
-
-  .preview-graph {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs);
-    inline-size: 100%;
-  }
-
-  .preview-bars {
-    display: flex;
-    align-items: end;
-    gap: var(--space-3xs);
-    inline-size: 100%;
-    block-size: 4.5rem;
-  }
-
-  .preview-bar {
-    flex: 1 1 0;
-    min-inline-size: 0;
-    border-start-start-radius: 2px;
-    border-start-end-radius: 2px;
-    background: var(--border-strong);
-
-    &[data-level='1'] {
-      block-size: 17%;
-    }
-
-    &[data-level='2'] {
-      block-size: 33%;
-    }
-
-    &[data-level='3'] {
-      block-size: 50%;
-    }
-
-    &[data-level='4'] {
-      block-size: 67%;
-    }
-
-    &[data-level='5'] {
-      block-size: 83%;
-    }
-
-    &[data-level='6'] {
-      block-size: 100%;
-    }
-
-    &[data-current] {
-      background: var(--accent-solid);
     }
   }
 
@@ -2613,21 +2397,7 @@
       }
     }
 
-    /* Previews keep real borders and lose the dot grid; bars use system colours. */
-    .tool-preview {
-      border-color: CanvasText;
-      background-image: none;
-    }
-
-    .preview-bar {
-      background: CanvasText;
-
-      &[data-current] {
-        background: Highlight;
-      }
-    }
-
-    :is(.preview-label, .preview-chip, .section-chip) {
+    .section-chip {
       border: var(--stroke-hairline) solid CanvasText;
     }
 

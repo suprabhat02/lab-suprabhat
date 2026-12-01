@@ -554,7 +554,7 @@ test('home bento: 4 + 2 then 2 + 4 on wide screens, and every preview is decorat
     const [prevTop = 0, prevLeft = 0] = tops[i - 1] ?? [];
     expect(top > prevTop + 1 || (Math.abs(top - prevTop) <= 1 && left > prevLeft)).toBe(true);
   }
-  const previews = page.locator('.tool-preview');
+  const previews = page.locator('.tool-scene');
   await expect(previews).toHaveCount(await cards.count());
   for (const preview of await previews.all()) {
     await expect(preview).toHaveAttribute('aria-hidden', 'true');

@@ -23,7 +23,7 @@ function duelOf(selectors: readonly string[]) {
 }
 
 describe('home hero pairs', () => {
-  it('has three labelled pairs, and the first is still the card preview pair', () => {
+  it('has three labelled pairs and starts with IDs vs classes', () => {
     expect(HERO_PAIRS.map((p) => p.label)).toEqual([
       'IDs vs classes',
       '`:where()` adds nothing',

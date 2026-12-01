@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { inspectKeyframes } from './keyframes';
 import { HERO_PAIRS } from '../../src/lib/app/defaults';
 
 /** A length token's value as the page resolves it, so stroke assertions follow the token ladder. */
@@ -22,6 +23,33 @@ const ROUTES = [
 const label = (text: string) => text.replace(/`/g, '');
 const stage = (page: Page) => page.locator('[data-hero-stage]');
 const chip = (page: Page, index: number) => page.locator(`label[for="hero-pair-${index + 1}"]`);
+
+test('card scenes rest until engaged and use only transform, opacity or colour', async ({page}) => {
+  await page.goto('/');
+  const scenes = page.locator('[data-scene]');
+  const names = () => scenes.locator('*').evaluateAll(nodes =>
+    [...new Set(nodes.map(el => getComputedStyle(el).animationName))]);
+  // Measure rendered scenes, not the skipped content-visibility subtree.
+  await scenes.first().scrollIntoViewIfNeeded();
+  await page.mouse.move(0,0);
+  expect(await names()).toEqual(['none']);
+  for (const scene of await scenes.all()) {
+    const slug = await scene.getAttribute('data-scene');
+    const link = page.locator(`.tool-item:has([data-scene="${slug}"]) a`);
+    await link.focus();
+    const report = () => inspectKeyframes(page,
+      ['transform','translate','rotate','scale','opacity','color','fill','stroke'], `[data-scene="${slug}"]`);
+    await expect.poll(async () => (await report()).linked, String(slug)).toBeGreaterThan(0);
+    expect((await report()).offenders).toEqual([]);
+    await expect(scene.locator('svg')).toHaveAttribute('focusable', 'false');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const card = page.locator('.tool-item').first();
+  await card.hover();
+  expect(await names()).toEqual(['none']);
+  await page.emulateMedia({reducedMotion:'no-preference', forcedColors:'active'});
+  expect(await names()).toEqual(['none']);
+});
 
 /** A token's resolved colour, read through a probe element. */
 const tokenColor = (page: Page, token: string) =>

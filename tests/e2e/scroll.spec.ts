@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { inspectKeyframes } from './keyframes';
 
 /**
  * Scrolling must stay on the compositor and the page must not change length mid-scroll.
@@ -50,30 +51,7 @@ test.describe('scrolling stays on the compositor', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const route of ['/', '/specificity/', '/tools/']) {
       await page.goto(route);
-      const { offenders, linked } = await page.evaluate(
-        (allowed) => {
-          const bad: string[] = [];
-          let count = 0;
-          for (const animation of document.getAnimations()) {
-            const timeline = animation.timeline;
-            // Document timelines are time-based; only scroll and view timelines are linked to scroll.
-            if (!timeline || timeline instanceof DocumentTimeline) continue;
-            const effect = animation.effect;
-            if (!(effect instanceof KeyframeEffect)) continue;
-            count += 1;
-            for (const frame of effect.getKeyframes()) {
-              for (const key of Object.keys(frame)) {
-                if (['offset', 'computedOffset', 'easing', 'composite'].includes(key)) continue;
-                const property = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-                if (!allowed.includes(property))
-                  bad.push(`${route} ${String((animation as CSSAnimation).animationName)}: ${property}`);
-              }
-            }
-          }
-          return { offenders: bad, linked: count };
-        },
-        [...COMPOSITOR_ONLY],
-      );
+      const { offenders, linked } = await inspectKeyframes(page, [...COMPOSITOR_ONLY]);
       expect(offenders, route).toEqual([]);
       // Where scroll timelines are supported the header layer is always linked, so this check can't
       // pass vacuously.

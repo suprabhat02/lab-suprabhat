@@ -457,7 +457,7 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
   screen reader). Forced colors: chips get a `ButtonText` border, the checked
   one a `Highlight` border (not a fill: some platforms' `HighlightText` on
   `Highlight` is under 4.5:1). The picker styles at most three pairs; `HeroDuel.astro`
-  refuses more. The first pair is also the Specificity card preview.
+  refuses more. The Specificity card runs its own two-selector example.
 - **Forced colors.** The hatch, glow, hairlines and dot grid are hidden; seams
   become a real `CanvasText` rule; the hero stage and previews get real borders,
   and cards and panes keep theirs.
@@ -574,39 +574,23 @@ column, header first. DOM order is visual order.
   summary, preview, "Updated" line. Large cards (the 4-span ones) put the preview
   in a second column the full height of the card; small cards keep it below the
   summary.
-- Hover and focus are as in Cards above. On fine pointers the preview also scales
-  to 1.02 on hover; reduced motion removes it.
+- Hover and focus are as in Cards above. The illustration plays its short
+  story without changing the size of the card or the illustration.
 - Each card settles the last `--reveal-distance` as it scrolls in (see Motion).
 - The tools index keeps plain cards without previews.
 
-### Card previews
+### Card scenes
 
-- One component per tool in `src/components/previews/`, picked by slug in
-  `ToolPreview.astro` with `satisfies Record<PreviewSlug, …>`. `PREVIEW_SLUGS`
-  (`src/lib/previews.ts`) is the registry; `previewFor` throws for a slug
-  without a preview, and every `ToolCard` calls it, so a new tool fails the build
-  until it has one. A unit test checks the registry against the collection.
-- Every value a preview shows is computed at build time by the repo's own code,
-  or is non-numeric illustration. Never hand-type a result.
-  - Specificity: `buildDuel(HERO_PAIRS[0].selectors)`, the same call as the
-    hero's first pair.
-  - Playground: `PLAYGROUND_SELECTOR` (the tool's starting selector) split into
-    parts by `calculate()`, with the `.part` underlines and an ID / Class / Type
-    legend.
-  - Stylesheet Audit: `analyze(DEFAULT_CSS)`. Bars are the real triples (each
-    column capped at nine, as the tool's graph does) in six `data-level` steps,
-    because the CSP forbids inline styles; the peak is labelled with its triple.
-  - Accessible Name: `analyze()` with the parse5 adapter on a fixed
-    `<button aria-label="Close">×</button>`.
-- The well is `--surface-inset` with `--dots` at 16px and `--radius-control`.
-  Text uses semantic tokens only; the accent marks the winner, peak or computed
-  name, always with a text label ("Wins", "Peak", "Name"). `--accent-text` on
-  `--surface-inset` is in the contrast gate.
-- Previews are `aria-hidden="true"`, contain nothing focusable and take no
-  pointer events, so the card's own text is what assistive technology reads and
-  the whole-card link still gets every click.
-- Forced colors: real borders, no dot grid, bars in `CanvasText` with the peak
-  in `Highlight`.
+The home cards share a 320 by 160 drawing surface. Position wrapper groups
+with SVG attributes and animate their children in `scenes.css`. Show the
+answer at rest, including on touch; do not make someone play an animation
+to read it. Scores, underlines, graph points, names and stop numbers come
+from the tool engines. Use short fixtures, not hand-written verdicts.
+
+The scenes are decorative and non-interactive. Only hover or keyboard focus
+plays the story; reduced motion and forced colors keep the finished drawing.
+Use semantic text and marker colours (dotted types, dashed classes), and
+CanvasText and Highlight in forced colors. Keep text in the page's mono font.
 
 ## Motion
 
@@ -684,7 +668,9 @@ Nothing else gets scroll motion: no reveals on headings, paragraphs or sections.
 1. Add a collection entry with title, slug, summary (148-160 characters), status,
    category, keywords, publishedAt, updatedAt, explainerTitle, term and citations.
    The first citation defines the term. The social-image title (`ogTitle`) is optional.
-2. Set a unique numeric `order` and concise `navLabel`.
+2. Set a unique numeric `order` and concise `navLabel`. Add the slug to
+   `SCENE_SLUGS` and its component to `ToolScene.astro`'s typed map;
+   `sceneFor()` rejects an unregistered slug when the cards build.
 3. Add two or three distinct `related` references, excluding the tool itself.
    [getTools](../src/lib/seo/tools.ts) validates and sorts these records.
 4. Create the route with [ToolLayout](../src/layouts/ToolLayout.astro), passing

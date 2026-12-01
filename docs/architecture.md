@@ -82,6 +82,11 @@ Run `npm run icons` after changing it: Playwright renders the checked-in
 manifest and Apple PNGs. The OG generator reads the 192px PNG at build time;
 a normal build does not launch a browser.
 
+The home page alone imports `scenes.css`. `ToolScene.astro` selects a
+build-time SVG drawing from `src/components/scenes/`. The underlying
+examples call the same headless engines as the tool pages. Cards on the
+tools index validate the slug too but do not render the scene.
+
 1. **Build time.** `src/pages/specificity/index.astro` runs the real engine in frontmatter (`buildDuel`, `buildNesting`, `buildCascade`) and renders the results with the same view functions the browser uses (`renderToString`). Crawlers and visitors without JavaScript get a correct, complete answer and every explainer section.
 2. **Page load.** Only `specificity-app.ts` runs. It turns the three stacked panels into an accessible tablist and waits. Nothing else is fetched.
 3. **First interaction.** Focus, pointer down or input inside the tool imports `specificity-tool.ts`, which imports the selector parser (`@bramus/specificity` and `css-tree`). The controller reads whatever is already in the form, so keystrokes made while it loads aren't lost, and a click on an action button is replayed once it's ready.
