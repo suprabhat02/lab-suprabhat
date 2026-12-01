@@ -19,7 +19,7 @@ if (!result.ok) throw new Error(result.error.message);
 <ToolLayout
   tool={tool}
   title="Accessible Name Calculator: what screen readers announce"
-  heading="Which accessible name wins?"
+  heading="Accessible name calculator: which label wins?"
   lead="Accessible Name Wars: paste HTML and follow the label the browser chooses."
   app="accessible-name"
 >
@@ -82,27 +82,29 @@ if (!result.ok) throw new Error(result.error.message);
   <ExplainerBand
     slot="explainer"
     labelledby="name-explainer"
-    title="A label, not everything on screen"
+    title={tool.data.explainerTitle}
     tool={tool}
     tone="tint"
   >
     <div class="prose flow">
-      <p class="prose">
-        An accessible name identifies an element; a description adds context. A screen reader can combine the
-        name with its role and state. The wording depends on the reader and platform, not just the HTML. See{' '}
-        <a href="https://w3c.github.io/accname/#intro">the accessible name specification</a>.
+      <h3 id="accessible-name">What is an accessible name?</h3>
+      <p>
+        An <a href="https://w3c.github.io/accname/#intro">accessible name</a> is the label that identifies
+        an element, such as a button or a link. It is not everything a screen reader announces: the reader
+        can also announce the role and state. A description adds context, and the wording you hear depends on
+        the reader and platform.
       </p>
-      <h3>Follow the order, then the exceptions</h3>
-      <p class="prose">
-        For an element that permits naming, <code>aria-labelledby</code> is checked before
-        <code>aria-label</code>, followed by native labels such as <code>label</code>, <code>alt</code>,
-        <code>legend</code>, and <code>caption</code>. Roles such as button and link can then use their
-        content. A <code>title</code> can be a fallback; supported text fields can finally use a placeholder.
-        An empty naming source can fall through, except where the element-specific rules say otherwise. Read{' '}
-        <a href="https://w3c.github.io/accname/#computation-steps">the computation steps</a> and
-        <a href="https://w3c.github.io/html-aam/#accname-computation">HTML's element-specific rules</a>.
+      <h3 id="name-calculation">How is the accessible name calculated?</h3>
+      <p>
+        For an element that permits naming, the <a href="https://w3c.github.io/accname/#computation-steps">name
+        calculation</a> checks <code>aria-labelledby</code> before <code>aria-label</code>, then looks for a native
+        label such as an image's <code>alt</code> text. A button or link can take its name from its content.
+        A <code>title</code> can supply a fallback, as can a placeholder on supported text fields.
       </p>
-      <p class="prose">
+      <p>
+        Native labels include <code>label</code>, <code>legend</code> and <code>caption</code>. An empty source
+        can fall through unless <a href="https://w3c.github.io/html-aam/#accname-computation">the HTML rules for that element</a>
+        say otherwise.
         A hidden element is normally excluded, but a directly referenced hidden label can contribute its
         hidden subtree. A control embedded in another label contributes its value. A generic container cannot
         simply be given a name with ARIA. These are algorithm rules, not a universal attribute ranking. See{' '}
@@ -110,33 +112,31 @@ if (!result.ok) throw new Error(result.error.message);
         <a href="https://w3c.github.io/accname/#comp_embedded_control">embedded controls</a>, and
         <a href="https://www.w3.org/TR/wai-aria-1.2/#namefromprohibited">roles that prohibit naming</a>.
       </p>
-      <h3>Keep what people see in what they hear</h3>
-      <p class="prose">
-        A competing ARIA label can replace a perfectly useful visible label. Voice-control users need the
-        visible wording in the accessible name. Case and ordinary punctuation do not have to match. Symbolic
-        characters and surrounding visual context need human review. See{' '}
-        <a href="https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html">WCAG 2.5.3: Label in Name</a>
-        .
+      <h3 id="visible-label">Should the accessible name match the visible label?</h3>
+      <p>
+        The accessible name should include the wording people see on the control so that voice-control users
+        can say the visible label. An ARIA label can replace that wording instead of adding to it.
+        <a href="https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html">WCAG's Label in Name guidance</a>
+        allows differences in case and ordinary punctuation; symbols and surrounding context need human review.
       </p>
-      <h3>Names and descriptions have different rules</h3>
-      <p class="prose">
-        Descriptions check <code>aria-describedby</code>, then <code>aria-description</code>, unused native
-        description sources, and finally an unused <code>title</code>. The first applicable description source
-        wins even if it is empty. A <code>figcaption</code> does not automatically name its
-        <code>figure</code>; reference it explicitly when appropriate. See{' '}
-        <a href="https://w3c.github.io/accname/#mapping_additional_nd_description">description precedence</a>
-        and{' '}
-        <a href="https://w3c.github.io/html-aam/#figure-element-accessible-name-computation">figure naming</a>
-        .
+      <h3 id="description-order">Which source supplies the accessible description?</h3>
+      <p>
+        The <a href="https://w3c.github.io/accname/#mapping_additional_nd_description">description calculation</a>
+        checks <code>aria-describedby</code> first, then <code>aria-description</code>, then unused native description
+        sources and finally an unused <code>title</code>. Unlike a name, a description takes the first applicable
+        source even if it is empty. For a <a href="https://w3c.github.io/html-aam/#figure-element-accessible-name-computation">figure</a>,
+        reference its caption explicitly when appropriate; the caption does not automatically name it.
       </p>
-      <h3>What pasted HTML cannot tell us</h3>
-      <p class="prose">
-        This tool reads attributes and text, not the rendered page. It recognizes <code>hidden</code>,
-        <code>aria-hidden="true"</code>, and inline hiding styles. It cannot know class-based styling,
-        generated text, layout-dependent whitespace, shadow-tree changes, or values changed by scripts.
-        Browser-generated button labels are shown in English and can be localized by a real browser. Always
-        verify the final page with your browser and assistive technology. See{' '}
-        <a href="https://w3c.github.io/accname/#comp_name_from_content">rendered and generated content</a>.
+      <h3 id="markup-limits">What can pasted HTML tell me about the final name?</h3>
+      <p>
+        Pasted HTML shows the attributes and text available to the calculation, including <code>hidden</code>,
+        <code>aria-hidden="true"</code> and inline hiding styles. It does not show class-based styling,
+        <a href="https://w3c.github.io/accname/#comp_name_from_content">generated content</a>, layout-dependent
+        whitespace, shadow-tree changes or values changed by scripts. Check the final name in the browser with
+        assistive technology.
+      </p>
+      <p>
+        The tool shows browser-generated button labels in English. A real browser may use another language.
       </p>
     </div>
   </ExplainerBand>

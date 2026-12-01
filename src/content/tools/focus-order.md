@@ -1,7 +1,15 @@
 ---
 title: Focus Order Trace
 slug: focus-order
-summary: See the order the Tab key follows through your HTML. Spot positive tabindex jumps, focus stops with no role or name, and controls left out of reach.
+summary: "Free focus order checker: paste HTML to see the order the Tab key follows. Spot positive tabindex jumps, stops with no role or name, and controls out of reach."
+explainerTitle: Tab follows the source, unless you tell it otherwise
+term: Sequential focus navigation
+citations:
+  - https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation
+  - https://html.spec.whatwg.org/multipage/interaction.html#attr-tabindex
+  - https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
+  - https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+  - https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html
 status: live
 category: Accessibility
 order: 5
@@ -16,7 +24,7 @@ keywords:
   - keyboard navigation
   - wcag 2.4.3
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
+updatedAt: 2026-12-01
 ogTitle: Where does Tab go next?
 ---
 

@@ -1,7 +1,10 @@
 /** The site's shared schema.org entities. The Person mirrors the one published on suprabhat-dev.com. */
+import type { ToolMetadata } from './metadata';
+import { REPOSITORY_URL } from './links';
 
 export const PERSON_ID = 'https://suprabhat-dev.com/#person';
 export const WEBSITE_ID = 'https://lab.suprabhat-dev.com/#website';
+const LICENSE = 'https://opensource.org/licenses/MIT';
 
 export interface Person {
   '@type': 'Person';
@@ -39,10 +42,89 @@ export function website() {
     description: 'Free, open frontend tools and explainers. No sign-up, no paywall, no tracking.',
     inLanguage: 'en',
     publisher: ref(PERSON_ID),
+    author: ref(PERSON_ID),
+    license: LICENSE,
   };
 }
 
+export function toolNodes(url: string, data: ToolMetadata) {
+  const page = `${url}#webpage`;
+  const image = new URL(`/og/${data.slug}.png`, url).href;
+  const shared = {
+    author: ref(PERSON_ID),
+    publisher: ref(PERSON_ID),
+    inLanguage: 'en',
+    datePublished: data.publishedAt.toISOString().slice(0, 10),
+    dateModified: data.updatedAt.toISOString().slice(0, 10),
+  };
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': page,
+      url,
+      name: data.title,
+      ...shared,
+      isPartOf: ref(WEBSITE_ID),
+      mainEntity: ref(`${url}#app`),
+      hasPart: ref(`${url}#explainer`),
+      breadcrumb: ref(`${url}#breadcrumb`),
+      primaryImageOfPage: { '@type': 'ImageObject', url: image, width: 1200, height: 630 },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${url}#app`,
+      url,
+      name: data.title,
+      ...shared,
+      mainEntityOfPage: ref(page),
+      image,
+      license: LICENSE,
+      description: data.summary,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires a modern browser. Works without JavaScript as a read-only example.',
+      isAccessibleForFree: true,
+      keywords: data.keywords.join(', '),
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      hasPart: { '@type': 'SoftwareSourceCode', codeRepository: REPOSITORY_URL, license: LICENSE },
+    },
+    {
+      '@type': 'TechArticle',
+      '@id': `${url}#explainer`,
+      isPartOf: ref(page),
+      ...shared,
+      headline: data.explainerTitle,
+      about: { '@type': 'DefinedTerm', name: data.term, url: data.citations[0] },
+      citation: data.citations,
+    },
+  ];
+}
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
 /** One JSON-LD document per page, so `@id` references resolve within it. */
-export function graph(nodes: readonly Record<string, unknown>[]) {
-  return { '@context': 'https://schema.org', '@graph': [person(), website(), ...nodes] };
+export function graph(
+  nodes: readonly Record<string, unknown>[],
+  canonical: string,
+  crumbs: readonly Crumb[],
+) {
+  const breadcrumbs =
+    crumbs.length < 2
+      ? []
+      : [
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonical}#breadcrumb`,
+            itemListElement: crumbs.map((crumb, index) => ({
+              '@type': 'ListItem',
+              name: crumb.name,
+              position: index + 1,
+              item: new URL(crumb.path, canonical).href,
+            })),
+          },
+        ];
+  return { '@context': 'https://schema.org', '@graph': [person(), website(), ...nodes, ...breadcrumbs] };
 }

@@ -1022,6 +1022,11 @@
       gap: var(--space-s);
     }
 
+    .tool-hero[data-app] h1 {
+      font-size: var(--text-2xl);
+      line-height: var(--text-2xl--line-height);
+    }
+
     .numeral {
       font-size: var(--score-size-compact);
     }

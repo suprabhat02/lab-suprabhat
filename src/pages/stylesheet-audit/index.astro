@@ -18,8 +18,8 @@ const output = auditView(result.value).map(renderToString).join('');
 
 <ToolLayout
   tool={tool}
-  title="Stylesheet Audit: CSS specificity, layers and findings"
-  heading="See the shape of your CSS"
+  title="CSS Stylesheet Audit: Specificity Graph, Layers & Findings"
+  heading="CSS stylesheet audit: see the shape of your CSS"
   lead="Stylesheet Audit: follow specificity from the first selector to the last."
   app="stylesheet-audit"
 >
@@ -73,56 +73,51 @@ const output = auditView(result.value).map(renderToString).join('');
   <ExplainerBand
     slot="explainer"
     labelledby="audit-explainer"
-    title="A map, not a verdict"
+    title={tool.data.explainerTitle}
     tool={tool}
     tone="tint"
   >
     <div class="prose flow">
-      <p class="prose">
-        A specificity graph shows selector weight in source order. Peaks identify places to review, not
-        guaranteed bugs. A higher-weight rule can resist later rules only when they compete in the same
-        cascade context. Origin, importance and layers are considered before specificity. Read{' '}
-        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity">
-          how specificity fits the cascade
-        </a>
-        .
+      <h3 id="specificity-graph">What is a specificity graph?</h3>
+      <p>
+        A specificity graph plots the weight of each selector in source order. A peak shows where a heavier
+        selector might resist later rules, not where a bug is certain. The rules must first compete in the same
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity">cascade context</a>:
+        origin, importance and layers are checked before selector weight.
       </p>
-      <h3>Read the full triple</h3>
-      <p class="prose">
-        Specificity compares ID, class and type columns from left to right. The graph caps each column at nine
-        solely for display; sorting and findings use the full triple. A spike here means higher specificity
-        than every available entry in the next ten positions, with at least one following entry. No
-        stylesheet-wide score or grade is assigned.
+      <h3 id="graph-scale">How do I read a spike on the graph?</h3>
+      <p>
+        A spike marks a selector that outweighs every available selector in the next ten positions, with at
+        least one selector after it. The graph caps each column at nine for display only. Sorting and findings
+        use the full <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">specificity triple</a>:
+        compare IDs first, then classes, then types.
       </p>
-      <h3>Lower weight deliberately</h3>
-      <p class="prose">
-        <code>:where()</code> and its arguments add no specificity. <code>:is()</code>, <code>:not()</code>{' '}
-        and <code>:has()</code> use their most specific argument. Nesting uses the maximum weight of the
-        parent selector list, not necessarily the parent that matches. See{' '}
-        <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">Selectors Level 4</a> and{' '}
-        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Nesting/Nesting_and_specificity">
-          nesting and specificity
-        </a>
-        . Removing weight changes the cascade; check the rendered page before applying a suggestion.
+      <p>The audit gives the stylesheet no overall score or grade.</p>
+      <h3 id="lower-specificity">How do I lower specificity safely?</h3>
+      <p>
+        Wrap the part that should add no weight in <code>:where()</code>, then check the rendered page before
+        keeping the change. Unlike <code>:where()</code>, <code>:is()</code>, <code>:not()</code> and
+        <code>:has()</code> take their strongest argument's weight. With
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Nesting/Nesting_and_specificity">CSS nesting</a>,
+        check the entire parent list: the parent that sets the weight may not be the one that matches.
       </p>
-      <h3>Give layers a job</h3>
-      <p class="prose">
-        Declare a layer order before adding rules. Later layers outrank earlier ones for normal declarations
-        within the same origin; unlayered normal declarations take priority over layered ones. The order
-        reverses for important declarations. Within a parent layer, its own normal declarations outrank its
-        sublayers. See{' '}
-        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer">
-          the layer rules
-        </a>
-        .
+      <h3 id="use-layers">How should I use <code>@layer</code>?</h3>
+      <p>
+        Declare the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer">layer order</a>
+        before adding rules. Within one origin, normal declarations in later layers outrank those in earlier
+        layers, and unlayered normal declarations outrank both. Important declarations reverse that order.
+        Within a parent layer, its own normal declarations take priority over normal declarations in its sublayers.
       </p>
-      <h3>What a pasted stylesheet cannot tell us</h3>
-      <p class="prose">
-        This audit does not evaluate media conditions, match selectors against a document, expand imports, or
-        compare property values. Keyframes, font descriptors and unsupported at-rule groups are not selector
-        rules and are reported as excluded. Rules with declarations after nested rules appear as separate
-        declaration runs to preserve source order. Empty rules remain visible. The report is a starting point
-        for review, not a replacement for browser inspection.
+      <h3 id="audit-limits">What can a pasted stylesheet tell me about the page?</h3>
+      <p>
+        The audit shows the selectors, their weights and their order, not which rules match an element.
+        It does not evaluate media conditions, expand imports or compare property values. Use the findings to
+        decide where to look in the browser, and consult the <a href="/methodology/#stylesheet-audit">audit
+        methodology</a> for what is excluded.
+      </p>
+      <p>
+        Keyframes, font descriptors and unsupported at-rule groups are reported as excluded. Declarations after
+        nested rules appear as separate runs to preserve source order. Empty rules remain visible.
       </p>
     </div>
   </ExplainerBand>

@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { PERSON_ID, ref } from '../lib/seo/entities';
+import { toolNodes } from '../lib/seo/entities';
 
 interface Props {
   tool: CollectionEntry<'tools'>;
@@ -21,25 +21,7 @@ const breadcrumbs = [
   { name: 'Tools', path: '/tools/' },
   { name: tool.data.title, path },
 ];
-const jsonLd = [
-  {
-    '@type': 'WebApplication',
-    '@id': `${url}#app`,
-    name: tool.data.title,
-    url,
-    description: tool.data.summary,
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires a modern browser. Works without JavaScript as a read-only example.',
-    isAccessibleForFree: true,
-    inLanguage: 'en',
-    datePublished: tool.data.publishedAt.toISOString().slice(0, 10),
-    dateModified: tool.data.updatedAt.toISOString().slice(0, 10),
-    keywords: tool.data.keywords.join(', '),
-    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-    author: ref(PERSON_ID),
-  },
-];
+const jsonLd = toolNodes(url, tool.data);
 ---
 
 <BaseLayout

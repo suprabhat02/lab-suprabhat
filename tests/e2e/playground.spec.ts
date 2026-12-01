@@ -93,7 +93,7 @@ test.describe('without JavaScript', () => {
 
   test('pre-renders the complete example and dark-first theme button', async ({ page }) => {
     await page.goto('/playground/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Selector Playground');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('CSS selector analyzer');
     await expect(page.getByRole('textbox', { name: 'CSS selector' })).toHaveValue(
       '#nav .link:hover > a::before',
     );

@@ -1,3 +1,4 @@
+# All crawlers, including search and automated agents, are welcome. "Web for all, all for web."
 User-agent: *
 Allow: /
 

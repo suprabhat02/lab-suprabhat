@@ -19,9 +19,9 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
 
 <ToolLayout
   tool={tool}
-  title="Selector Playground: CSS Selector Analyzer"
-  heading={tool.data.title}
-  lead="Type a CSS selector. See every part, its specificity, and what to watch out for."
+  title="CSS Selector Analyzer: Specificity Breakdown Playground"
+  heading="CSS selector analyzer"
+  lead="Selector Playground: type a CSS selector. See every part, its specificity, and what to watch out for."
 >
   <ToolWorkbench inputLabel="Selector source">
     <Fragment slot="input">
@@ -63,15 +63,34 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
   <ExplainerBand
     slot="explainer"
     labelledby="playground-explainer"
-    title="Read a selector"
+    title={tool.data.explainerTitle}
     tool={tool}
     tone="tint"
   >
     <div class="prose flow">
-      <p class="prose">
-        Underlines show the column: solid for IDs, dashed for the class column, dotted for the type column,
-        double for functional pseudo-classes. Read{' '}
-        <a href="/specificity/#how-calculated">how specificity is calculated</a>.
+      <h3 id="selector-anatomy">What does a CSS selector analyzer show?</h3>
+      <p>
+        The analyzer highlights the <a href="https://www.w3.org/TR/selectors-4/#structure">parts of a selector</a>
+        and shows what each adds to its specificity. In a selector list, each selector gets its own score.
+        Read across a row to connect the highlighted text to its contribution, then check the total for that selector.
+      </p>
+      <h3 id="selector-warnings">Why does the analyzer warn about a selector?</h3>
+      <p>
+        A warning flags a part of the selector that might not work as you expect. For example, the analyzer
+        counts an unknown pseudo-class in the class column but flags its name. Inside a forgiving list such as
+        <code>:is()</code> or <code>:where()</code>, it warns when an invalid argument is dropped. See the
+        <a href="/methodology/#specificity">scoring engine's known limits</a>.
+      </p>
+      <h3 id="selector-underlines">How do I read the underlines?</h3>
+      <p>
+        A solid underline marks an ID, a dashed line marks the class column and a dotted line marks the type
+        column. A double underline marks a functional pseudo-class. Check its arguments rather than counting
+        the double line as a fourth column: <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">the
+        specificity rules</a> give <code>:where()</code> zero weight.
+      </p>
+      <p>
+        To compare two selectors, use <a href="/specificity/">the CSS specificity calculator</a>. For a graph
+        of selector weights across a whole stylesheet, open <a href="/stylesheet-audit/">Stylesheet Audit</a>.
       </p>
     </div>
   </ExplainerBand>

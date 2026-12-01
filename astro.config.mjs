@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { aboutUpdatedAt, methodologyUpdatedAt } from './src/lib/seo/freshness.mjs';
 
 const site = 'https://lab.suprabhat-dev.com';
 
@@ -27,6 +28,12 @@ function toolLastModified() {
     const updated = /^updatedAt:\s*['"]?([\d-]+)/m.exec(text)?.[1];
     if (slug && updated) map.set(`${site}/${slug}/`, new Date(updated).toISOString());
   }
+  const newest = [...map.values()].sort().at(-1);
+  if (!newest) throw new Error('Cannot date the tools index without a tool update date.');
+  map.set(`${site}/`, newest);
+  map.set(`${site}/tools/`, newest);
+  map.set(`${site}/about/`, new Date(aboutUpdatedAt).toISOString());
+  map.set(`${site}/methodology/`, new Date(methodologyUpdatedAt).toISOString());
   return map;
 }
 const lastModified = toolLastModified();

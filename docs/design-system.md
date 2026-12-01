@@ -4,6 +4,10 @@ Use semantic tokens from [tokens.css](../src/styles/tokens.css), not new local
 colours, type sizes or vertical margins. The system is neutral, dark-first, and
 progressively enhanced. No decorative motion, shadows or gradients are required.
 
+Tool headings name the task; explainer questions have stable fragment IDs and
+start with a direct answer. Bump `updatedAt` when explainer text or engine
+output changes, not for styling. Cards and by-lines show the same UTC date.
+
 ## Brand
 
 The mark reads `l/_`: an upright stem, a slash, then the short caret of a
@@ -677,8 +681,9 @@ Nothing else gets scroll motion: no reveals on headings, paragraphs or sections.
 
 ## Adding a tool: ten steps
 
-1. Add a collection entry with title, slug, summary (max 160 characters), status,
-   category, keywords, publishedAt and updatedAt; ogTitle is optional.
+1. Add a collection entry with title, slug, summary (148-160 characters), status,
+   category, keywords, publishedAt, updatedAt, explainerTitle, term and citations.
+   The first citation defines the term. The social-image title (`ogTitle`) is optional.
 2. Set a unique numeric `order` and concise `navLabel`.
 3. Add two or three distinct `related` references, excluding the tool itself.
    [getTools](../src/lib/seo/tools.ts) validates and sorts these records.

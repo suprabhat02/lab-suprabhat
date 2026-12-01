@@ -10,14 +10,9 @@ import enhanceScript from '../scripts/enhance-inline.js?raw';
 import SkipLink from '../components/SkipLink.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { graph } from '../lib/seo/entities';
+import { graph, type Crumb } from '../lib/seo/entities';
 import { readTokens, resolveToken, toSrgb } from '../../scripts/contrast.mjs';
 import tokenSource from '../styles/tokens.css?raw';
-
-export interface Crumb {
-  name: string;
-  path: string;
-}
 
 interface Props {
   title: string;
@@ -57,20 +52,8 @@ const themeColor = (theme: 'light' | 'dark') =>
     )
     .join('');
 
-const nodes: Record<string, unknown>[] = [...jsonLd];
-if (breadcrumbs.length > 0) {
-  nodes.push({
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbs.map((c, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: c.name,
-      item: new URL(c.path, site).href,
-    })),
-  });
-}
 // Escape `<` so the JSON can never close the script element.
-const ldJson = JSON.stringify(graph(nodes)).replace(/</g, '\\u003c');
+const ldJson = JSON.stringify(graph(jsonLd, canonical, breadcrumbs)).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -80,8 +63,8 @@ const ldJson = JSON.stringify(graph(nodes)).replace(/</g, '\\u003c');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content={themeColor('dark')} media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content={themeColor('light')} media="(prefers-color-scheme: light)" />
@@ -92,7 +75,7 @@ const ldJson = JSON.stringify(graph(nodes)).replace(/</g, '\\u003c');
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Suprabhat's Lab" />
-    <meta property="og:locale" content="en" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

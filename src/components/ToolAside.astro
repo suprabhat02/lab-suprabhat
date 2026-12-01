@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import SectionHeader from './SectionHeader.astro';
 import { getTools } from '../lib/seo/tools';
 import { REPORT_URL } from '../lib/seo/links';
+import { dateFormat } from '../lib/seo/freshness.mjs';
 
 interface Props {
   tool: CollectionEntry<'tools'>;
@@ -16,7 +17,8 @@ const related = (await getTools()).filter((entry) => relatedIds.has(entry.id));
 <div class="tool-aside">
   <div class="tool-trust">
     <p>
-      By <a href="/about/">Suprabhat Kumar</a>
+      By <a href="/about/">Suprabhat Kumar</a>. Updated{' '}
+      <time datetime={tool.data.updatedAt.toISOString().slice(0, 10)}>{dateFormat.format(tool.data.updatedAt)}</time>.
     </p>
     <ul class="link-rows" role="list">
       <li>
