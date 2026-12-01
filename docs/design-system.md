@@ -4,6 +4,20 @@ Use semantic tokens from [tokens.css](../src/styles/tokens.css), not new local
 colours, type sizes or vertical margins. The system is neutral, dark-first, and
 progressively enhanced. No decorative motion, shadows or gradients are required.
 
+## Brand
+
+The mark reads `l/_`: an upright stem, a slash, then the short caret of a
+waiting prompt. On its 32-unit grid, use a 4-unit stem, an optically equal
+slash (6.3 units of run over 18 of rise), a shared baseline at 25 and a tile
+with radius 7. Leave at least a stem width of clear space outside the tile.
+Use it at 16px or larger, without stretching, cropping, or rotating the tile.
+
+In either theme use `--surface-inset` and `--border` for the tile, `--text`
+for the stem and `--accent-solid` for the slash and caret. Forced colors use
+Canvas, a CanvasText outline and stem, and LinkText accents. Keep the real
+text next to the mark on home links; it is not an image-only label. Only hover
+and keyboard focus tilt the slash and blink the caret twice, never page load.
+
 ## Fonts
 
 Inter 4.1 for text, as on tailwindcss.com, and Geist Mono for code. IBM Plex

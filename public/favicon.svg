@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    rect { fill: #070c10; }
-    .l { fill: #f3f5f8; }
+    rect { fill: #1b1816; stroke: #403b37; }
+    path { fill: #ff4d2a; }
+    .stem { fill: #f0ecea; }
     @media (prefers-color-scheme: light) {
-      rect { fill: #f9fafb; }
-      .l { fill: #11171c; }
-      .s { fill: #b42300; }
+      rect { fill: #f6f1ef; stroke: #d2cbc6; }
+      path { fill: #b42300; }
+      .stem { fill: #1c1714; }
     }
   </style>
-  <rect width="32" height="32" rx="7"/>
-  <path class="l" d="M8 7h3.2v18H8z"/>
-  <path class="s" fill="#ff4d2a" d="M20.6 7h3.4l-6.2 18h-3.4z"/>
+  <rect x="1" y="1" width="30" height="30" rx="7"/>
+  <path class="stem" d="M6 7h4v18H6z"/>
+  <path d="M18.3 7h4.2l-6.3 18H12z"/>
+  <path d="M20 22h6v3h-6z"/>
 </svg>

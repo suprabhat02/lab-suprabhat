@@ -3,6 +3,21 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 const PERSON_ID = 'https://suprabhat-dev.com/#person';
+
+test('advertises the brand icon family and serves every manifest icon', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
+  const paths = await page.locator('.brand-mark').first().locator('path').evaluateAll((els) => els.map(el => el.getAttribute('d')));
+  const response = await request.get('/manifest.webmanifest');
+  expect(response.status()).toBe(200);
+  const manifest = await response.json() as { icons: { src: string }[] };
+  for (const src of [...manifest.icons.map(icon => icon.src), '/apple-touch-icon.png']) {
+    expect((await request.get(src)).status(), src).toBe(200);
+  }
+  await page.goto('/favicon.svg');
+  expect(await page.locator('svg path').evaluateAll((els) => els.map(el => el.getAttribute('d')))).toEqual(paths);
+});
 const REPORT_URL = 'https://github.com/suprabhat02/lab-suprabhat/issues/new?template=wrong-result.yml';
 const ROUTES = [
   '/',

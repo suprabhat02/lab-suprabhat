@@ -15,6 +15,16 @@ the document scrolled; targeting the body returned it to zero. Explicit
 WebKit keyboard configuration. At high zoom a fixed circle would cover
 content, so the trade-off is a shortcut reached in normal footer flow.
 
+## A mark at text and favicon sizes (2026-12-01)
+
+The old favicon had two strokes while both home links had only text. Keep
+the text and add a third stroke, a terminal caret, to tie the mark to the
+interactive tools. The header has no italic rule: its Geist Mono 600 slash
+runs 300 units across 860 vertically. The mark uses that slope rather than
+skewing the letters. An inline SVG rather than an image lets the link move
+only the slash and caret. This costs a second copy of the favicon geometry;
+the browser test compares the paths so the two cannot silently drift apart.
+
 ## No React, no shadcn, no Tailwind
 
 - **React and shadcn** would hydrate a framework runtime on a page that needs one small island. The whole interactive part ships about 1.7 KB of gzipped JS before interaction; React alone is several times the 15 KB budget.
