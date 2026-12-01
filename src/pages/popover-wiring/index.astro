@@ -186,17 +186,16 @@ const commands = [
       <p>
         A valid popover invoker can expose expanded state and a details relationship, with exceptions: a
         control inside its target is not an ordinary opener, and an adjacent target may omit the relationship.
-        Do not hardcode expanded state on a working toggle. Test what browsers and assistive technology
-        expose; this map cannot predict speech. See HTML-AAM for
+        Do not hardcode expanded state on a working toggle. Test real output; this map cannot predict
+        speech. See HTML-AAM for
         <a href="https://www.w3.org/TR/html-aam-1.0/#att-popovertarget">popover targets</a> and
         <a href="https://www.w3.org/TR/html-aam-1.0/#att-command-popovers">popover commands</a>.
       </p>
       <h3 id="broken-connection">Why is my popover not opening?</h3>
       <p>
         Check that the button is enabled, its target ID matches exactly in the same tree, and the first
-        matching element is the one you meant. Then check the popover attribute and the button's form owner.
-        A template holds separate, inactive contents. If the markup is fine, inspect scripts and event
-        cancellation on the real page. See the
+        element with that ID is the intended one. Also check the popover attribute and form owner. A template
+        holds separate, inactive contents. If the markup is fine, inspect scripts on the real page. See the
         <a href="https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes">
           element lookup rules
         </a>
