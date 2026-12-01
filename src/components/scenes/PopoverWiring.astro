@@ -1,0 +1,22 @@
+---
+import { analyze } from '../../lib/invokers/model';
+
+const result = analyze(
+  '<button popovertarget="info">Help</button><aside id="info" popover>Details</aside><button commandfor="edit" command="show-modal">Edit</button><dialog id="edit"></dialog>',
+);
+if (!result.ok) throw new Error(result.error.message);
+const rows = result.value.rows.slice(0, 2);
+---
+
+{rows.map((row, i) => (
+  <g transform={`translate(0 ${16 + i * 66})`}>
+    <rect class="scene-panel" x="10" width="120" height="44" rx="6" />
+    <text class="scene-label" x="24" y="27">{row.name}</text>
+    <path class="scene-rule" d="M130 22h60" />
+    <path class="scene-draw scene-ink" d="M130 22h60" data-step={i + 1} />
+    <g class="scene-selected" data-step={i + 1}>
+      <rect class="scene-panel" x="190" width="120" height="44" rx="6" />
+      <text class="scene-label" x="204" y="27">{`#${row.target}`}</text>
+    </g>
+  </g>
+))}

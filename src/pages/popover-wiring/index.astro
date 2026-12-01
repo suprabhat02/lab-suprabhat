@@ -1,0 +1,214 @@
+---
+import { getEntry } from 'astro:content';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import ToolWorkbench from '../../components/ToolWorkbench.astro';
+import ExplainerBand from '../../components/ExplainerBand.astro';
+import Icon from '../../components/Icon.astro';
+import { analyze, DEFAULT_HTML } from '../../lib/invokers/model';
+import { reportView } from '../../lib/invokers/views';
+import { renderToString } from '../../lib/view/h';
+import '../../styles/popover-wiring.css';
+
+const tool = await getEntry('tools', 'popover-wiring');
+if (!tool) throw new Error('Missing tools/popover-wiring.md');
+const result = analyze(DEFAULT_HTML);
+if (!result.ok) throw new Error(result.error.message);
+const commands = [
+  ['show-popover', 'HTML popover', 'Show it if hidden; leave it open otherwise.'],
+  ['hide-popover', 'HTML popover', 'Hide it if showing; leave it hidden otherwise.'],
+  ['toggle-popover', 'HTML popover', 'Switch between showing and hidden.'],
+  ['show-modal', 'dialog', 'Open a closed dialog modally. Does not convert an open non-modal dialog.'],
+  ['close', 'dialog', 'Close an open dialog.'],
+  ['request-close', 'dialog', 'Request closure of an open dialog; a cancel listener can prevent closure.'],
+  ['--custom', 'Element', 'Dispatch a command event. There is no built-in visual action.'],
+];
+---
+
+<ToolLayout
+  tool={tool}
+  title="Popover Checker: Map Invokers, Popovers and Dialogs"
+  heading="Popover checker: which button opens what?"
+  lead="Follow each control to its target. See which connections work, which stop at a missing ID, and what to change."
+  app="popover-wiring"
+>
+  <ToolWorkbench inputLabel="HTML source" stacked>
+    <Fragment slot="input">
+      <p class="notice" data-wire-notice role="status" hidden></p>
+      <div class="field">
+        <label class="label" for="wire-html">
+          Your HTML
+        </label>
+        <textarea
+          class="input wire-html"
+          id="wire-html"
+          rows="9"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-describedby="wire-help wire-status"
+        >{DEFAULT_HTML}</textarea>
+        <p class="input-help" id="wire-help">
+          Up to 4 KB. Markup is parsed locally, never rendered. Only Copy link puts your input in the URL.
+          Anyone with that link can read it.
+        </p>
+      </div>
+      <div class="duel-actions js-only">
+        <button type="button" class="button button-secondary" data-wire-copy>
+          <Icon name="copy" size={16} /> Copy link
+        </button>
+        <p class="status" id="wire-copy-status" role="status"></p>
+      </div>
+      <div class="field" id="wire-manual" hidden>
+        <label class="label" for="wire-link">
+          Link to this map
+        </label>
+        <input id="wire-link" class="input" type="text" readonly />
+      </div>
+      <p id="wire-status" role="status" aria-atomic="true">
+        {result.value.verdict}
+      </p>
+    </Fragment>
+    <Fragment slot="output">
+      <div class="flow" id="wire-report" set:html={reportView(result.value).map(renderToString).join('')} />
+    </Fragment>
+  </ToolWorkbench>
+  <ExplainerBand
+    slot="explainer"
+    labelledby="wire-explainer"
+    title={tool.data.explainerTitle}
+    tool={tool}
+    tone="tint"
+  >
+    <div class="prose flow">
+      <h3 id="popover-attribute">What is the popover attribute?</h3>
+      <p>
+        It makes an HTML element a popover: content that starts hidden and can appear above the page. It does
+        not by itself give the content a button, an accessible name or a dialog role. Start with the{' '}
+        <a href="https://html.spec.whatwg.org/multipage/popover.html#attr-popover">HTML popover states</a>
+        and the <a href="https://www.w3.org/TR/html-aam-1.0/#att-popover">accessibility mapping</a>.
+      </p>
+      <h3 id="invocation-methods">How do popovertarget, commandfor and interestfor differ?</h3>
+      <p>
+        <code>popovertarget</code> connects a button to a popover. <code>commandfor</code> connects a button
+        to the element that receives its <code>command</code>. A resolved command target takes precedence; an
+        unresolved one can fall back to the popover target. See the
+        <a href="https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element">
+          button activation steps
+        </a>
+        .
+      </p>
+      <p>
+        <code>interestfor</code> responds to interest, such as hover, rather than a click. MDN documents
+        buttons, links and areas as invokers; a non-popover target may receive an event without a visible
+        change. The{' '}
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/interestForElement">
+          feature is experimental
+        </a>
+        : the published HTML Standard does not define this behavior. See
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers">
+          using interest invokers
+        </a>
+        .
+      </p>
+      <h3 id="command-reference">Which commands work on which elements?</h3>
+      <p>
+        Use a <code>button</code> with <code>commandfor</code> for every row below. Use
+        <code>type="button"</code> in a form to avoid submission, reset or the Auto-type early return. For{' '}
+        <code>popovertarget</code> alone, HTML also admits button-like inputs (button, submit, reset and
+        image); form ownership and type still matter. See the{' '}
+        <a href="https://html.spec.whatwg.org/multipage/input.html#the-input-element">
+          input applicability table
+        </a>
+        and{' '}
+        <a href="https://html.spec.whatwg.org/multipage/popover.html#the-popover-target-attributes">
+          popover target algorithm
+        </a>
+        .
+      </p>
+      <div class="table-wrap" role="region" aria-label="Command reference" tabindex="0">
+        <table class="table">
+          <caption>Button commands and native effects</caption>
+          <thead>
+            <tr>
+              <th scope="col">Command</th>
+              <th scope="col">Target for effect</th>
+              <th scope="col">What happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            {commands.map(([name, target, effect]) => (
+              <tr>
+                <th scope="row">
+                  <code>{name}</code>
+                </th>
+                <td>{target}</td>
+                <td>{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A popover command on another HTML element can fire an event without opening anything. An unknown
+        keyword is not a custom command. Read the
+        <a href="https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-command">
+          command keywords and steps
+        </a>
+        and{' '}
+        <a href="https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element">
+          dialog command steps
+        </a>
+        .
+      </p>
+      <h3 id="popover-modes">What are auto, hint and manual popovers?</h3>
+      <p>
+        Auto and hint popovers participate in automatic dismissal; manual ones stay open until explicitly
+        hidden. A hint can appear without dismissing an existing auto popover. An empty attribute means auto,
+        an invalid keyword means manual, and an absent attribute means the element is not a popover. See the{' '}
+        <a href="https://html.spec.whatwg.org/multipage/popover.html#attr-popover">popover state table</a>.
+      </p>
+      <h3 id="light-dismiss">What does light dismiss close?</h3>
+      <p>
+        Clicking outside the open auto and hint popovers can close them. Clicking inside an open ancestor can
+        keep it open while dismissing popovers above it. The invoker can establish an ancestor too: markup
+        nesting alone cannot recover the current opening sequence. Manual popovers are not light-dismissed.
+        See{' '}
+        <a href="https://html.spec.whatwg.org/multipage/popover.html#popover-light-dismiss">
+          popover light dismiss
+        </a>
+        . For dialogs,{' '}
+        <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#closedby">
+          <code>closedby="any"</code>
+        </a>
+        permits outside dismissal.
+      </p>
+      <h3 id="accessible-relationships">What do screen readers get automatically?</h3>
+      <p>
+        A valid popover invoker can expose expanded state and a details relationship. The mapping has
+        exceptions: a control inside its target is not an ordinary opener, and the details relationship can be
+        omitted for an adjacent target. Do not copy a fixed expanded state onto a working toggle. Test what
+        your browser and assistive technology actually expose; the map does not predict spoken words. See
+        HTML-AAM for <a href="https://www.w3.org/TR/html-aam-1.0/#att-popovertarget">popover targets</a> and
+        <a href="https://www.w3.org/TR/html-aam-1.0/#att-command-popovers">popover commands</a>.
+      </p>
+      <h3 id="broken-connection">Why is my popover not opening?</h3>
+      <p>
+        Check that the button is enabled, its target ID matches exactly in the same tree, and the first
+        matching element is the one you meant. Check its popover attribute and the button's form owner next.
+        An ordinary template holds separate, inactive contents. If the markup checks out, inspect scripts and
+        event cancellation on the real page. Read the
+        <a href="https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes">
+          element lookup rules
+        </a>
+        and{' '}
+        <a href="https://html.spec.whatwg.org/multipage/scripting.html#template-contents">
+          template contents
+        </a>
+        .
+      </p>
+    </div>
+  </ExplainerBand>
+</ToolLayout>
+<script>
+  import '../../scripts/popover-wiring';
+</script>

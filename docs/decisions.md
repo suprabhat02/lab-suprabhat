@@ -46,6 +46,17 @@ index keeps the same plain cards. Use real positive tabindex values for the
 first four stops in the focus scene rather than implying positive values
 follow natural Tab stops.
 
+## 2026-12-01: Predict native wiring without running a pasted page
+
+Invoker attributes can refer to the wrong element, particularly when IDs repeat
+or a template introduces a new tree. Rather than opening a live preview, parse
+the fragment locally, resolve the native action, and show its source and limits.
+Real activation belongs in test-owned browser fixtures. This separates standard
+behavior from experimental support and avoids executing code, at the cost of
+not observing listeners, computed styles or the live top layer. The tool sits
+under HTML because it checks native attributes and activation; naming is one
+check rather than the whole subject.
+
 ## No React, no shadcn, no Tailwind
 
 - **React and shadcn** would hydrate a framework runtime on a page that needs one small island. The whole interactive part ships about 1.7 KB of gzipped JS before interaction; React alone is several times the 15 KB budget.

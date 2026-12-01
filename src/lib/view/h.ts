@@ -16,7 +16,7 @@ export type VNode = VElement | string | number | null | undefined | false | Read
 type Child = VNode;
 
 const VOID = new Set(['area', 'br', 'col', 'hr', 'img', 'input', 'meta', 'link', 'source', 'wbr']);
-const SVG_TAGS = new Set(['svg', 'path', 'circle', 'rect', 'g', 'line', 'polyline']);
+const SVG_TAGS = new Set(['svg', 'path', 'circle', 'rect', 'g', 'line', 'polyline', 'text']);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const TAG = /^[a-z][a-z0-9-]*$/;
 const ATTR = /^[a-z][a-z0-9-:]*$/i;

@@ -11,6 +11,7 @@ export const ICON_NAMES = [
   'arrow-up-right',
   'book-open',
   'braces',
+  'cable',
   'check',
   'chevron-right',
   'copy',
@@ -43,6 +44,7 @@ export type ToolCategory = CollectionEntry<'tools'>['data']['category'];
 export const CATEGORY_ICONS = {
   CSS: 'braces',
   Accessibility: 'accessibility',
+  HTML: 'cable',
 } as const satisfies Record<ToolCategory, IconName>;
 
 /**

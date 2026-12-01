@@ -692,6 +692,12 @@ Nothing else gets scroll motion: no reveals on headings, paragraphs or sections.
 10. Add route coverage for metadata, fonts, headings, keyboard use, both themes,
     no-JS and reflow. Run lint/check/tests/contrast/build/e2e and inspect screenshots.
 
+The HTML category uses the cable icon. On Popover Wiring Map the table is the
+accessible representation; the adjacent SVG repeats its numbered connections
+and is hidden from assistive technology. Dashes distinguish inactive paths
+without depending on colour. The tab-focusable table scrolls within its own
+region at narrow widths.
+
 ## Deprecated aliases and exceptions
 
 Every alias below is removed **in the release after the design-system release**.

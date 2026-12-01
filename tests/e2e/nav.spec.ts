@@ -132,7 +132,11 @@ test('the sheet opens and closes without JavaScript', async ({ browser }) => {
     await menuButton(page).focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('.site-nav')).toBeVisible();
-    await expect(page.locator('.site-nav a')).toHaveCount(6);
+    await expect(page.locator('.site-nav a')).toHaveCount(7);
+    await expect(page.locator('.site-nav').getByRole('link', { name: 'Popovers' })).toHaveAttribute(
+      'href',
+      '/popover-wiring/',
+    );
     await page.keyboard.press('Escape');
     await expect(page.locator('.site-nav')).toBeHidden();
   } finally {

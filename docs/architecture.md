@@ -1,5 +1,12 @@
 # Architecture
 
+Popover Wiring Map parses the 4 KB fragment as data with parse5 both during
+the static build and after interaction. The same headless result drives the
+table, diagram, findings, and containment list. No parsed element is attached
+to the document. The shared renderer only constructs authored view nodes;
+pasted IDs, names and snippets are text. The lazy controller uses the same
+versioned link codec and explicit-copy policy as Focus Order Trace.
+
 Tool metadata lives in the tools collection: `order`, `navLabel`, `category`
 and `related` references drive the header, home grid and related links.
 `src/lib/seo/tools.ts` validates uniqueness and references and sorts explicitly.

@@ -12,6 +12,7 @@ const ROUTES = [
   '/playground/',
   '/accessible-name/',
   '/focus-order/',
+  '/popover-wiring/',
   '/stylesheet-audit/',
   '/about/',
   '/tools/',
@@ -142,6 +143,7 @@ test('header exposes every tool and marks the current page', async ({ page }) =>
     ['/playground/', 'Playground'],
     ['/accessible-name/', 'Accessible name'],
     ['/focus-order/', 'Focus order'],
+    ['/popover-wiring/', 'Popovers'],
     ['/stylesheet-audit/', 'Audit'],
     ['/about/', 'About'],
   ] as const;
@@ -278,7 +280,7 @@ test('forced colors hides the decorative hatch but keeps the hero stage bordered
   await expect(card).toHaveCSS('box-shadow', 'none');
 });
 
-const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/', '/focus-order/'];
+const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/', '/focus-order/', '/popover-wiring/'];
 
 test('every button is a pill of at least 24px, and icon-only buttons are named', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -442,8 +444,9 @@ test('home lists tools in learning order with one full-item link each', async ({
     'Stylesheet Audit',
     'Accessible Name Wars',
     'Focus Order Trace',
+    'Popover Wiring Map',
   ]);
-  await expect(page.locator('.tool-item')).toHaveCount(5);
+  await expect(page.locator('.tool-item')).toHaveCount(6);
   const first = page.locator('.tool-item').first();
   await expect(first.locator('a, button, input, select')).toHaveCount(1);
   await expect(first.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}/);

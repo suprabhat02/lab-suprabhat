@@ -18,6 +18,8 @@ The first tool is **CSS Specificity Wars** at [`/specificity/`](https://lab.supr
 
 **Focus Order Trace** at [`/focus-order/`](https://lab.suprabhat-dev.com/focus-order/) lists every Tab stop in the order the keyboard reaches it, with each stop's role and accessible name, the focusable elements left out and why, and checks for positive tabindex, role-less or unnamed stops, focus inside `aria-hidden`, nested controls and inline reordering. Pasted HTML is parsed, never rendered. A build-time example works without JavaScript.
 
+**Popover Wiring Map** at [`/popover-wiring/`](https://lab.suprabhat-dev.com/popover-wiring/) traces native buttons to their popovers and dialogs. Its table, fixes and containment list come from the pasted markup, not an embedded preview. The static example and command reference also work without JavaScript.
+
 **Stylesheet Audit** at [`/stylesheet-audit/`](https://lab.suprabhat-dev.com/stylesheet-audit/) graphs selectors in source order, with a sortable data table, layer order, metrics and focused maintenance findings. CSS is parsed locally in a worker, never applied or fetched. Only Copy link puts input in a URL; the default audit works without JavaScript.
 
 At desktop widths, the single-input tools keep source and results side by side;

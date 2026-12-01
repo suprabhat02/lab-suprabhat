@@ -12,6 +12,7 @@ const ROUTES = [
   '/playground/',
   '/accessible-name/',
   '/focus-order/',
+  '/popover-wiring/',
   '/stylesheet-audit/',
   '/about/',
   '/tools/',
@@ -120,7 +121,7 @@ test.describe('deferred sections', () => {
     }
   });
 
-  for (const width of [320, 390, 600, 768, 1024, 1440, 1920]) {
+  for (const width of [320, 390, 600, 640, 768, 1024, 1440, 1920]) {
     test(`placeholder heights are within 15% of the real height at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       for (const route of ROUTES) {
