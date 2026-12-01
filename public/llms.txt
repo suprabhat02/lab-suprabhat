@@ -8,6 +8,8 @@ Every tool pairs an interactive answer with a long-form explainer. Pages are sta
 
 [Full text of all indexable pages](https://lab.suprabhat-dev.com/llms-full.txt)
 
+Every page also has a Markdown version at its URL plus `index.html.md`, for example https://lab.suprabhat-dev.com/popover-wiring/index.html.md.
+
 ## Tools
 
 - [CSS Specificity Wars](https://lab.suprabhat-dev.com/specificity/): Free CSS specificity calculator: compare two selectors, see each part's weight, expand nesting and walk the cascade, @layer and @scope to see which rule wins.
