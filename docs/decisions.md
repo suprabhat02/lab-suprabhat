@@ -1,5 +1,14 @@
 # Decisions
 
+## Guard llms.txt against explainer drift (2026-12-01)
+
+`public/llms.txt` lists every explainer question as a fragment link, but it was
+edited by hand and Popover Wiring Map had none. A browser test now requires the
+topics listed for each tool to equal that page's explainer question ids, in
+order, and Popover's two longest answers were trimmed to the 40-60 word
+answer-first range the other tools use. The file stays hand-written: generating
+it would need the built pages, and the test catches drift at the same cost.
+
 ## Move reading progress to the return link (2026-12-01)
 
 The header bar showed progress but offered no way back. A footer fragment

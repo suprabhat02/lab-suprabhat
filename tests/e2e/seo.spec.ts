@@ -173,7 +173,13 @@ test('404 stays noindex without a canonical', async ({ page }) => {
 
 test('curated explainer fragments land on answer-first questions', async ({ page, request }) => {
   const index = await (await request.get('/llms.txt')).text();
-  for (const route of ['/accessible-name/', '/focus-order/', '/stylesheet-audit/', '/playground/']) {
+  for (const route of [
+    '/accessible-name/',
+    '/focus-order/',
+    '/stylesheet-audit/',
+    '/playground/',
+    '/popover-wiring/',
+  ]) {
     await page.goto(route);
     const answers = await page.locator('.section-explainer .split-body h3').evaluateAll((headings) =>
       headings.map((heading) => ({
@@ -198,6 +204,18 @@ test('curated explainer fragments land on answer-first questions', async ({ page
       expect(hrefs.length).toBeGreaterThanOrEqual(3);
       for (const match of hrefs) await expect(page.locator(`[id="${match[2]}"]`)).toHaveCount(1);
     }
+  }
+});
+
+test('llms.txt lists every explainer question of every tool, and nothing else', async ({ page, request }) => {
+  const index = await (await request.get('/llms.txt')).text();
+  for (const tool of tools) {
+    await page.goto(`/${tool.slug}/`);
+    const ids = await page.locator('.section-explainer :is(h2, h3)[id]:not(.section-title)').evaluateAll((nodes) => nodes.map((node) => node.id));
+    const listed = [...index.matchAll(/\]\(https:\/\/lab\.suprabhat-dev\.com\/([\w-]+)\/#([\w-]+)\)/g)]
+      .filter((match) => match[1] === tool.slug)
+      .map((match) => match[2]);
+    expect(listed, tool.slug).toEqual(ids);
   }
 });
 
