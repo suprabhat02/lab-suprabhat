@@ -4,7 +4,7 @@ import ToolCard from '../../components/ToolCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { CATEGORY_ICONS } from '../../lib/icons';
 import { getTools } from '../../lib/seo/tools';
-import { WEBSITE_ID, ref } from '../../lib/seo/entities';
+import { WEBSITE_ID, ref, toolItemList } from '../../lib/seo/entities';
 
 const tools = await getTools();
 // Groups appear in the order of their first tool, so `order` controls both levels.
@@ -23,15 +23,10 @@ const jsonLd = [
     url,
     inLanguage: 'en',
     isPartOf: ref(WEBSITE_ID),
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: tools.map((tool, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: tool.data.title,
-        url: new URL(`/${tool.data.slug}/`, site).href,
-      })),
-    },
+    mainEntity: toolItemList(
+      tools.map((tool) => tool.data),
+      site,
+    ),
   },
 ];
 ---

@@ -6,17 +6,41 @@ import HeroDuel from '../components/HeroDuel.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import { HERO_PAIRS } from '../lib/app/defaults';
+import { WEBSITE_ID, ref, toolItemList } from '../lib/seo/entities';
 import '../styles/scenes.css';
 
 const tools = await getTools();
+const site = Astro.site ?? new URL('https://lab.suprabhat-dev.com');
+const url = new URL('/', site).href;
+// Same date the sitemap gives `/`: the newest tool update.
+const newest = tools
+  .map((tool) => tool.data.updatedAt.toISOString().slice(0, 10))
+  .sort()
+  .at(-1);
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: "Suprabhat's Lab",
+    inLanguage: 'en',
+    isPartOf: ref(WEBSITE_ID),
+    ...(newest && { dateModified: newest }),
+    mainEntity: toolItemList(
+      tools.map((tool) => tool.data),
+      site,
+    ),
+  },
+];
 ---
 
 <BaseLayout
   title="Free CSS and Accessibility Tools | Suprabhat's Lab"
-  description="Free CSS specificity calculator, selector analyzer, stylesheet audit, accessible name and focus order checkers. Runs in your browser. No sign-up, no tracking."
+  description="Free CSS specificity calculator, selector analyzer, stylesheet audit, accessible name, focus order and popover checkers. In-browser, no sign-up, no tracking."
   path="/"
   og="home"
   ogAlt="Suprabhat's Lab: free frontend tools and explainers"
+  jsonLd={jsonLd}
 >
   <section class="hub-hero hub-hero-home" aria-labelledby="hub-title" data-tone="plain">
     <div class="wrap hairlines hero-grid">
@@ -27,8 +51,8 @@ const tools = await getTools();
           <span class="hero-line">themselves</span>
         </h1>
         <p class="tool-lead">
-          Free CSS specificity, selector, stylesheet, accessible name and focus order tools, each with an
-          explainer. No sign-up, no paywall, no tracking.
+          Free CSS specificity, selector, stylesheet, accessible name, focus order and popover tools, each
+          with an explainer. No sign-up, no paywall, no tracking.
         </p>
       </div>
       <HeroDuel pairs={HERO_PAIRS} />
