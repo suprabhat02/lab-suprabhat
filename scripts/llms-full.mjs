@@ -1,4 +1,5 @@
-// Build the full-text corpus from the same static HTML that visitors receive.
+// Build the full-text corpus from the same static HTML that visitors receive, plus one Markdown twin
+// per indexable page at `<route>index.html.md` (the llms.txt convention for directory URLs).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -174,6 +175,7 @@ export function generateFullText(dist) {
     if (text === null) continue;
     if (!text) throw new Error(`Missing readable <main> content at ${route}`);
     pages.push(`# Page: ${route}\n\n${text}`);
+    writeFileSync(join(dist, route, 'index.html.md'), text + '\n', 'utf8');
   }
   if (!pages.length) throw new Error('No indexable pages in the build output.');
   writeFileSync(join(dist, 'llms-full.txt'), pages.join('\n\n---\n\n') + '\n', 'utf8');

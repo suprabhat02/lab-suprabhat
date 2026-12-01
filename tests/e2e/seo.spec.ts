@@ -289,6 +289,23 @@ test('sitemap lastmod values come from the content dates', async ({ request }) =
   expect(xml).not.toContain('/404');
 });
 
+test('every indexable page links a Markdown twin that starts with its h1', async ({ page, request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc = '']) => new URL(loc).pathname);
+  expect(paths.length).toBeGreaterThan(0);
+  for (const path of paths) {
+    await page.goto(path);
+    const twin = `${path}index.html.md`;
+    await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', twin);
+    const heading = (await page.locator('h1').innerText()).replace(/\s+/g, ' ').trim();
+    const response = await request.get(twin);
+    expect(response.ok(), twin).toBe(true);
+    expect((await response.text()).split('\n')[0], twin).toBe(`# ${heading}`);
+  }
+  await page.goto('/404.html');
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveCount(0);
+});
+
 test('/specificity/ declares the tool under its canonical @id', async ({ page }) => {
   await page.goto('/specificity/');
   const nodes = (await jsonLd(page)).flatMap((doc) => walk(doc, null)).map(({ node }) => node);

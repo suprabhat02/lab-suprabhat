@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { extractMain, generateFullText } from '../llms-full.mjs';
@@ -75,6 +75,12 @@ it('writes identical UTF-8 bytes from built indexable routes regardless of files
       for (let run = 0; run < 2; run++) {
         expect(generateFullText(dist)).toBe(4);
         expect(readFileSync(join(dist, 'llms-full.txt'))).toEqual(expected);
+        expect(readFileSync(join(dist, 'index.html.md'), 'utf8')).toBe('# Home\n');
+        expect(readFileSync(join(dist, 'a', 'deep', 'index.html.md'), 'utf8')).toBe('Nested.\n');
+        for (const hidden of ['private', 'none']) {
+          expect(existsSync(join(dist, hidden, 'index.html.md')), hidden).toBe(false);
+        }
+        expect(existsSync(join(dist, '404.html.md'))).toBe(false);
       }
     }
   } finally {

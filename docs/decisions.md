@@ -1,5 +1,15 @@
 # Decisions
 
+## Markdown twin of every page (2026-12-01)
+
+`scripts/llms-full.mjs` already turns each indexable page's `<main>` into
+Markdown for `llms-full.txt`. It now also writes that text to
+`<route>index.html.md`, the llms.txt convention for directory URLs, and each
+indexable page links it with `<link rel="alternate" type="text/markdown">`. One
+extractor and one noindex rule serve both outputs, so the twin and the full
+text can't disagree. The twins stay out of the sitemap. Evidence that crawlers
+use them is thin; the cost is a few kilobytes of static files and one link tag.
+
 ## Lighthouse in CI (2026-12-01)
 
 Lighthouse was a manual script for three routes, fetched with `npx --yes` at run
