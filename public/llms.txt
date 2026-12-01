@@ -61,6 +61,16 @@ Every tool pairs an interactive answer with a long-form explainer. Pages are sta
 - [What does a screen reader announce at a Tab stop?](https://lab.suprabhat-dev.com/focus-order/#stop-name-role)
 - [Can pasted HTML predict every Tab stop?](https://lab.suprabhat-dev.com/focus-order/#markup-limits)
 
+## Explainer topics on Popover Wiring Map
+
+- [What is the popover attribute?](https://lab.suprabhat-dev.com/popover-wiring/#popover-attribute)
+- [How do popovertarget, commandfor and interestfor differ?](https://lab.suprabhat-dev.com/popover-wiring/#invocation-methods)
+- [Which commands work on which elements?](https://lab.suprabhat-dev.com/popover-wiring/#command-reference)
+- [What are auto, hint and manual popovers?](https://lab.suprabhat-dev.com/popover-wiring/#popover-modes)
+- [What does light dismiss close?](https://lab.suprabhat-dev.com/popover-wiring/#light-dismiss)
+- [What do screen readers get automatically?](https://lab.suprabhat-dev.com/popover-wiring/#accessible-relationships)
+- [Why is my popover not opening?](https://lab.suprabhat-dev.com/popover-wiring/#broken-connection)
+
 ## About
 
 - [All tools](https://lab.suprabhat-dev.com/tools/): every tool, grouped by topic, with its status and last update.
