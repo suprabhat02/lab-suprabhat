@@ -1,5 +1,22 @@
 # Decisions
 
+## Home schema, Person subset and dated sitemap (2026-12-01)
+
+The home page described none of its content in JSON-LD; it now has a `WebPage`
+whose `mainEntity` is the same `ItemList` of tools as `/tools/`, built by one
+helper (`toolItemList`). Items link by URL, not `@id`, because a tool's `#app`
+node lives on its own page. Its `dateModified` is the newest tool update, the
+same date the sitemap gives `/`.
+
+The `Person` gains `alternateName` and `jobTitle`, copied from
+suprabhat-dev.com, which stays canonical. Contact, location, employer and
+portrait are left out on purpose: a second copy of personal data drifts. Change
+the portfolio first, then mirror it here.
+
+Sitemap dates were already taken from content; a browser test now proves each
+`lastmod` equals the tool's `updatedAt` or the value in `freshness.mjs`. The
+home description and lead also name the popover checker.
+
 ## Guard llms.txt against explainer drift (2026-12-01)
 
 `public/llms.txt` lists every explainer question as a fragment link, but it was

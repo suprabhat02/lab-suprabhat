@@ -11,15 +11,24 @@ export interface Person {
   '@id': typeof PERSON_ID;
   url: string;
   name: string;
+  alternateName: readonly string[];
+  jobTitle: string;
   sameAs: readonly string[];
 }
 
+/**
+ * suprabhat-dev.com is canonical for this Person. This is a deliberate subset of its node: names
+ * and title only. Contact, location, employer and portrait stay there, so they can't drift here.
+ * Change the portfolio first, then mirror the change.
+ */
 export function person(): Person {
   return {
     '@type': 'Person',
     '@id': PERSON_ID,
     url: 'https://suprabhat-dev.com/',
     name: 'Suprabhat Kumar',
+    alternateName: ['Suprabhat', 'Shubh', 'Suprabhat Karn', 'suprabhat02'],
+    jobTitle: 'Senior Front-End Engineer',
     sameAs: [
       'https://x.com/SuprabhatKarn97',
       'https://dev.to/suprabhat02',
@@ -98,6 +107,26 @@ export function toolNodes(url: string, data: ToolMetadata) {
       citation: data.citations,
     },
   ];
+}
+
+export interface ListedTool {
+  title: string;
+  slug: string;
+}
+
+/** The tools as a schema.org ItemList, in the order given. Items link by URL: `@id` references must
+ *  resolve within one page's document, and each tool's `#app` node lives on its own page. */
+export function toolItemList(tools: readonly ListedTool[], site: string | URL) {
+  return {
+    '@type': 'ItemList',
+    numberOfItems: tools.length,
+    itemListElement: tools.map((tool, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: tool.title,
+      url: new URL(`/${tool.slug}/`, site).href,
+    })),
+  };
 }
 
 export interface Crumb {

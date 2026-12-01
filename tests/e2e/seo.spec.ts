@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { parseFrontmatter } from 'astro/markdown';
 import { z } from 'astro/zod';
 import { toolMetadata } from '../../src/lib/seo/metadata';
+import { aboutUpdatedAt, methodologyUpdatedAt } from '../../src/lib/seo/freshness.mjs';
 
 const PERSON_ID = 'https://suprabhat-dev.com/#person';
 
@@ -11,15 +12,21 @@ test('advertises the brand icon family and serves every manifest icon', async ({
   await page.goto('/');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
-  const paths = await page.locator('.brand-mark').first().locator('path').evaluateAll((els) => els.map(el => el.getAttribute('d')));
+  const paths = await page
+    .locator('.brand-mark')
+    .first()
+    .locator('path')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('d')));
   const response = await request.get('/manifest.webmanifest');
   expect(response.status()).toBe(200);
-  const manifest = await response.json() as { icons: { src: string }[] };
-  for (const src of [...manifest.icons.map(icon => icon.src), '/apple-touch-icon.png']) {
+  const manifest = (await response.json()) as { icons: { src: string }[] };
+  for (const src of [...manifest.icons.map((icon) => icon.src), '/apple-touch-icon.png']) {
     expect((await request.get(src)).status(), src).toBe(200);
   }
   await page.goto('/favicon.svg');
-  expect(await page.locator('svg path').evaluateAll((els) => els.map(el => el.getAttribute('d')))).toEqual(paths);
+  expect(await page.locator('svg path').evaluateAll((els) => els.map((el) => el.getAttribute('d')))).toEqual(
+    paths,
+  );
 });
 const REPORT_URL = 'https://github.com/suprabhat02/lab-suprabhat/issues/new?template=wrong-result.yml';
 const ROUTES = [
@@ -211,12 +218,75 @@ test('llms.txt lists every explainer question of every tool, and nothing else', 
   const index = await (await request.get('/llms.txt')).text();
   for (const tool of tools) {
     await page.goto(`/${tool.slug}/`);
-    const ids = await page.locator('.section-explainer :is(h2, h3)[id]:not(.section-title)').evaluateAll((nodes) => nodes.map((node) => node.id));
+    const ids = await page
+      .locator('.section-explainer :is(h2, h3)[id]:not(.section-title)')
+      .evaluateAll((nodes) => nodes.map((node) => node.id));
     const listed = [...index.matchAll(/\]\(https:\/\/lab\.suprabhat-dev\.com\/([\w-]+)\/#([\w-]+)\)/g)]
       .filter((match) => match[1] === tool.slug)
       .map((match) => match[2]);
     expect(listed, tool.slug).toEqual(ids);
   }
+});
+
+test('home and tools index list every tool, in collection order, under one Person', async ({ page }) => {
+  const expected = tools.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: tool.title,
+    url: `https://lab.suprabhat-dev.com/${tool.slug}/`,
+  }));
+  const people: Json[] = [];
+  for (const [route, type] of [
+    ['/', 'WebPage'],
+    ['/tools/', 'CollectionPage'],
+  ] as const) {
+    await page.goto(route);
+    const nodes = (await jsonLd(page)).flatMap((doc) => walk(doc, null)).map(({ node }) => node);
+    const declared = nodes.filter((node) => node['@type'] && node['@id']).map((node) => node['@id']);
+    expect(declared.length, route).toBeGreaterThan(0);
+    expect(new Set(declared).size, route).toBe(declared.length);
+    const owner = nodes.find((node) => node['@type'] === type);
+    const list = owner?.['mainEntity'] as Obj | undefined;
+    expect(list?.['@type'], route).toBe('ItemList');
+    expect(list?.['numberOfItems'], route).toBe(tools.length);
+    expect(list?.['itemListElement'], route).toEqual(expected);
+    people.push(nodes.find((node) => node['@type'] === 'Person') ?? null);
+  }
+  const newest = tools
+    .map((tool) => tool.updatedAt)
+    .sort()
+    .at(-1);
+  await page.goto('/');
+  const home = (await jsonLd(page)).flatMap((doc) => walk(doc, null)).map(({ node }) => node);
+  expect(home.find((node) => node['@type'] === 'WebPage')?.['dateModified']).toBe(newest);
+  await page.goto(`/${tools[0]?.slug}/`);
+  const tool = (await jsonLd(page)).flatMap((doc) => walk(doc, null)).map(({ node }) => node);
+  people.push(tool.find((node) => node['@type'] === 'Person') ?? null);
+  expect(people[0]).toMatchObject({ jobTitle: 'Senior Front-End Engineer' });
+  for (const person of people) expect(person).toEqual(people[0]);
+});
+
+test('sitemap lastmod values come from the content dates', async ({ request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  const lastmod = new Map<string, string>();
+  for (const [, loc = '', date = ''] of xml.matchAll(
+    /<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g,
+  )) {
+    lastmod.set(loc, date.slice(0, 10));
+  }
+  // Every URL carries a date: no entry falls back to an undated <url>.
+  expect(lastmod.size).toBe(xml.match(/<url>/g)?.length);
+  const site = 'https://lab.suprabhat-dev.com';
+  for (const tool of tools) expect(lastmod.get(`${site}/${tool.slug}/`), tool.slug).toBe(tool.updatedAt);
+  const newest = tools
+    .map((tool) => tool.updatedAt)
+    .sort()
+    .at(-1);
+  expect(lastmod.get(`${site}/`)).toBe(newest);
+  expect(lastmod.get(`${site}/tools/`)).toBe(newest);
+  expect(lastmod.get(`${site}/about/`)).toBe(aboutUpdatedAt);
+  expect(lastmod.get(`${site}/methodology/`)).toBe(methodologyUpdatedAt);
+  expect(xml).not.toContain('/404');
 });
 
 test('/specificity/ declares the tool under its canonical @id', async ({ page }) => {

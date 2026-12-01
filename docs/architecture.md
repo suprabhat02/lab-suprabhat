@@ -14,7 +14,7 @@ and `related` references drive the header, home grid and related links.
 WebApplication metadata, tool slots and related-tools aside. Input workbenches
 require a group label. Their limits/privacy copy belongs directly below the
 input, not in a separate heading. The static llms tool list is checked against
-the collection by the SEO browser tests. `seo/entities.ts` links each tool's
+the collection by the SEO browser tests. `seo/entities.ts` builds the tool `ItemList` used by the home page and `/tools/`, and links each tool's
 page, application, source repository, explainer and breadcrumb. The explainer
 heading, defined term and citations come from validated tool frontmatter.
 After the HTML build, `scripts/llms-full.mjs` extracts the indexable pages'
