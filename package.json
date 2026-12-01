@@ -57,6 +57,7 @@
     "eslint-plugin-astro": "^3.2.1",
     "fontkitten": "1.0.3",
     "jsdom": "^31.0.1",
+    "lighthouse": "13.6.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "subset-font": "2.9.0",

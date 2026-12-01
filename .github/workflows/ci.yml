@@ -76,6 +76,35 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  lighthouse:
+    name: Lighthouse (every page, mobile and desktop)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Download verified site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-site
+          path: dist/
+
+      # Uses the runner's preinstalled Chrome. Accessibility, Best Practices and SEO must be 100;
+      # Performance is reported, not gated, because shared runners make it noisy.
+      - name: Lighthouse check
+        run: npm run lighthouse -- --check --runs=1
+
   e2e:
     name: E2E and accessibility (${{ matrix.browser }})
     needs: verify
