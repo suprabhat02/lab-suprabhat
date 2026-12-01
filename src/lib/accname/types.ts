@@ -4,7 +4,11 @@ export interface AccNode {
   readonly children: ReadonlyArray<AccNode>;
   readonly text: string;
   readonly parent: AccNode | null;
+  /** Cached markup-only visibility on adapters that index ancestry. */
+  readonly markupHidden?: boolean;
   lookupId(id: string): AccNode | null;
+  /** Available on adapters that index label associations once for a whole report. */
+  associatedLabels?(): AccNode[];
 }
 
 export type StepId =

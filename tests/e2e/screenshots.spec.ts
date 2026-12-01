@@ -12,6 +12,7 @@ const routes = [
   ['playground', '/playground/'],
   ['accessible-name', '/accessible-name/'],
   ['focus-order', '/focus-order/'],
+  ['popover-wiring', '/popover-wiring/'],
   ['stylesheet-audit', '/stylesheet-audit/'],
   ['about', '/about/'],
   ['tools', '/tools/'],

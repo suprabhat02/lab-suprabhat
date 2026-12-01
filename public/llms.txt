@@ -15,6 +15,7 @@ Every tool pairs an interactive answer with a long-form explainer. Pages are sta
 - [Stylesheet Audit](https://lab.suprabhat-dev.com/stylesheet-audit/): Audit pasted CSS with a specificity graph, sortable selector table, layer order and findings. Spot ID weight, deep selectors and important declarations.
 - [Accessible Name Wars](https://lab.suprabhat-dev.com/accessible-name/): Find which label names a button, link, input or image. Follow the accessible name algorithm, inspect competing sources, and fix common labeling mistakes.
 - [Focus Order Trace](https://lab.suprabhat-dev.com/focus-order/): Free focus order checker: paste HTML to see the order the Tab key follows. Spot positive tabindex jumps, stops with no role or name, and controls out of reach.
+- [Popover Wiring Map](https://lab.suprabhat-dev.com/popover-wiring/): HTML popover checker for pasted markup. Map buttons to popovers and dialogs, trace commands, find broken targets, and see what outside clicks can dismiss.
 
 ## Explainer topics on the specificity page
 

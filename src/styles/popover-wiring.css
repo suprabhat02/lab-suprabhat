@@ -1,0 +1,60 @@
+@layer components {
+  [data-wiring-app] .workbench-stacked > .workbench-input {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+  }
+  .wire-html,
+  .wire-source,
+  .wiring-diagram text {
+    font-family: var(--font-mono);
+  }
+  .wire-pair {
+    display: grid;
+    gap: var(--space-m);
+    align-items: start;
+    @media (width >= 64rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.3fr);
+    }
+  }
+  .wire-pair .table {
+    min-inline-size: 34rem;
+  }
+  .wire-pair th:nth-child(2) {
+    min-inline-size: 15ch;
+  }
+  .wire-pair th:nth-child(3) {
+    min-inline-size: 10ch;
+  }
+  .wire-source {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+    font-weight: var(--weight-regular);
+  }
+  .wiring-diagram {
+    inline-size: min(100%, 16rem);
+    block-size: auto;
+    color: var(--accent-text);
+    fill: currentColor;
+  }
+  .wiring-diagram path {
+    stroke: currentColor;
+    fill: none;
+  }
+  .wiring-diagram text {
+    font-size: 12px;
+    fill: var(--text);
+  }
+  .wire-broken {
+    stroke-dasharray: 3 3;
+  }
+  @media (forced-colors: active) {
+    .wiring-diagram {
+      color: LinkText;
+    }
+    .wiring-diagram text {
+      fill: CanvasText;
+    }
+  }
+}

@@ -4,6 +4,7 @@ export const SCENE_SLUGS = [
   'stylesheet-audit',
   'accessible-name',
   'focus-order',
+  'popover-wiring',
 ] as const;
 
 export type SceneSlug = (typeof SCENE_SLUGS)[number];

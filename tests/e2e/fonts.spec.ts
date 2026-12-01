@@ -9,6 +9,7 @@ test.describe('font loading', () => {
     '/playground/',
     '/accessible-name/',
     '/focus-order/',
+    '/popover-wiring/',
     '/stylesheet-audit/',
     '/about/',
     '/tools/',

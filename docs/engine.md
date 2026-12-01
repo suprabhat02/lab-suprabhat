@@ -1,5 +1,72 @@
 # Engine API
 
+## Invokers
+
+Rule review: **2026-12-01**. The map describes a native activation with no
+event listeners; it does not claim that a real page with scripts behaves the
+same way. Short fragments below identify the source of each rule.
+
+| Rule                       | Source fragment                                                                                                                                                                                                                                                                                                                                              | What the map can infer                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Popover state              | [HTML: `popover`](https://html.spec.whatwg.org/multipage/popover.html#attr-popover): “No Popover state”                                                                                                                                                                                                                                                      | Missing: not a popover. Empty: auto. Invalid: manual. Auto, hint and manual are case-insensitive keywords.                                                                                                                                                                                                                                                                                    |
+| Popover invoker            | [HTML: target attributes](https://html.spec.whatwg.org/multipage/popover.html#the-popover-target-attributes): “in the same tree as the button”; [input applicability](https://html.spec.whatwg.org/multipage/input.html#the-input-element)                                                                                                                   | Buttons and input button/submit/reset/image states can refer to an HTML popover. Missing or invalid action means toggle; show and hide are idempotent. Disabled invokers and form submission are not popover activations.                                                                                                                                                                     |
+| Button type and precedence | [HTML: button](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element): “If target is not null”                                                                                                                                                                                                                                        | A resolved `commandfor` takes precedence even for an unknown command. An unresolved command target falls back to `popovertarget`. A submit/reset button with a form owner performs its form action. Auto with command attributes in a form returns without invoking. Use `type="button"` there. An explicit `form` can change the owner.                                                      |
+| Command                    | [HTML: `command`](https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-command): `starts with "--"`                                                                                                                                                                                                                                         | Only buttons dispatch declarative commands. Built-ins: `show-popover`, `hide-popover`, `toggle-popover`, `show-modal`, `close`, `request-close`. Unknown/missing commands do nothing. A custom `--` command dispatches an event; HTML supplies no action.                                                                                                                                     |
+| Applicable target          | [HTML: command validity](https://html.spec.whatwg.org/multipage/form-elements.html#is-valid-command-steps): “is valid command steps”                                                                                                                                                                                                                         | Popover commands can dispatch on an HTML element without opening anything unless it is a valid popover. Dialog commands apply to dialogs. Scripts can cancel the event.                                                                                                                                                                                                                       |
+| Dialog dismissal           | [HTML: `closedby`](https://html.spec.whatwg.org/multipage/interactive-elements.html#attr-dialog-closedby): “Close Request state”                                                                                                                                                                                                                             | `any` permits outside dismissal, `closerequest` permits platform close requests, `none` permits neither. Missing/invalid means Auto: close requests for modal dialogs, none otherwise. `request-close` requests closure even with `closedby="none"`; a listener can cancel it.                                                                                                                |
+| Identity and scope         | [HTML: reflected elements](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes): “in tree order”; [IDs](https://html.spec.whatwg.org/multipage/dom.html#the-id-attribute); [template contents](https://html.spec.whatwg.org/multipage/scripting.html#template-contents)                        | Exact ID, first match in the same tree; do not strip whitespace, fold case or pick the first _eligible_ match. Ordinary template contents are inert. A declarative shadow root has its own scope, not the document ID index.                                                                                                                                                                  |
+| Availability to a user     | [HTML: inert subtrees](https://html.spec.whatwg.org/multipage/interaction.html#inert-subtrees): “inert”; [disabled form controls](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#attr-fe-disabled)                                                                                                                                  | Pointer activation is different from calling `.click()` via script. A disabled fieldset has a first-legend exception. No detected opener is informational: another script, outside markup or a form may exist.                                                                                                                                                                                |
+| Light dismiss and nesting  | [HTML: popover light dismiss](https://html.spec.whatwg.org/multipage/popover.html#popover-light-dismiss): “nearest inclusive open popover”; [MDN guide](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using)                                                                                                                                  | An outside click can close open auto/hint popovers, not a manual popover. A click inside an open ancestor can preserve that ancestor while closing descendants. Both DOM ancestry and the active invoker matter; static containment alone is not the live top layer.                                                                                                                          |
+| Accessible relationships   | [HTML-AAM: `popovertarget`](https://www.w3.org/TR/html-aam-1.0/#att-popovertarget): “aria-details relationship”; [popover commands](https://www.w3.org/TR/html-aam-1.0/#att-command-popovers); [dialog commands](https://www.w3.org/TR/html-aam-1.0/#att-command-dialogs); [control names](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | The expanded state follows a valid popover, with exceptions including a target that is an accessibility ancestor. Details relations have exceptions for siblings, descendants and the hide action. This does **not** make `aria-controls` or `aria-haspopup` automatic. A fixed expanded value cannot track a toggle. A missing accessible name is separate from whether activation succeeds. |
+| Interest                   | [MDN: interestForElement](https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/interestForElement): “This feature is not standardized”; [MDN: interest invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers)                                                                                         | The published HTML Standard does not define this. Mark experimental behavior separately. In the documented implementation a button, link or area can indicate interest; a non-popover may receive an event and need script for a visible effect. Do not invent a popover-only target restriction.                                                                                             |
+
+### Support snapshot
+
+On 2026-12-01 the installed Playwright builds (Chromium **159.0.8154.6**,
+Firefox **159.0**, WebKit **27.2**) exposed the Popover API, `hint`, all six
+built-in commands, dialog `closedBy` and `requestClose()`. Chromium exposed
+`interestForElement` and opened a hint on hover; Firefox and WebKit did not
+expose it. These are measurements of those builds, not Safari release claims.
+[Popover](https://webstatus.dev/features/popover), [hint](https://webstatus.dev/features/popover-hint),
+[commands](https://webstatus.dev/features/invoker-commands),
+[closedby](https://webstatus.dev/features/dialog-closedby), and
+[interest invokers](https://webstatus.dev/features/interest-invokers) track
+different features: do not infer support for one from another.
+
+In the Chromium build a resolved `commandfor` with a missing or unknown command
+could fall through to `popovertarget`; Firefox and WebKit followed the
+standard's no-action path. Keep the standard prediction separate from this
+observed exception. TODO(verify): native accessibility-tree details relations
+in all three engines; ARIA snapshots are not native API measurements.
+
+### Browser oracle
+
+The [71 hand-authored fixtures](../tests/fixtures/invokers/cases.ts) belong
+to the test suite. Only the [oracle](../tests/e2e/invokers-oracle.spec.ts)
+mounts those fixtures; the tool never mounts pasted markup. The oracle
+compares the predicted target and effect with the observed popover, modal
+and non-modal state after real input. Event records distinguish native
+dispatch with no visual change from no dispatch at all.
+
+| Test engine  | Fixtures passed | Explicit unsupported outcomes | Known implementation differences                                      |
+| ------------ | --------------: | ----------------------------- | --------------------------------------------------------------------- |
+| Chromium 159 |              71 | None                          | Two fallbacks for a resolved target with a missing or invalid command |
+| Firefox 159  |              71 | Four interest fixtures        | None observed                                                         |
+| WebKit 27.2  |              71 | Four interest fixtures        | None observed                                                         |
+
+Unsupported outcomes and the two Chromium fallbacks are assertions, not
+skips. These checks cover native behavior without application listeners;
+they are not an assistive-technology certification.
+
+`analyze(html)` returns a typed result, including errors for empty, oversized
+or overly complex input. The limit is 4,096 UTF-8 bytes and the versioned
+share codec is identical to Focus Order's. Parsed-tree depth is capped at
+48; overlapping accessible-name traversals spend one allowance shared by
+the whole fragment. The map can report structural containment, but not a
+live opening sequence, script handlers or the words a screen reader speaks.
+
+## Cascade
+
 `src/lib/cascade/` is framework-free TypeScript. It has no DOM or Astro imports, so it can be published as its own package later. Import from the barrel:
 
 ```ts

@@ -56,7 +56,7 @@ export function hiddenSelf(node: AccNode, includeAria = true): boolean {
 }
 
 export function isHidden(node: AccNode): boolean {
-  return hiddenSelf(node) || (node.parent !== null && isHidden(node.parent));
+  return node.markupHidden ?? (hiddenSelf(node) || (node.parent !== null && isHidden(node.parent)));
 }
 
 export function isLabelable(node: AccNode): boolean {
@@ -68,6 +68,7 @@ export function isLabelable(node: AccNode): boolean {
 
 export function labelsFor(node: AccNode): AccNode[] {
   if (!isLabelable(node)) return [];
+  if (node.associatedLabels) return node.associatedLabels();
   return descendants(treeRoot(node)).filter((candidate) => {
     if (candidate.tag !== 'label') return false;
     const id = attr(candidate, 'for');

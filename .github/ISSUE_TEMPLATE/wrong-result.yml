@@ -17,6 +17,7 @@ body:
         - Stylesheet Audit
         - Accessible Name Wars
         - Focus Order Trace
+        - Popover Wiring Map
     validations:
       required: true
   - type: textarea

@@ -51,6 +51,8 @@ function collector() {
 }
 
 interface Context {
+  charge?: (node: AccNode, depth: number) => void;
+  depth: number;
   seen: Set<AccNode>;
   relation: boolean;
   referenced: boolean;
@@ -61,6 +63,7 @@ interface Context {
 }
 
 const initial = (): Context => ({
+  depth: 0,
   seen: new Set(),
   relation: false,
   referenced: false,
@@ -120,6 +123,10 @@ function embeddedValue(node: AccNode, context: Context): Candidate | null {
 }
 
 function evaluate(node: AccNode, context: Context): Computation {
+  if (context.charge) {
+    context.charge(node, context.depth);
+    context = { ...context, depth: context.depth + 1 };
+  }
   if (node === context.excluded || context.seen.has(node)) {
     return {
       value: '',
@@ -368,7 +375,7 @@ function evaluate(node: AccNode, context: Context): Computation {
   return steps.result();
 }
 
-export function computeName(node: AccNode): Computation {
+export function computeName(node: AccNode, charge?: (node: AccNode, depth: number) => void): Computation {
   if (nameFrom(node) === 'prohibited') {
     return {
       value: '',
@@ -385,7 +392,9 @@ export function computeName(node: AccNode): Computation {
       ],
     };
   }
-  const result = evaluate(node, initial());
+  const context = initial();
+  if (charge) context.charge = charge;
+  const result = evaluate(node, context);
   return { ...result, value: flat(result.value) };
 }
 

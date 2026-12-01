@@ -9,7 +9,7 @@ interface Props {
   title: string;
   heading: string;
   lead: string;
-  app?: 'specificity' | 'accessible-name' | 'stylesheet-audit' | 'focus-order';
+  app?: 'specificity' | 'accessible-name' | 'stylesheet-audit' | 'focus-order' | 'popover-wiring';
 }
 const { tool, title, heading, lead, app } = Astro.props;
 // The explainer band carries the tool's by-line, methodology and report links and its related tools.
@@ -41,6 +41,7 @@ const jsonLd = toolNodes(url, tool.data);
     data-name-app={app === 'accessible-name' || undefined}
     data-audit-app={app === 'stylesheet-audit' || undefined}
     data-focus-app={app === 'focus-order' || undefined}
+    data-wiring-app={app === 'popover-wiring' || undefined}
   >
     <header class="wrap flow">
       <nav class="breadcrumbs" aria-label="Breadcrumb">

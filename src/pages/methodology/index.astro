@@ -14,6 +14,18 @@ const html = (text: string) => rich(text).map(renderToString).join('');
 
 // Every statement here must be provable from the repo's code, tests or explainers.
 const methods: Record<string, { checked: string[]; limits: string[] }> = {
+  'popover-wiring': {
+    checked: [
+      'The parser indexes IDs in tree order, separates template and shadow contents, and reads form owners and button types before resolving a native action.',
+      'Browser fixtures activate test-owned controls in Chromium, Firefox and WebKit and compare the result with the markup prediction. Experimental interest handling is checked separately from click activation.',
+      'Names use the accessible-name engine. Findings distinguish a broken native action from a relationship that may be intentional.',
+    ],
+    limits: [
+      'Markup is limited to 4 KB. No element from the input is mounted. The tool cannot evaluate scripts, styling, canceled events, live focus or the current top layer.',
+      'A containment relationship is not an opening sequence. A different opener, or a target outside the pasted fragment, can change what happens.',
+      'Accessibility mappings describe relationships, not the exact words a screen reader will speak. Check the real control with assistive technology.',
+    ],
+  },
   specificity: {
     checked: [
       "Scores come from `@bramus/specificity`. The lab's own walk of the css-tree syntax tree produces the per-part breakdown, and the tests require the parts to add up to the library's score.",
@@ -90,7 +102,7 @@ const versions = lockedVersions([
 const roles: Record<string, string> = {
   '@bramus/specificity': 'Specificity scores, in the tools',
   'css-tree': 'CSS and selector parsing, in the tools',
-  parse5: 'HTML parsing for the pre-rendered accessible-name and focus-order examples',
+  parse5: 'HTML parsing for static examples and the local Popover Wiring Map',
   'dom-accessibility-api': 'Accessible-name oracle, in unit tests',
   jsdom: 'The DOM the oracle runs on, in unit tests',
   'axe-core': 'Accessibility scans, in browser tests',

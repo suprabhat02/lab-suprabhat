@@ -28,6 +28,7 @@ const ROUTES = [
   '/playground/',
   '/accessible-name/',
   '/focus-order/',
+  '/popover-wiring/',
   '/stylesheet-audit/',
   '/about/',
   '/tools/',
@@ -136,6 +137,10 @@ for (const route of ROUTES) {
         '/accessible-name/': [
           'Accessible Name Calculator: what screen readers announce',
           'Accessible name calculator: which label wins?',
+        ],
+        '/popover-wiring/': [
+          'Popover Checker: Map Invokers, Popovers and Dialogs',
+          'Popover checker: which button opens what?',
         ],
         '/about/': ["About Suprabhat's Lab: Free, Private Frontend Tools", 'Web for all, all for web.'],
         '/methodology/': [
