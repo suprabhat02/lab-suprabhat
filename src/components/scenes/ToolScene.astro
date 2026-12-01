@@ -1,0 +1,24 @@
+---
+import Specificity from './Specificity.astro';
+import Playground from './Playground.astro';
+import Audit from './Audit.astro';
+import AccessibleName from './AccessibleName.astro';
+import FocusOrder from './FocusOrder.astro';
+import type { SceneSlug } from '../../lib/scenes';
+
+interface Props { slug: SceneSlug }
+const scenes = {
+  specificity: Specificity,
+  playground: Playground,
+  'stylesheet-audit': Audit,
+  'accessible-name': AccessibleName,
+  'focus-order': FocusOrder,
+} satisfies Record<SceneSlug, typeof Specificity>;
+const Scene = scenes[Astro.props.slug];
+---
+
+<div class="tool-scene" data-scene={Astro.props.slug} aria-hidden="true">
+  <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid meet" focusable="false">
+    <Scene />
+  </svg>
+</div>

@@ -1,0 +1,26 @@
+---
+import { buildDuel } from '../../lib/app/model';
+import { calculate } from '../../lib/cascade/specificity';
+
+const duel = buildDuel(['#nav a', '.menu .item a'], calculate);
+if (!duel.comparison) throw new Error('Invalid scene selectors');
+const winner = duel.comparison.effectiveWinner;
+---
+
+{duel.contenders.map(({ input, best }, index) => (
+  <g transform={`translate(${4 + index * 159} 10)`}>
+    <rect class:list={['scene-panel', { 'scene-winner': index === winner }]} width="149" height="140" rx="8" />
+    <text class="scene-label" x="12" y="26">{input}</text>
+    <path class="scene-rule" d="M12 38h125" />
+    {best?.value.map((value, i) => (
+      <g transform={`translate(${12 + i * 44} 0)`}>
+        <text class="scene-score scene-tick" data-step={i} y="81">{value}</text>
+        <text class="scene-small" y="100">{['ID', 'Class', 'Type'][i]}</text>
+      </g>
+    ))}
+    {index === winner && <g class="scene-tag" data-step="3">
+      <rect class="scene-pill" x="12" y="110" width="56" height="23" rx="11" />
+      <text class="scene-label" x="22" y="126">Wins</text>
+    </g>}
+  </g>
+))}

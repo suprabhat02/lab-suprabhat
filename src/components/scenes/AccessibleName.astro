@@ -1,0 +1,23 @@
+---
+import { parseHtml } from '../../lib/accname/adapters/parse5';
+import { analyze } from '../../lib/accname/model';
+const result = analyze('<button aria-labelledby="name" aria-label="Exit" title="Dismiss">Done</button><span id="name">Close</span>', 0, parseHtml);
+if (!result.ok) throw new Error(result.error.message);
+const name = result.value.name;
+---
+
+{['aria-labelledby','aria-label','content','title'].map((source,i) => (
+  <g transform={`translate(8 ${15 + 33*i})`}>
+    <g class:list={[source === name.source ? 'scene-selected' : 'scene-discard']} data-step={i}>
+      <rect class="scene-panel" width="148" height="28" rx="5" />
+      <text class="scene-label" x="9" y="19">{source}</text>
+    </g>
+  </g>
+))}
+<path class="scene-rule" d="M157 29h14v58h13" />
+<rect class="scene-panel" x="182" y="33" width="132" height="93" rx="10" />
+<text class="scene-small" x="194" y="58">Name:</text>
+<rect class="scene-pill" x="192" y="71" width="111" height="36" rx="18" />
+<g class="scene-name" data-step="3"><text class="scene-label" x="204" y="94">{name.value}</text></g>
+<path class="scene-ink" d="M264 85h4l6-5v17l-6-5h-4z" />
+<g class="scene-waves" data-step="4"><path class="scene-ink" d="M279 84q5 5 0 10m5-15q9 10 0 20" /></g>

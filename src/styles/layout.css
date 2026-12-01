@@ -302,17 +302,13 @@
 
   /* Home: the tools band. */
   .section-home-tools {
-    --deferred-block: 207rem;
-
-    @media (width >= 22.5rem) {
-      --deferred-block: 182rem;
-    }
+    --deferred-block: 183rem;
 
     @media (width >= 30rem) {
-      --deferred-block: 175rem;
+      --deferred-block: 197rem;
     }
 
-    @media (width >= 48rem) {
+    @media (width >= 40rem) {
       --deferred-block: 118rem;
     }
 

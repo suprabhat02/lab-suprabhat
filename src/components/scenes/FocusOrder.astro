@@ -1,0 +1,27 @@
+---
+import { parseHtml } from '../../lib/accname/adapters/parse5';
+import { analyze } from '../../lib/focusorder/model';
+const controls = [
+  {label:'Home', tab:1, x:10, y:10}, {label:'Help', tab:4, x:174, y:10},
+  {label:'Find', tab:2, x:10, y:62}, {label:'Save', tab:3, x:10, y:114},
+  {label:'Undo', tab:-1, x:174, y:114},
+];
+const result = analyze(controls.map(c => `<button tabindex="${c.tab}">${c.label}</button>`).join(''), parseHtml);
+if (!result.ok) throw new Error(result.error.message);
+const { stops } = result.value;
+---
+
+<path class="scene-rule" d="M28 49v64" />
+<path class="scene-jump" d="M144 134Q238 111 243 47" />
+<text class="scene-small" x="181" y="85">tabindex="4"</text>
+{controls.map(c => {
+  const stop = stops.find(s => s.name === c.label);
+  return <g transform={`translate(${c.x} ${c.y})`}>
+    <rect class="scene-panel" width="136" height="36" rx="6" />
+    {stop && <circle class="scene-pill" cx="18" cy="18" r="12" />}
+    {stop && <text class="scene-label" x="14" y="23">{stop.position}</text>}
+    <text class="scene-label" x="39" y="23">{c.label}</text>
+    {!stop && <path class="scene-ink" d="M35 18h42" />}
+  </g>;
+})}
+<g class="scene-hop"><rect class="scene-ink" x="171" y="7" width="142" height="42" rx="8" /></g>

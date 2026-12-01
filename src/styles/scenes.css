@@ -1,0 +1,141 @@
+@layer components {
+  .tool-scene {
+    --scene-line: var(--border);
+    --scene-ink: var(--text);
+    --scene-secondary: var(--text-muted);
+    --scene-accent: var(--accent-solid);
+    --scene-panel: var(--bg);
+    --scene-winner: var(--accent-border);
+    --scene-pill: var(--accent-tint);
+    --scene-type: var(--text-faint);
+    align-self: center;
+    justify-self: center;
+    inline-size: min(100%, 32rem);
+    aspect-ratio: 2;
+    margin-block: var(--space-xs);
+    border-radius: var(--radius-control);
+    background: var(--dots) 0 0 / 16px 16px var(--surface-inset);
+    pointer-events: none;
+  }
+  .tool-scene svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    font-family: var(--font-mono);
+    font-feature-settings: var(--font-features-mono);
+    fill: var(--scene-ink);
+  }
+  .scene-panel { fill: var(--scene-panel); stroke: var(--scene-line); stroke-width: 1.5; }
+  .scene-pill { fill: var(--scene-pill); stroke: var(--scene-line); }
+  .scene-rule, .scene-jump { fill: none; stroke: var(--scene-line); stroke-width: 2; }
+  .scene-jump { stroke: var(--scene-secondary); stroke-dasharray: 4 4; }
+  .scene-ink { fill: none; stroke: var(--scene-accent); stroke-width: 2; stroke-linejoin: round; }
+  .scene-accent-fill { fill: var(--scene-accent); }
+  .scene-winner, .scene-selected .scene-panel { stroke: var(--scene-winner); stroke-width: 2; }
+  .scene-label { font-size: 14px; }
+  .scene-small { fill: var(--scene-secondary); font-size: 12px; }
+  .scene-score { font-size: 32px; }
+  .scene-code { font-size: 20px; }
+  .scene-underline {
+    stroke: var(--scene-type);
+    stroke-width: 3;
+    stroke-dasharray: 2 3;
+  }
+  .scene-underline[data-kind="pseudo-class"] {
+    stroke: var(--scene-secondary);
+    stroke-dasharray: 6 3;
+  }
+  .scene-underline, .scene-draw, .scene-tag, .scene-pulse, .scene-waves {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .scene-underline, .scene-draw { transform-origin: left center; }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :where(.tool-scene svg *) { --story: none; }
+    .scene-tick { --story: scene-tick; }
+    .scene-winner { --story: scene-winner; }
+    .scene-tag { --story: scene-tag; }
+    .scene-draw, .scene-underline { --story: scene-draw; }
+    .scene-pulse, .scene-waves { --story: scene-pulse; }
+    .scene-slide { --story: scene-slide; }
+    .scene-discard { --story: scene-discard; }
+    .scene-name { --story: scene-name; }
+    .scene-hop { --story: scene-hop; }
+    [data-step="1"] { --i: 1; }
+    [data-step="2"] { --i: 2; }
+    [data-step="3"] { --i: 3; }
+    [data-step="4"] { --i: 4; }
+
+    .tool-item:has(a:focus-visible) .tool-scene { --playing: initial; }
+    @media (hover: hover) {
+      .tool-item:is(:hover, :focus-within) .tool-scene { --playing: initial; }
+    }
+    /* A guaranteed-invalid switch (initial) selects each actor's story.
+       An unengaged card resolves directly to animation-name: none. */
+    .tool-scene { --playing: none; }
+    .tool-scene svg * {
+      animation-name: var(--playing, var(--story, none));
+      animation-duration: 2.4s;
+      animation-delay: calc(var(--i, 0) * 90ms);
+      animation-timing-function: var(--ease-out);
+      animation-fill-mode: both;
+      animation-iteration-count: infinite;
+    }
+    @keyframes scene-tick {
+      0%, 8% { translate: 0 9px; opacity: 0; }
+      34%, 100% { translate: 0; opacity: 1; }
+    }
+    @keyframes scene-winner {
+      0%, 38% { stroke: var(--scene-line); }
+      60%, 100% { stroke: var(--scene-winner); }
+    }
+    @keyframes scene-tag {
+      0%, 32% { translate: 0 -4px; scale: .9; opacity: 0; }
+      58%, 100% { translate: 0; scale: 1; opacity: 1; }
+    }
+    @keyframes scene-draw {
+      0%, 8% { scale: 0 1; }
+      55%, 100% { scale: 1 1; }
+    }
+    @keyframes scene-pulse {
+      0%, 30% { scale: .7; opacity: 0; }
+      48% { scale: 1.35; opacity: 1; }
+      68%, 100% { scale: 1; opacity: 1; }
+    }
+    @keyframes scene-slide {
+      0%, 28% { translate: -12px 0; opacity: 0; }
+      58%, 100% { translate: 0; opacity: 1; }
+    }
+    @keyframes scene-discard {
+      0%, 20% { translate: 6px 0; }
+      48%, 100% { translate: 0; }
+    }
+    @keyframes scene-name {
+      0%, 24% { translate: -159px -58px; opacity: 0; }
+      42% { opacity: 1; }
+      70%, 100% { translate: 0; opacity: 1; }
+    }
+    @keyframes scene-hop {
+      0%, 15% { translate: -164px 0; }
+      25%, 39% { translate: -164px 52px; }
+      49%, 63% { translate: -164px 104px; }
+      70% { translate: -36px 68px; }
+      81%, 100% { translate: 0; }
+    }
+  }
+  @media (forced-colors: active) {
+    .tool-scene {
+      forced-color-adjust: none;
+      --scene-line: CanvasText;
+      --scene-ink: CanvasText;
+      --scene-panel: Canvas;
+      --scene-pill: Canvas;
+      --scene-secondary: CanvasText;
+      --scene-type: CanvasText;
+      --scene-winner: Highlight;
+      --scene-accent: Highlight;
+      background: Canvas;
+    }
+  }
+}

@@ -35,6 +35,17 @@ a second set of answers. That adds a postbuild pass, but keeps corrections in
 one place. Editorial dates require an explicit update; unlike build timestamps
 or shallow-checkout history, they do not imply a change when none occurred.
 
+## Tell each tool's story in its card (2026-12-01)
+
+The old HTML wells showed results but not how to read them. Use five small
+SVGs with a common viewBox and hover/focus keyframes instead of video or a
+client renderer. A scaled clip reveals the graph without changing its path.
+The static frame already contains the result, so nothing autoplays and no
+new script is needed. The cost is a little more markup on home; the tools
+index keeps the same plain cards. Use real positive tabindex values for the
+first four stops in the focus scene rather than implying positive values
+follow natural Tab stops.
+
 ## No React, no shadcn, no Tailwind
 
 - **React and shadcn** would hydrate a framework runtime on a page that needs one small island. The whole interactive part ships about 1.7 KB of gzipped JS before interaction; React alone is several times the 15 KB budget.

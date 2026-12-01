@@ -1,0 +1,23 @@
+---
+import { calculate } from '../../lib/cascade/specificity';
+import { formatSpecificity } from '../../lib/cascade/math';
+
+const selector = 'nav > a:hover::after';
+const result = calculate(selector);
+const entry = result.ok && result.value[0];
+if (!entry) throw new Error('Invalid playground scene selector');
+const parts = entry.parts.filter(p => p.kind !== 'combinator');
+---
+
+<rect class="scene-panel" x="4" y="10" width="312" height="140" rx="8" />
+<text class="scene-small" x="20" y="37">Selector</text>
+<text class="scene-code" x="20" y="70" textLength={selector.length * 12} lengthAdjust="spacingAndGlyphs">{selector}</text>
+{parts.map((part, i) => (
+  <g transform={`translate(${20 + part.start * 12} 82)`}>
+    <line class="scene-underline" data-kind={part.kind} data-step={i} x2={(part.end - part.start) * 12 - 2} />
+  </g>
+))}
+<g class="scene-tag" data-step="4">
+  <rect class="scene-pill" x="20" y="103" width="182" height="31" rx="15" />
+  <text class="scene-label" x="32" y="124">Score {formatSpecificity(entry.value)}</text>
+</g>
