@@ -1,6 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { parseFrontmatter } from 'astro/markdown';
+import { z } from 'astro/zod';
+import { toolMetadata } from '../../src/lib/seo/metadata';
 
 const PERSON_ID = 'https://suprabhat-dev.com/#person';
 
@@ -31,31 +34,22 @@ const ROUTES = [
   '/methodology/',
 ] as const;
 const toolsDirectory = new URL('../../src/content/tools/', import.meta.url);
+const entryMetadata = toolMetadata.extend({
+  navLabel: z.string(),
+  category: z.string(),
+  status: z.string(),
+  related: z.array(z.string()),
+  order: z.number(),
+});
 const tools = readdirSync(toolsDirectory)
   .filter((file) => file.endsWith('.md'))
   .map((file) => {
     const source = readFileSync(new URL(file, toolsDirectory), 'utf8');
-    const field = (name: string): string => {
-      const value = new RegExp(`^${name}: (.+)$`, 'm').exec(source)?.[1]?.trim();
-      if (!value) throw new Error(`Missing ${name} in ${file}`);
-      return value;
-    };
-    const references = /^related:\r?\n((?:[ \t]+- [\w-]+\r?\n)+)/m.exec(source)?.[1];
-    if (!references) throw new Error(`Missing related references in ${file}`);
+    const entry = entryMetadata.parse(parseFrontmatter(source).frontmatter);
     return {
+      ...entry,
       id: file.slice(0, -3),
-      slug: field('slug'),
-      title: field('title'),
-      summary: field('summary'),
-      navLabel: field('navLabel'),
-      category: field('category'),
-      status: field('status'),
-      updatedAt: field('updatedAt').replace(/['"]/g, ''),
-      order: Number(field('order')),
-      related: references
-        .trim()
-        .split(/\r?\n/)
-        .map((line) => line.trim().slice(2)),
+      updatedAt: entry.updatedAt.toISOString().slice(0, 10),
     };
   })
   .sort((a, b) => a.order - b.order);
@@ -97,24 +91,110 @@ for (const route of ROUTES) {
       const ids = all.filter(({ node }) => Object.keys(node).length > 1 && typeof node['@id'] === 'string');
       const unique = new Set(ids.map(({ node }) => node['@id']));
       expect(unique.size).toBe(ids.length);
+      for (const { node } of all.filter(({ node }) => '@id' in node))
+        expect(unique.has(node['@id'])).toBe(true);
+      const crumbs = all.filter(({ node }) => node['@type'] === 'BreadcrumbList');
+      expect(crumbs).toHaveLength(route === '/' ? 0 : 1);
+      if (route !== '/')
+        expect(crumbs[0]?.node['@id']).toBe(`https://lab.suprabhat-dev.com${route}#breadcrumb`);
+      if (route === '/about/' || route === '/methodology/') {
+        expect(all.map(({ node }) => node['@type'])).toContain(
+          route === '/about/' ? 'AboutPage' : 'TechArticle',
+        );
+      }
 
       const credits = all.filter(({ key }) => key === 'author' || key === 'publisher');
       expect(credits.length).toBeGreaterThan(0);
       for (const { node } of credits) expect(node).toEqual({ '@id': PERSON_ID });
     });
 
-    test('has a title of at most 60 characters and a description of 120 to 155', async ({ page }) => {
+    test('has keyword metadata, crawl directives and a 148 to 160 character description', async ({
+      page,
+    }) => {
       await page.goto(route);
       const title = await page.title();
       const description = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(title.length).toBeGreaterThanOrEqual(50);
       expect(title.length).toBeLessThanOrEqual(60);
-      expect(description.length).toBeGreaterThanOrEqual(120);
-      expect(description.length).toBeLessThanOrEqual(155);
+      expect(description.length).toBeGreaterThanOrEqual(148);
+      expect(description.length).toBeLessThanOrEqual(160);
+      const named = {
+        '/': ["Free CSS and Accessibility Tools | Suprabhat's Lab", 'Frontend tools that explain themselves'],
+        '/playground/': ['CSS Selector Analyzer: Specificity Breakdown Playground', 'CSS selector analyzer'],
+        '/stylesheet-audit/': [
+          'CSS Stylesheet Audit: Specificity Graph, Layers & Findings',
+          'CSS stylesheet audit: see the shape of your CSS',
+        ],
+        '/focus-order/': [
+          'Focus Order Checker: See the Tab Order of Your HTML',
+          'Focus order checker: where does Tab go next?',
+        ],
+        '/specificity/': [
+          'CSS Specificity Calculator: Compare Selectors and Rules',
+          'CSS specificity calculator: which selector wins?',
+        ],
+        '/accessible-name/': [
+          'Accessible Name Calculator: what screen readers announce',
+          'Accessible name calculator: which label wins?',
+        ],
+        '/about/': ["About Suprabhat's Lab: Free, Private Frontend Tools", 'Web for all, all for web.'],
+        '/methodology/': [
+          "How the Tools Are Tested: Methodology | Suprabhat's Lab",
+          'How the tools are checked',
+        ],
+        '/tools/': [
+          "All tools: CSS and accessibility checkers | Suprabhat's Lab",
+          'Free CSS and accessibility tools',
+        ],
+      } satisfies Record<(typeof ROUTES)[number], [string, string]>;
+      expect(title).toBe(named[route][0]);
+      await expect(page.locator('h1')).toHaveText(named[route][1], { useInnerText: true });
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'index, follow, max-image-preview:large',
+      );
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description);
     });
   });
 }
+
+test('404 stays noindex without a canonical', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+});
+
+test('curated explainer fragments land on answer-first questions', async ({ page, request }) => {
+  const index = await (await request.get('/llms.txt')).text();
+  for (const route of ['/accessible-name/', '/focus-order/', '/stylesheet-audit/', '/playground/']) {
+    await page.goto(route);
+    const answers = await page.locator('.section-explainer .split-body h3').evaluateAll((headings) =>
+      headings.map((heading) => ({
+        id: heading.id,
+        question: heading.textContent.trim(),
+        first: heading.nextElementSibling?.tagName,
+        words: heading.nextElementSibling?.textContent.trim().split(/\s+/).length,
+      })),
+    );
+    expect(answers.length).toBeGreaterThanOrEqual(3);
+    for (const answer of answers) {
+      expect(answer.id).toBeTruthy();
+      expect(answer.question).toMatch(/\?$/);
+      expect(answer.first).toBe('P');
+      expect(answer.words).toBeGreaterThanOrEqual(40);
+      expect(answer.words).toBeLessThanOrEqual(60);
+    }
+    if (route !== '/playground/') {
+      const hrefs = [
+        ...index.matchAll(/\]\(https:\/\/lab\.suprabhat-dev\.com(\/[\w-]+\/)#([\w-]+)\)/g),
+      ].filter((match) => match[1] === route);
+      expect(hrefs.length).toBeGreaterThanOrEqual(3);
+      for (const match of hrefs) await expect(page.locator(`[id="${match[2]}"]`)).toHaveCount(1);
+    }
+  }
+});
 
 test('/specificity/ declares the tool under its canonical @id', async ({ page }) => {
   await page.goto('/specificity/');
@@ -173,6 +253,27 @@ for (const tool of tools) {
     });
     expect(app).not.toHaveProperty('aggregateRating');
     expect(app).not.toHaveProperty('review');
+    const url = `https://lab.suprabhat-dev.com/${tool.slug}/`;
+    expect(app).toMatchObject({
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+      license: 'https://opensource.org/licenses/MIT',
+      hasPart: {
+        '@type': 'SoftwareSourceCode',
+        codeRepository: 'https://github.com/suprabhat02/lab-suprabhat',
+      },
+    });
+    expect(nodes.find((node) => node['@type'] === 'WebPage')).toMatchObject({
+      mainEntity: { '@id': `${url}#app` },
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+      primaryImageOfPage: { width: 1200, height: 630 },
+    });
+    expect(nodes.find((node) => node['@type'] === 'TechArticle')).toMatchObject({
+      headline: tool.explainerTitle,
+      citation: tool.citations,
+      about: { '@type': 'DefinedTerm', name: tool.term },
+    });
+    await expect(page.locator('.section-explainer h2').first()).toHaveText(tool.explainerTitle);
+    await expect(page.locator('.tool-trust time')).toHaveAttribute('datetime', tool.updatedAt);
     const breadcrumb = nodes.find((node) => node['@type'] === 'BreadcrumbList');
     expect(breadcrumb?.['itemListElement']).toMatchObject([
       { name: 'Home', position: 1 },
@@ -207,7 +308,7 @@ test('serves the IndexNow key file at the site root', async ({ request }) => {
 
 test('every tool appears on /tools/, in the sitemap and in llms.txt', async ({ page, request }) => {
   await page.goto('/tools/');
-  await expect(page.locator('h1')).toHaveText('All tools');
+  await expect(page.locator('h1')).toHaveText('Free CSS and accessibility tools');
   const categories = [...new Set(tools.map((tool) => tool.category))];
   await expect(page.locator('main h2')).toHaveText(categories);
   for (const category of categories) {
@@ -230,9 +331,21 @@ test('every tool appears on /tools/, in the sitemap and in llms.txt', async ({ p
     (match) => new URL(match[1] ?? '').pathname,
   );
   expect(sitemaps.length).toBeGreaterThan(0);
-  const locations = (
-    await Promise.all(sitemaps.map(async (path) => (await request.get(path)).text()))
-  ).flatMap((xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
+  const urls = (await Promise.all(sitemaps.map(async (path) => (await request.get(path)).text()))).flatMap(
+    (xml) => [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[0]),
+  );
+  const locations = urls.map((url) => /<loc>([^<]+)<\/loc>/.exec(url)?.[1]);
+  expect(locations).toEqual(
+    expect.arrayContaining(ROUTES.map((path) => `https://lab.suprabhat-dev.com${path}`)),
+  );
+  for (const url of urls) {
+    expect(url).not.toContain('/404');
+    expect(url).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}(?:T[^<]+)?<\/lastmod>/);
+  }
+  const full = await request.get('/llms-full.txt');
+  expect(full.ok()).toBe(true);
+  const text = await full.text();
+  for (const tool of tools) expect(text).toContain(tool.title);
   const llms = await (await request.get('/llms.txt')).text();
   for (const path of [...tools.map((tool) => `/${tool.slug}/`), '/tools/', '/methodology/']) {
     expect(locations, path).toContain(`https://lab.suprabhat-dev.com${path}`);

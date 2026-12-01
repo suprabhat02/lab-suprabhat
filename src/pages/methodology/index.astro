@@ -6,6 +6,8 @@ import { CATEGORY_ICONS } from '../../lib/icons';
 import { getTools } from '../../lib/seo/tools';
 import { lockedVersions } from '../../lib/seo/versions';
 import { REPORT_URL } from '../../lib/seo/links';
+import { PERSON_ID, WEBSITE_ID, ref } from '../../lib/seo/entities';
+import { methodologyUpdatedAt } from '../../lib/seo/freshness.mjs';
 import { rich, renderToString } from '../../lib/view/h';
 
 const html = (text: string) => rich(text).map(renderToString).join('');
@@ -72,6 +74,7 @@ const methods: Record<string, { checked: string[]; limits: string[] }> = {
 };
 
 const tools = (await getTools()).filter((tool) => tool.data.status === 'live');
+const url = new URL('/methodology/', Astro.site).href;
 for (const tool of tools) {
   if (!methods[tool.id]) throw new Error(`Add a methodology entry for the live tool "${tool.id}".`);
 }
@@ -109,10 +112,16 @@ const contents = [
 ---
 
 <BaseLayout
-  title="How the tools are checked | Suprabhat's Lab"
+  title="How the Tools Are Tested: Methodology | Suprabhat's Lab"
   description="How each tool in the lab is tested: the reference data and oracle libraries it is compared with, what it can't tell you, and how to report a wrong result."
   path="/methodology/"
   og="methodology"
+  jsonLd={[{
+    '@type': 'TechArticle', '@id': `${url}#article`, url, headline: 'How the tools are checked',
+    isPartOf: ref(WEBSITE_ID), author: ref(PERSON_ID), publisher: ref(PERSON_ID),
+    citation: [...new Set(tools.map((tool) => tool.data.citations[0]))],
+    dateModified: methodologyUpdatedAt, inLanguage: 'en',
+  }]}
   ogAlt="How the tools are checked"
   breadcrumbs={[
     { name: 'Home', path: '/' },
@@ -181,6 +190,7 @@ const contents = [
                     <li set:html={html(item)} />
                   ))}
                 </ul>
+                <p>Reference: <a href={tool.data.citations[0]}>{tool.data.term}</a>.</p>
                 <h3>Known limits</h3>
                 <ul>
                   {method?.limits.map((item) => (

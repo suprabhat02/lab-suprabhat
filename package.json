@@ -18,7 +18,7 @@
     "dev": "astro dev",
     "prebuild": "npm run fonts && npm run contrast",
     "build": "astro build",
-    "postbuild": "node scripts/report-sizes.mjs",
+    "postbuild": "node scripts/report-sizes.mjs && node scripts/llms-full.mjs",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "contrast": "node scripts/contrast.mjs",

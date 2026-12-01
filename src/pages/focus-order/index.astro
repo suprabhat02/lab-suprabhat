@@ -18,8 +18,8 @@ if (!result.ok) throw new Error(result.error.message);
 
 <ToolLayout
   tool={tool}
-  title="Focus Order Checker: the order the Tab key follows"
-  heading="Where does Tab go next?"
+  title="Focus Order Checker: See the Tab Order of Your HTML"
+  heading="Focus order checker: where does Tab go next?"
   lead="Focus Order Trace: paste HTML and see every Tab stop in order, what each one announces, and what's left out."
   app="focus-order"
 >
@@ -71,67 +71,67 @@ if (!result.ok) throw new Error(result.error.message);
   <ExplainerBand
     slot="explainer"
     labelledby="focus-explainer"
-    title="Tab follows the source, unless you tell it otherwise"
+    title={tool.data.explainerTitle}
     tool={tool}
     tone="tint"
   >
     <div class="prose flow">
-      <p class="prose">
-        Keyboard users move through a page with Tab and Shift+Tab. Each element they land on is a stop in the
-        sequential focus navigation order. That order should keep the meaning and the way the page works, so
-        what people reach next matches what they see next. See{' '}
-        <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html">WCAG 2.4.3: Focus Order</a>.
+      <h3 id="focus-order">What is focus order?</h3>
+      <p>
+        Focus order is the sequence of elements a keyboard user reaches by pressing Tab or, in reverse,
+        Shift+Tab. HTML calls this <a href="https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation">sequential
+        focus navigation</a>. By default, the stops follow the order of the elements in the source.
+        A positive <code>tabindex</code> can put a later element at the front of the sequence.
       </p>
-      <h3>What gets a stop</h3>
-      <p class="prose">
-        Links with an <code>href</code>, buttons, form fields, <code>iframe</code>, media with
-        <code>controls</code>, the first <code>summary</code> of a <code>details</code> element, editable
-        content and any element with a <code>tabindex</code> of 0 or more. Disabled controls, hidden or
-        <code>inert</code> content, the inside of a closed <code>details</code> and a closed
-        <code>dialog</code> get none. A radio group gets one stop, on the checked radio or on the first one
-        when none is checked, and the arrow keys move inside it. See the HTML standard on{' '}
-        <a href="https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation">
-          sequential focus navigation
-        </a>
-        .
+      <h3 id="tab-stops">Which elements get a Tab stop?</h3>
+      <p>
+        Links with an <code>href</code>, buttons and form fields normally get a Tab stop. Other stops include
+        iframes, media with controls, the first summary of a details element and editable content. A nonnegative
+        <a href="https://html.spec.whatwg.org/multipage/interaction.html#attr-tabindex"><code>tabindex</code></a>
+        can add a stop, but disabled controls and hidden or inert content are skipped.
       </p>
-      <h3>Why a positive tabindex hurts</h3>
-      <p class="prose">
-        Elements with a <code>tabindex</code> above 0 come first, lowest number first, before everything else
-        on the page. One <code>tabindex="1"</code> can send a keyboard user past the skip link and the
-        navigation. Use <code>tabindex="0"</code>, or no tabindex on a native control, and move the element in
-        the source instead. <code>tabindex="-1"</code> takes an element out of the Tab order but leaves it
-        focusable by script, which suits roving focus in tabs or toolbars. See{' '}
-        <a href="https://html.spec.whatwg.org/multipage/interaction.html#attr-tabindex">
-          the tabindex attribute
-        </a>
-        .
+      <p>
+        A closed <code>dialog</code> and the content behind a closed <code>details</code> summary are skipped.
+        A radio group gets one stop, on the checked radio or the first one when none is checked. Arrow keys
+        move between the radios.
       </p>
-      <h3>A stop has to say what it is</h3>
-      <p class="prose">
-        A screen reader announces each stop by its role and name. A <code>div</code> with
-        <code>tabindex="0"</code> has neither, so prefer a native control. Content inside
-        <code>aria-hidden="true"</code> is hidden from screen readers but still takes focus, so a user can
-        land on something that is never announced; use <code>inert</code> or <code>hidden</code> for content
-        that should be out of reach. See{' '}
-        <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html">
-          WCAG 4.1.2: Name, Role, Value
-        </a>
-        .
+      <h3 id="positive-tabindex">Why is a positive tabindex bad?</h3>
+      <p>
+        A positive <a href="https://html.spec.whatwg.org/multipage/interaction.html#attr-tabindex"><code>tabindex</code></a>
+        moves an element ahead of the normal Tab stops, lowest number first. One <code>tabindex="1"</code> can
+        send a keyboard user past the skip link and navigation. Move the element in the source instead and use
+        <code>tabindex="0"</code>, or leave the attribute off a native control.
       </p>
-      <h3>What pasted HTML cannot tell us</h3>
-      <p class="prose">
-        This tool reads attributes, not the rendered page. It recognizes <code>hidden</code>,{' '}
-        <code>inert</code>
-        and inline hiding styles, but not stylesheet rules. CSS that reorders content (flex <code>order</code>
-        , reversed directions, grid placement, absolute positioning) can make the visual order differ from the
-        Tab order; the checks flag inline cases for you to confirm. Browsers can also add stops of their own,
-        such as scrollable areas, and Safari only tabs to links when its keyboard setting allows. Always test
-        the final page with a keyboard. See{' '}
-        <a href="https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html">
-          WCAG 1.3.2: Meaningful Sequence
-        </a>
-        .
+      <p>
+        A negative value such as <code>tabindex="-1"</code> removes a Tab stop but leaves the element
+        focusable by script. That suits roving focus in tabs and toolbars.
+      </p>
+      <h3 id="wcag-focus-order">What does WCAG 2.4.3 require?</h3>
+      <p>
+        <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html">WCAG 2.4.3</a> requires focus
+        to move in an order that preserves meaning and lets people operate the page. To check a layout, press
+        Tab through it: does each stop make sense after the last? CSS can change what people see next without
+        changing what the keyboard reaches next.
+      </p>
+      <h3 id="stop-name-role">What does a screen reader announce at a Tab stop?</h3>
+      <p>
+        A screen reader uses the control's <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html">name
+        and role</a> to announce a stop. A plain <code>div</code> with <code>tabindex="0"</code> supplies neither
+        a control role nor a label. Prefer a native control. Inside <code>aria-hidden="true"</code>, a user can
+        land on a stop that the screen reader does not announce.
+      </p>
+      <p>Use <code>inert</code> or <code>hidden</code> for content that should be out of reach.</p>
+      <h3 id="markup-limits">Can pasted HTML predict every Tab stop?</h3>
+      <p>
+        No. The checker reads attributes and inline hiding styles, not stylesheet rules. Flex order, reversed
+        directions, grid placement and absolute positioning can change the visual sequence without changing the
+        Tab order. The checker flags inline cases for you to confirm. Check the
+        <a href="https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html">reading sequence</a>
+        and test the rendered page with a keyboard.
+      </p>
+      <p>
+        Browsers can add stops of their own, such as scrollable areas. Safari only tabs to links when its
+        keyboard setting allows.
       </p>
     </div>
   </ExplainerBand>

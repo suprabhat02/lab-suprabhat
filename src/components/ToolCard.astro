@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import ToolPreview from './previews/ToolPreview.astro';
 import { toolNavIcon } from '../lib/icons';
 import { previewFor } from '../lib/previews';
+import { dateFormat } from '../lib/seo/freshness.mjs';
 
 interface Props {
   tool: CollectionEntry<'tools'>;
@@ -14,12 +15,6 @@ interface Props {
 const { tool, variant = 'home' } = Astro.props;
 // Fails the build for a tool without a preview, even on pages that don't show one.
 const preview = previewFor(tool.data.slug);
-const dateFormat = new Intl.DateTimeFormat('en', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
 const status = tool.data.status === 'live' ? 'Live' : 'In progress';
 ---
 

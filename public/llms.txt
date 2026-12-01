@@ -1,16 +1,20 @@
 # Suprabhat's Lab
 
-> Free, open frontend tools and explainers at lab.suprabhat-dev.com. No sign-up, no paywall, no tracking. Built by Suprabhat Kumar (https://suprabhat-dev.com). Slogan: "Web for all, all for web."
+> Free, open frontend tools and explainers at lab.suprabhat-dev.com. No sign-up, no paywall, no tracking. Slogan: "Web for all, all for web."
+
+Author: Suprabhat Kumar (https://suprabhat-dev.com/). Source code: https://github.com/suprabhat02/lab-suprabhat (MIT). Language: English.
 
 Every tool pairs an interactive answer with a long-form explainer. Pages are static HTML and work without JavaScript as read-only examples.
 
+[Full text of all indexable pages](https://lab.suprabhat-dev.com/llms-full.txt)
+
 ## Tools
 
-- [CSS Specificity Wars](https://lab.suprabhat-dev.com/specificity/): Compare CSS selectors, see each part's weight, expand nesting and walk the full cascade to find out which rule wins and why.
-- [Selector Playground](https://lab.suprabhat-dev.com/playground/): Type any CSS selector and instantly see every part, what it contributes to specificity, and warnings about deprecated or risky patterns.
+- [CSS Specificity Wars](https://lab.suprabhat-dev.com/specificity/): Free CSS specificity calculator: compare two selectors, see each part's weight, expand nesting and walk the cascade, @layer and @scope to see which rule wins.
+- [Selector Playground](https://lab.suprabhat-dev.com/playground/): Free CSS selector analyzer: type any selector to see each part highlighted, what it adds to specificity, and warnings about risky or invalid patterns.
 - [Stylesheet Audit](https://lab.suprabhat-dev.com/stylesheet-audit/): Audit pasted CSS with a specificity graph, sortable selector table, layer order and findings. Spot ID weight, deep selectors and important declarations.
 - [Accessible Name Wars](https://lab.suprabhat-dev.com/accessible-name/): Find which label names a button, link, input or image. Follow the accessible name algorithm, inspect competing sources, and fix common labeling mistakes.
-- [Focus Order Trace](https://lab.suprabhat-dev.com/focus-order/): See the order the Tab key follows through your HTML. Spot positive tabindex jumps, focus stops with no role or name, and controls left out of reach.
+- [Focus Order Trace](https://lab.suprabhat-dev.com/focus-order/): Free focus order checker: paste HTML to see the order the Tab key follows. Spot positive tabindex jumps, stops with no role or name, and controls out of reach.
 
 ## Explainer topics on the specificity page
 
@@ -24,6 +28,37 @@ Every tool pairs an interactive answer with a long-form explainer. Pages are sta
 - [What is @scope proximity?](https://lab.suprabhat-dev.com/specificity/#scope)
 - [Where do inline styles fit?](https://lab.suprabhat-dev.com/specificity/#inline)
 - [Why is my CSS not applying?](https://lab.suprabhat-dev.com/specificity/#why-not-applying)
+
+## Explainer topics on Selector Playground
+
+- [What does a CSS selector analyzer show?](https://lab.suprabhat-dev.com/playground/#selector-anatomy)
+- [Why does the analyzer warn about a selector?](https://lab.suprabhat-dev.com/playground/#selector-warnings)
+- [How do I read the underlines?](https://lab.suprabhat-dev.com/playground/#selector-underlines)
+
+## Explainer topics on Stylesheet Audit
+
+- [What is a specificity graph?](https://lab.suprabhat-dev.com/stylesheet-audit/#specificity-graph)
+- [How do I read a spike on the graph?](https://lab.suprabhat-dev.com/stylesheet-audit/#graph-scale)
+- [How do I lower specificity safely?](https://lab.suprabhat-dev.com/stylesheet-audit/#lower-specificity)
+- [How should I use @layer?](https://lab.suprabhat-dev.com/stylesheet-audit/#use-layers)
+- [What can a pasted stylesheet tell me about the page?](https://lab.suprabhat-dev.com/stylesheet-audit/#audit-limits)
+
+## Explainer topics on Accessible Name Wars
+
+- [What is an accessible name?](https://lab.suprabhat-dev.com/accessible-name/#accessible-name)
+- [How is the accessible name calculated?](https://lab.suprabhat-dev.com/accessible-name/#name-calculation)
+- [Should the accessible name match the visible label?](https://lab.suprabhat-dev.com/accessible-name/#visible-label)
+- [Which source supplies the accessible description?](https://lab.suprabhat-dev.com/accessible-name/#description-order)
+- [What can pasted HTML tell me about the final name?](https://lab.suprabhat-dev.com/accessible-name/#markup-limits)
+
+## Explainer topics on Focus Order Trace
+
+- [What is focus order?](https://lab.suprabhat-dev.com/focus-order/#focus-order)
+- [Which elements get a Tab stop?](https://lab.suprabhat-dev.com/focus-order/#tab-stops)
+- [Why is a positive tabindex bad?](https://lab.suprabhat-dev.com/focus-order/#positive-tabindex)
+- [What does WCAG 2.4.3 require?](https://lab.suprabhat-dev.com/focus-order/#wcag-focus-order)
+- [What does a screen reader announce at a Tab stop?](https://lab.suprabhat-dev.com/focus-order/#stop-name-role)
+- [Can pasted HTML predict every Tab stop?](https://lab.suprabhat-dev.com/focus-order/#markup-limits)
 
 ## About
 

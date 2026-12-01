@@ -3,22 +3,30 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import PageToc from '../../components/PageToc.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
+import { PERSON_ID, WEBSITE_ID, ref } from '../../lib/seo/entities';
+import { aboutUpdatedAt } from '../../lib/seo/freshness.mjs';
 
 // One list drives both the headings and the "On this page" links.
 const privacy = { id: 'privacy', title: 'Privacy', icon: 'shield-check' } as const;
 const built = { id: 'how-its-built', title: "How it's built", icon: 'hammer' } as const;
 const maker = { id: 'who-makes-it', title: 'Who makes it', icon: 'user' } as const;
 const sections = [privacy, built, maker];
+const url = new URL('/about/', Astro.site).href;
 ---
 
 <BaseLayout
-  title="About: Web for all, all for web | Suprabhat's Lab"
-  description="Why this lab exists, how it's built, and what it collects: nothing. No cookies, no tracking, no analytics, nothing to accept."
+  title="About Suprabhat's Lab: Free, Private Frontend Tools"
+  description="Why Suprabhat's Lab exists, how its free CSS and accessibility tools are built, and what it collects: nothing. No cookies, no tracking, no analytics."
   path="/about/"
   og="about"
+  jsonLd={[{
+    '@type': 'AboutPage', '@id': `${url}#webpage`, url, name: "About Suprabhat's Lab",
+    about: ref(WEBSITE_ID), author: ref(PERSON_ID), isPartOf: ref(WEBSITE_ID),
+    breadcrumb: ref(`${url}#breadcrumb`), dateModified: aboutUpdatedAt, inLanguage: 'en',
+  }]}
   ogAlt="Web for all, all for web."
   breadcrumbs={[
-    { name: 'Lab', path: '/' },
+    { name: 'Home', path: '/' },
     { name: 'About', path: '/about/' },
   ]}
 >

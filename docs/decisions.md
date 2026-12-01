@@ -25,6 +25,16 @@ skewing the letters. An inline SVG rather than an image lets the link move
 only the slash and caret. This costs a second copy of the favicon geometry;
 the browser test compares the paths so the two cannot silently drift apart.
 
+## 2026-12-01: Publish the same explanations for people and crawlers
+
+Tool metadata and the short text index described the tools but did not connect
+each explanation to its page, author or source. The tool frontmatter now owns
+the explainer title and citations, shared by the visible pages and linked
+structured data. The full text export reads built HTML rather than maintaining
+a second set of answers. That adds a postbuild pass, but keeps corrections in
+one place. Editorial dates require an explicit update; unlike build timestamps
+or shallow-checkout history, they do not imply a change when none occurred.
+
 ## No React, no shadcn, no Tailwind
 
 - **React and shadcn** would hydrate a framework runtime on a page that needs one small island. The whole interactive part ships about 1.7 KB of gzipped JS before interaction; React alone is several times the 15 KB budget.

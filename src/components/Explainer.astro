@@ -63,7 +63,7 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
 
 <ExplainerBand
   labelledby="explainer-title"
-  title="Specificity and the cascade, explained"
+  title={tool.data.explainerTitle}
   lead={'When two rules set the same property on the same element, the browser has to pick one. Most people learn that "the more specific selector wins". That\'s true, but it\'s only one step of a longer process called the cascade. This guide covers both, with examples you can load straight into the tool above.'}
   tool={tool}
   tone="tint"
@@ -88,8 +88,10 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
   <article class="explainer-body prose prose-wide flow">
       <h2 id="how-calculated">How is CSS specificity calculated?</h2>
       <p>
-        Specificity is three separate counts, written <code>(A, B, C)</code>. Look at every simple selector in the
-        selector and add it to one column:
+        The <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">Selectors Level 4 specificity rules</a>
+        give a selector three counts, written <code>(A, B, C)</code>: IDs, classes and types. Compare the
+        columns from left to right. The first column that differs decides the result; columns never carry
+        over, so eleven classes still do not add up to one ID.
       </p>
       <ul>
         <li><strong>A, IDs:</strong> each <code>#id</code>.</li>
@@ -105,10 +107,6 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
         The universal selector <code>*</code> and combinators (space, <code>&gt;</code>, <code>+</code>,
         <code>~</code>) add nothing. Namespace prefixes such as <code>svg|</code> add nothing either.
       </p>
-      <p>
-        To compare two selectors, read the columns from left to right. The first column that differs decides the
-        result and the rest never get a look. Columns never carry over: eleven classes don't add up to an ID.
-      </p>
       <ExplainerExample selectors={['#nav a', '.menu .link:hover']} caption="One ID beats any number of classes" />
       <ExplainerExample selectors={['.a.a.a.a.a.a.a.a.a.a.a', '#b']} caption="Eleven classes still lose to one ID" />
       <p>
@@ -123,14 +121,11 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
 
       <h2 id="functional">How do <code>:is()</code>, <code>:not()</code>, <code>:has()</code> and <code>:where()</code> count?</h2>
       <p>
-        <code>:is()</code>, <code>:not()</code> and <code>:has()</code> take the specificity of their <strong
-          >most specific argument</strong
-        >. That happens even when the element only matches a weaker argument, or, for <code>:not()</code>, matches
-        none of them.
-      </p>
-      <p>
-        <code>:where()</code> always counts as zero, whatever is inside it. That makes it the best tool for writing
-        defaults that are easy to override.
+        <code>:is()</code>, <code>:not()</code> and <code>:has()</code> take the weight of their
+        <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">most specific argument</a>, even when the
+        element matches only a weaker one. With <code>:not()</code>, it need not match any of them.
+        <code>:where()</code> always counts as zero, whatever is inside it, so it can set defaults that are easy
+        to override.
       </p>
       <ExplainerExample
         selectors={['.foo :is(.bar, #baz)', '.qux:where(em, #foo#bar#baz)', ':not(em, strong#foo)']}
@@ -143,9 +138,10 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
 
       <h2 id="nth-child-of">What about <code>:nth-child(… of S)</code>?</h2>
       <p>
-        <code>:nth-child()</code> and <code>:nth-last-child()</code> count as one pseudo-class. Add the
-        <code>of S</code> syntax and they also add the most specific selector in <code>S</code>. Other pseudo-classes
-        with arguments, such as <code>:nth-of-type(2)</code> or <code>:lang(en)</code>, count as one pseudo-class.
+        Count <code>:nth-child()</code> or <code>:nth-last-child()</code> as one pseudo-class. When either uses
+        <code>of S</code>, the <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">specificity rules</a>
+        also add the weight of the strongest selector in that list. Other pseudo-classes that take arguments,
+        such as <code>:nth-of-type(2)</code> and <code>:lang(en)</code>, still count as just one pseudo-class.
       </p>
       <ExplainerExample
         selectors={[':nth-child(even of li, .item)', ':nth-last-child(odd of #a .b)', ':nth-of-type(2)']}
@@ -170,9 +166,10 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
 
       <h2 id="nesting">How does nesting affect specificity?</h2>
       <p>
-        In native CSS nesting, <code>&amp;</code> stands for the parent selector wrapped in <code>:is()</code>. When
-        the parent is a list, the nested selector takes the specificity of the <em>strongest</em> parent, even for
-        elements that only match a weaker one.
+        In <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Nesting/Nesting_and_specificity">native CSS
+        nesting</a>, <code>&amp;</code> takes the weight of the strongest selector in the parent list, as if
+        that list were inside <code>:is()</code>. An ID in the list can therefore give the nested selector
+        ID weight even on an element that matched only a class in the parent.
       </p>
       <LiveExample
         caption="A nested rule takes its strongest parent's specificity"
@@ -191,8 +188,9 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
 
       <h2 id="cascade-order">The cascade order</h2>
       <p>
-        Specificity is step five of seven. The browser walks these steps in order and stops at the first one that
-        separates the declarations:
+        Specificity is step five of seven in the resolver. The browser walks the
+        <a href="https://www.w3.org/TR/css-cascade-6/#cascade-sort">cascade sorting order</a> and stops at the
+        first step that separates the declarations:
       </p>
       <ol>
         <li>
@@ -215,8 +213,10 @@ const nestingHref = nestingState.ok ? `/specificity/?s=${nestingState.value}` : 
 
       <h2 id="layers">Does <code>@layer</code> beat specificity?</h2>
       <p>
-        Yes. Layers are compared at step four, before specificity gets a vote. For normal declarations, later layers
-        beat earlier ones, and styles outside any layer beat all layered styles.
+        Yes. Within the same origin, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer">cascade
+        layers</a> are compared before specificity. For normal declarations, later layers beat earlier layers,
+        and unlayered styles beat layered styles. For important declarations the order reverses: the earliest
+        layer wins, and layered important styles beat unlayered important styles.
       </p>
       <CascadeExample
         caption="Unlayered beats layered, whatever the specificity"
@@ -229,9 +229,8 @@ p { color: crimson; }`}
         rows={[row('#hero .title', 'navy', { layer: 'components', order: 1 }), row('p', 'crimson', { order: 2 })]}
       />
       <p>
-        For <code>!important</code> the order <strong>reverses</strong>: the earliest layer wins, and layered
-        <code>!important</code> beats unlayered <code>!important</code>. This lets a low-level reset protect a few
-        declarations without fighting everything above it.
+        The reversal for <code>!important</code> lets a low-level reset protect a few declarations without
+        fighting everything above it.
       </p>
       <CascadeExample
         caption="!important reverses the layer order"
@@ -258,9 +257,10 @@ p { color: crimson; }`}
 
       <h2 id="scope">What is <code>@scope</code> proximity?</h2>
       <p>
-        <code>@scope (.card) &#123; p &#123; … &#125; &#125;</code> limits a rule to elements inside
-        <code>.card</code>. When two scoped rules tie on everything before, the one whose scope root is fewer DOM steps
-        away from the element wins. Unscoped rules count as infinitely far away.
+        <a href="https://www.w3.org/TR/css-cascade-6/#cascade-proximity">Scope proximity</a> is the number of DOM steps
+        between a matched element and its scope root. When rules tie through specificity, the nearer scope wins;
+        an unscoped rule counts as infinitely far away. For example, <code>@scope (.card)</code> limits a rule
+        to elements inside that card.
       </p>
       <p>Proximity comes <strong>after</strong> specificity, so a more specific selector beats a closer scope:</p>
       <CascadeExample
@@ -275,10 +275,10 @@ p { color: crimson; }`}
 
       <h2 id="inline">Where do inline styles fit?</h2>
       <p>
-        A <code>style</code> attribute isn't a fourth column of specificity. It's a separate step, element-attached
-        styles, which runs before layers and specificity. A normal inline style beats every normal rule in a
-        stylesheet, even <code>#id#id#id</code>. An inline <code>!important</code> beats any author
-        <code>!important</code> from a stylesheet.
+        A <code>style</code> attribute isn't a fourth column of specificity. It is an element-attached style,
+        checked before layers and specificity in the <a href="https://www.w3.org/TR/css-cascade-6/#cascade-sort">cascade
+        sorting order</a>. A normal inline style beats every normal author stylesheet rule, even
+        <code>#id#id#id</code>. An inline <code>!important</code> beats an author stylesheet's important declarations.
       </p>
       <CascadeExample
         caption="A normal inline style beats any selector"
@@ -289,7 +289,12 @@ p { color: crimson; }`}
       <p>Only an author <code>!important</code> beats a normal inline style, and that's decided at step one.</p>
 
       <h2 id="why-not-applying">Why is my CSS not applying?</h2>
-      <p>When a rule seems to be ignored, check these, roughly in the order the cascade does:</p>
+      <p>
+        Check that the selector is valid and that the property applies to the element. If two declarations
+        compete, follow the <a href="#cascade-order">cascade order</a> before adding weight. An important
+        declaration, an inline style or a later layer can settle the result before the browser even compares
+        your selector's specificity.
+      </p>
       <ul>
         <li>
           <strong>The rule is invalid.</strong> A typo, an unknown pseudo-class or a pseudo-element that isn't last
