@@ -1,5 +1,20 @@
 # Decisions
 
+## Move reading progress to the return link (2026-12-01)
+
+The header bar showed progress but offered no way back. A footer fragment
+link combines both tasks without script. Two independent half-rings rotate
+inside stationary clips; changing a gradient angle or a stroke offset would
+require repainting. Without the timeline the track stays empty rather than
+suggesting a false reading position.
+
+The target is the body, not the sticky header. In local Chromium, Firefox
+and WebKit checks, targeting the stuck header from the end of About left
+the document scrolled; targeting the body returned it to zero. Explicit
+`tabindex="0"` on the existing skip link keeps it first even in the tested
+WebKit keyboard configuration. At high zoom a fixed circle would cover
+content, so the trade-off is a shortcut reached in normal footer flow.
+
 ## No React, no shadcn, no Tailwind
 
 - **React and shadcn** would hydrate a framework runtime on a page that needs one small island. The whole interactive part ships about 1.7 KB of gzipped JS before interaction; React alone is several times the 15 KB budget.

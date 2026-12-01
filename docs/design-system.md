@@ -645,12 +645,14 @@ Where motion is used:
   header's content carries the darker `--border` rule and `--shadow-header`, and
   only its opacity goes from 0 to 1 over the first 8rem of scroll. The height
   never changes; the layer is absent in forced colors.
-- **Reading progress** on tool pages, About and Methodology (`progress` on
-  `BaseLayout`, `data-progress` on the header): a 2px `--accent-solid` bar over
-  the header's bottom rule, `scale: 0 1` to `1 1` on `scroll(root)`, growing
-  from the inline start (`transform-origin` has no logical keywords, so RTL swaps
-  it with `:dir(rtl)`). Decorative, absent in forced colors and when the header
-  stops being sticky below 32rem of height.
+- **Back to top:** the 3rem footer link has a quiet track. On a root scroll
+  timeline, two clipped half-rings rotate in sequence, each covering half the
+  page. Only the fixed control fades and translates in over the first 40vh:
+  it is a shortcut, not content, and keyboard focus disables the entrance.
+  Reduced motion, forced colors and the static fallback do not animate the
+  ring. At 320px or below 32rem high the link takes its place after the footer
+  links. The 48px target exceeds the
+  [24px target-size minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html).
 - **Bento cards** (`components.css`): each card translates from
   `--reveal-distance` to 0 on its `view()` timeline over `entry 0% entry 60%`.
   A card that is only partly in view at load is still mid-settle; at 1440×900

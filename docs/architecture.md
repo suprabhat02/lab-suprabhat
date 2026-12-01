@@ -65,6 +65,10 @@ docs/
 
 ## Rendering and the island strategy
 
+The shared footer renders `BackToTop.astro` except on the 404. It is an
+ordinary fragment link to the document top; progress, entry and focus styling
+need no island, observer, scroll handler or stored state.
+
 1. **Build time.** `src/pages/specificity/index.astro` runs the real engine in frontmatter (`buildDuel`, `buildNesting`, `buildCascade`) and renders the results with the same view functions the browser uses (`renderToString`). Crawlers and visitors without JavaScript get a correct, complete answer and every explainer section.
 2. **Page load.** Only `specificity-app.ts` runs. It turns the three stacked panels into an accessible tablist and waits. Nothing else is fetched.
 3. **First interaction.** Focus, pointer down or input inside the tool imports `specificity-tool.ts`, which imports the selector parser (`@bramus/specificity` and `css-tree`). The controller reads whatever is already in the form, so keystrokes made while it loads aren't lost, and a click on an action button is replayed once it's ready.

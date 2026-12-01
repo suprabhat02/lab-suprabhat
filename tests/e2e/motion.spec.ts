@@ -243,21 +243,67 @@ test.describe('scroll-linked header', () => {
     expect(before).toBeGreaterThanOrEqual(64);
   });
 
-  test('draws reading progress only on long pages, and never in forced colors', async ({ page }) => {
-    const content = (route: string) =>
-      page
-        .goto(route)
-        .then(() => page.locator('.site-header').evaluate((el) => getComputedStyle(el, '::after').content));
-    const supported = await page.evaluate(() => CSS.supports('animation-timeline: scroll()'));
-    for (const route of ['/specificity/', '/about/', '/methodology/']) {
-      expect(await content(route), route).toBe(supported ? '""' : 'none');
+  test('every page except 404 has the return link, not a header bar', async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route);
+      await expect(page.getByRole('link', { name: 'Back to top', exact: true })).toHaveCount(
+        route === '/404.html' ? 0 : 1,
+      );
+      expect(
+        await page.locator('.site-header').evaluate((el) => getComputedStyle(el, '::after').content),
+      ).toBe('none');
     }
-    for (const route of ['/', '/tools/']) expect(await content(route), route).toBe('none');
-    await page.emulateMedia({ forcedColors: 'active' });
+  });
+
+  test('Enter returns to the top and the next Tab reaches the skip link', async ({ page }) => {
     await page.goto('/about/');
-    expect(await page.locator('.site-header').evaluate((el) => getComputedStyle(el, '::after').display)).toBe(
-      'none',
-    );
+    const link = page.getByRole('link', { name: 'Back to top' });
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip-link')).toBeFocused();
+    await link.focus();
+    await expect(link).toHaveCSS('opacity', '1');
+    await expect(link).toBeInViewport({ ratio: 1 });
+  });
+
+  test('forced colors and reduced motion leave the track static', async ({ page }) => {
+    for (const media of [
+      { forcedColors: 'active' },
+      { reducedMotion: 'reduce', forcedColors: 'none' },
+    ] as const) {
+      await page.emulateMedia(media);
+      await page.goto('/about/');
+      await expect(page.locator('.to-top')).toHaveCSS('opacity', '1');
+      expect(
+        await page
+          .locator('.to-top-half')
+          .evaluateAll((els) => els.map((el) => getComputedStyle(el, '::before').animationName)),
+      ).toEqual(['none', 'none']);
+    }
+  });
+
+  test('the circle leaves the last footer link clear, including at high zoom', async ({ page }) => {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 225 : 844 });
+      await page.goto('/about/');
+      await page.evaluate(() =>
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+      );
+      const circle = page.locator('.to-top');
+      await expect(circle).toBeInViewport({ ratio: 1 });
+      const a = await circle.boundingBox();
+      const b = await page.locator('.site-footer-meta a').last().boundingBox();
+      expect(
+        a &&
+          b &&
+          (a.x >= b.x + b.width || b.x >= a.x + a.width || a.y >= b.y + b.height || b.y >= a.y + a.height),
+      ).toBe(true);
+      if (width === 320) await expect(circle).not.toHaveCSS('position', 'fixed');
+    }
   });
 
   test('no horizontal scroll at 320px on the home page with the picker', async ({ page }) => {
