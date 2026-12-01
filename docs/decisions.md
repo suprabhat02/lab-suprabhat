@@ -1,5 +1,22 @@
 # Decisions
 
+## Lighthouse in CI (2026-12-01)
+
+Lighthouse was a manual script for three routes, fetched with `npx --yes` at run
+time. It is now an exact devDependency (13.6.0), audits every URL in the built
+sitemap on mobile and desktop, starts `astro preview` itself, and runs as a CI
+job on the verified build. `--check` fails when Accessibility, Best Practices or
+SEO is below 100 on any route; those are deterministic for a static page, so one
+run is enough. Performance is printed but not gated: on shared runners it moves
+with the machine. Run it locally with three runs for real medians.
+
+First local run (one run each): every route scored 100 in all four categories on
+desktop, and in Accessibility, Best Practices and SEO on mobile. Mobile
+Performance was 100 everywhere except `/` at 99 (TBT 134 ms).
+
+The job is not yet a required check; it becomes one after it has passed on a
+few pull requests.
+
 ## Home schema, Person subset and dated sitemap (2026-12-01)
 
 The home page described none of its content in JSON-LD; it now has a `WebPage`

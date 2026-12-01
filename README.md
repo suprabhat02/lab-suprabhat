@@ -39,15 +39,15 @@ npm run build        # static site in dist/, prints gzipped JS/CSS sizes and fai
 npm run preview      # serve the build
 ```
 
-| Script               | What it does                                                 |
-| -------------------- | ------------------------------------------------------------ |
-| `npm run check`      | `astro check` and `tsc --noEmit`                             |
-| `npm run contrast`   | Offline WCAG token-pair checks in both themes                |
-| `npm test`           | Vitest: engine suites (specificity, cascade, nesting, share) |
-| `npm run test:e2e`   | Playwright + axe against the built site (run `build` first)  |
-| `npm run lint`       | ESLint (flat config, `typescript-eslint` strict, Astro)      |
-| `npm run format`     | Prettier with `prettier-plugin-astro`                        |
-| `npm run lighthouse` | Lighthouse medians; needs `npx astro preview --port 4330`    |
+| Script               | What it does                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| `npm run check`      | `astro check` and `tsc --noEmit`                                                      |
+| `npm run contrast`   | Offline WCAG token-pair checks in both themes                                         |
+| `npm test`           | Vitest: engine suites (specificity, cascade, nesting, share)                          |
+| `npm run test:e2e`   | Playwright + axe against the built site (run `build` first)                           |
+| `npm run lint`       | ESLint (flat config, `typescript-eslint` strict, Astro)                               |
+| `npm run format`     | Prettier with `prettier-plugin-astro`                                                 |
+| `npm run lighthouse` | Lighthouse medians for every page in the built sitemap; starts `astro preview` itself |
 
 The first `npx playwright install chromium` downloads the browser for e2e tests.
 
