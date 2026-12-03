@@ -48,15 +48,30 @@ const commands = [
           aria-describedby="wire-help wire-status"
         >{DEFAULT_HTML}</textarea>
         <p class="input-help" id="wire-help">
-          Up to 4 KB. Markup is parsed locally, never rendered. Only Copy link puts your input in the URL.
-          Anyone with that link can read it.
+          Up to 4 KB. Markup is parsed locally, never rendered. Only Copy link and Copy report put your input
+          in a link. Anyone with that link can read it.
         </p>
       </div>
       <div class="duel-actions js-only">
         <button type="button" class="button button-secondary" data-wire-copy>
           <Icon name="copy" size={16} /> Copy link
         </button>
+        <button type="button" class="button button-secondary" data-wire-copy-report>
+          <Icon name="list-checks" size={16} /> Copy report
+        </button>
         <p class="status" id="wire-copy-status" role="status"></p>
+      </div>
+      <div class="field" id="wire-report-manual" hidden>
+        <label class="label" for="wire-report-text">
+          Report in Markdown
+        </label>
+        <textarea
+          class="input wire-html"
+          id="wire-report-text"
+          rows="8"
+          readonly
+          spellcheck="false"
+        ></textarea>
       </div>
       <div class="field" id="wire-manual" hidden>
         <label class="label" for="wire-link">
@@ -186,8 +201,8 @@ const commands = [
       <p>
         A valid popover invoker can expose expanded state and a details relationship, with exceptions: a
         control inside its target is not an ordinary opener, and an adjacent target may omit the relationship.
-        Do not hardcode expanded state on a working toggle. Test real output; this map cannot predict
-        speech. See HTML-AAM for
+        Do not hardcode expanded state on a working toggle. Test real output; this map cannot predict speech.
+        See HTML-AAM for
         <a href="https://www.w3.org/TR/html-aam-1.0/#att-popovertarget">popover targets</a> and
         <a href="https://www.w3.org/TR/html-aam-1.0/#att-command-popovers">popover commands</a>.
       </p>

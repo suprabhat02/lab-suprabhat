@@ -1,7 +1,7 @@
 import { h, type VNode } from '../view/h';
 import type { Analysis } from './model';
 
-const effects = {
+export const EFFECT_LABELS = {
   'show-popover': 'Show popover',
   'hide-popover': 'Hide popover',
   'toggle-popover': 'Toggle popover',
@@ -103,7 +103,7 @@ export function reportView(model: Analysis): VNode[] {
                       row.action ? h('span', { class: 'wire-source' }, row.action) : null,
                     ),
                     h('td', {}, row.target ? h('code', {}, `#${row.target}`) : 'Not specified'),
-                    h('td', {}, effects[row.effect]),
+                    h('td', {}, EFFECT_LABELS[row.effect]),
                     h('td', {}, row.status),
                   ),
                 ),
