@@ -88,6 +88,34 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
         the double line as a fourth column: <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">the
         specificity rules</a> give <code>:where()</code> zero weight.
       </p>
+      <h3 id="selector-functional-pseudo-classes">How do :is(), :not() and :has() count toward specificity?</h3>
+      <p>
+        <code>:is()</code>, <code>:not()</code> and <code>:has()</code> take the specificity of their most
+        specific argument, whichever element matched. So <code>:is(#nav, .menu) a</code> scores 1,0,1 even on
+        a <code>.menu</code> link. <code>:where()</code> always adds zero, which makes it the tool for low-weight
+        defaults. See the <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">specificity rules</a>.
+      </p>
+      <h3 id="selector-nesting">Does CSS nesting change a selector's specificity?</h3>
+      <p>
+        Yes, sometimes. The nesting selector <code>&amp;</code> behaves like <code>:is()</code> around the
+        parent rule's whole selector list, so it takes the list's highest specificity. Inside
+        <code>.card, #promo {'{'} &amp; h2 {'{'}…{'}'} {'}'}</code>, every match of <code>&amp; h2</code> scores
+        1,0,1. Expand nested rules in <a href="/specificity/">the specificity calculator</a> to check.
+      </p>
+      <h3 id="selector-pseudo-elements">How do pseudo-elements and the universal selector count?</h3>
+      <p>
+        A pseudo-element such as <code>::before</code> or <code>::marker</code> counts in the type column, like
+        an element name, so <code>p::first-line</code> scores 0,0,2. The universal selector <code>*</code> and
+        the combinators (space, <code>&gt;</code>, <code>+</code>, <code>~</code>) add nothing. A pseudo-class
+        such as <code>:hover</code> counts in the class column.
+      </p>
+      <h3 id="selector-attribute-id">Why doesn't [id="main"] count as an ID?</h3>
+      <p>
+        An attribute selector counts in the class column whatever attribute it tests, so
+        <code>[id="main"]</code> scores 0,1,0 while <code>#main</code> scores 1,0,0. Both match the same
+        element. The attribute form also accepts an ID that starts with a digit, which <code>#</code> needs
+        escaped, so it suits generated IDs and low-weight overrides.
+      </p>
       <p>
         To compare two selectors, use <a href="/specificity/">the CSS specificity calculator</a>. For a graph
         of selector weights across a whole stylesheet, open <a href="/stylesheet-audit/">Stylesheet Audit</a>.

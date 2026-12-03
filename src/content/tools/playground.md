@@ -20,7 +20,7 @@ keywords:
   - selector parts
   - css selector debugger
 publishedAt: 2026-11-25
-updatedAt: 2026-12-01
+updatedAt: 2026-12-03
 ogTitle: Break down any CSS selector
 ---
 
