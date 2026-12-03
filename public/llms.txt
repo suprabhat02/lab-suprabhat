@@ -37,6 +37,10 @@ Every page also has a Markdown version at its URL plus `index.html.md`, for exam
 - [What does a CSS selector analyzer show?](https://lab.suprabhat-dev.com/playground/#selector-anatomy)
 - [Why does the analyzer warn about a selector?](https://lab.suprabhat-dev.com/playground/#selector-warnings)
 - [How do I read the underlines?](https://lab.suprabhat-dev.com/playground/#selector-underlines)
+- [How do :is(), :not() and :has() count toward specificity?](https://lab.suprabhat-dev.com/playground/#selector-functional-pseudo-classes)
+- [Does CSS nesting change a selector's specificity?](https://lab.suprabhat-dev.com/playground/#selector-nesting)
+- [How do pseudo-elements and the universal selector count?](https://lab.suprabhat-dev.com/playground/#selector-pseudo-elements)
+- [Why doesn't \[id="main"\] count as an ID?](https://lab.suprabhat-dev.com/playground/#selector-attribute-id)
 
 ## Explainer topics on Stylesheet Audit
 
