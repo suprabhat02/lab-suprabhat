@@ -119,15 +119,6 @@ describe('navigation sheet', () => {
     expect(el('.site-footer').inert).toBe(true);
   });
 
-  it('closes the sheet when the viewport reaches the desktop breakpoint', () => {
-    mount(PAGE);
-    sheet().showPopover();
-    query(WIDE).matches = true;
-    query(WIDE).listeners.forEach((fn) => fn());
-    expect(sheet().matches(':popover-open')).toBe(false);
-    expect(el('.site-main').inert).toBe(false);
-  });
-
   it('does nothing without a nav sheet', () => {
     expect(() => mount('<main class="site-main"></main>')).not.toThrow();
     expect(query(WIDE).listeners).toHaveLength(0);

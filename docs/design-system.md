@@ -466,25 +466,35 @@ beside the text), never by stretching paragraphs: no paragraph is wider than
 
 ### Navigation
 
-- **From 80rem:** an inline row of `.nav-link`s between the brand and the theme
-  toggle: no underline, a pill on hover, and the current page in weight 600 with
-  a 2px `--accent-solid` bar under it.
-- **Below 80rem:** a native popover sheet (`.nav-sheet`, `popover`), opened by
-  the `.menu-button` (`button-secondary button-sm`) with `popovertarget`. It is
-  `min(--menu-width, 100vi)` wide (26rem), full height, from the inline end,
-  on `--surface-overlay` with a `--stroke-hairline` `--border` edge and `--shadow-sheet`, over
-  a blurred 72% `--bg` backdrop. Inside: the brand and a 44px close button, a
-  hatched strip, a mono tool-count eyebrow in `--accent-text`, the links as
-  64px rows (an `--accent-tint` icon chip, the label, the category or a short
-  description from `data-meta`, a chevron), a rule before About, and a
-  `--surface` footer with the slogan and two existing links. The current page
-  gets weight 600 and a 2px `--accent-solid` bar on the inline-start edge.
+- **Header row:** the brand, then (from 48rem) a `<nav aria-label="Site">` list
+  with Methodology and About as `.nav-link`s: no underline, a pill on hover,
+  and the current page in weight 600 with a 2px `--accent-solid` bar under it.
+  Then the theme toggle and the `.menu-button`, which reads "Tools" from 48rem
+  and "Menu" below (the hidden word is `display: none`, so the accessible name
+  is always the visible one).
+- **The sheet, at every width:** a native popover (`.nav-sheet`, `popover`),
+  opened by the `.menu-button` (`button-secondary button-sm`) with
+  `popovertarget`. It is `min(--menu-width, 100vi)` wide (26rem), full height,
+  from the inline end, on `--surface-overlay` with a `--stroke-hairline`
+  `--border` edge and `--shadow-sheet`, over a blurred 72% `--bg` backdrop.
+  Inside: the brand and a 44px close button, a hatched strip, a mono tool-count
+  eyebrow in `--accent-text`, then `<nav aria-label="Main">` with one group per
+  category (`groupByCategory`, the same helper as `/tools/`): a muted label with
+  the category icon and a `ul[role=list]` labelled by it, of 48px rows (an
+  `--accent-tint` icon chip, the label, a chevron). A rule sets off "The lab":
+  All tools, Methodology, About. A `--surface` footer holds the slogan and the
+  report link. The current page gets weight 600 and a 2px `--accent-solid` bar
+  on the inline-start edge.
+- **Growth:** one level of groups by technology. Add a category hub page only
+  when a category has about four tools and unique explanatory content; until
+  then `/tools/#category-*` is the hub. Tool URLs stay flat.
 - **Motion:** the sheet slides in over `--duration-sheet` (240ms, `--ease-out`)
-  with `@starting-style` and `allow-discrete`; links follow 30ms apart. With
+  with `@starting-style` and `allow-discrete`; groups follow 30ms apart, so the
+  stagger doesn't grow with the tool count. With
   reduced motion it fades, at most. The page behind doesn't scroll while it is
   open (`:root:has(.nav-sheet:popover-open) { overflow: clip }`).
-- **Without the Popover API** the menu button is hidden and the links wrap on
-  their own row under the brand. Without JavaScript the sheet still opens and
+- **Without the Popover API** the menu button and the header-row list are
+  hidden and the sheet's lists wrap on their own rows under the brand. Without JavaScript the sheet still opens and
   closes natively.
 - **Inline scripts:** only `theme-inline.js` (in `<head>`) and
   `enhance-inline.js` (end of `<body>`, as an inline `type="module"` script so it

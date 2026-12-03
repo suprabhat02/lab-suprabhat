@@ -3,8 +3,9 @@ import ThemeToggle from './ThemeToggle.astro';
 import BrandMark from './BrandMark.astro';
 import Icon from './Icon.astro';
 import { getTools } from '../lib/seo/tools';
+import { groupByCategory } from '../lib/seo/categories';
 import { REPORT_URL } from '../lib/seo/links';
-import { toolNavIcon, type IconName } from '../lib/icons';
+import { CATEGORY_ICONS, toolNavIcon, type IconName } from '../lib/icons';
 
 interface Props {
   path: string;
@@ -14,29 +15,34 @@ const { path } = Astro.props;
 interface NavItem {
   href: string;
   label: string;
-  /** Shown only in the mobile sheet, as CSS generated content excluded from the accessible name. */
-  meta: string;
   icon: IconName;
-  group: 'tools' | 'site';
 }
 
 const tools = await getTools();
-const links: NavItem[] = [
-  ...tools.map((tool) => ({
+const groups = groupByCategory(tools).map((group) => ({
+  name: group.name,
+  labelId: `nav-${group.id}`,
+  icon: CATEGORY_ICONS[group.name],
+  links: group.tools.map((tool): NavItem => ({
     href: `/${tool.data.slug}/`,
     label: tool.data.navLabel,
-    meta: tool.data.category,
     icon: toolNavIcon(tool.data.slug, tool.data.category),
-    group: 'tools' as const,
   })),
-  { href: '/about/', label: 'About', meta: 'Why this lab exists', icon: 'info', group: 'site' },
+}));
+// Pages about the lab. The header row shows the last two from 48rem; the sheet always lists all three.
+const siteLinks: NavItem[] = [
+  { href: '/tools/', label: 'All tools', icon: 'layout-grid' },
+  { href: '/methodology/', label: 'Methodology', icon: 'list-checks' },
+  { href: '/about/', label: 'About', icon: 'info' },
 ];
+const headerLinks = siteLinks.slice(1);
+const current = (href: string) => (path === href ? 'page' : undefined);
 const SHEET_ID = 'site-nav';
 ---
 
 <header class="site-header">
   <div class="wrap site-header-inner">
-    <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+    <a class="brand" href="/" aria-current={current('/')}>
       <BrandMark />
       lab
       <span class="brand-slash" aria-hidden="true">
@@ -44,15 +50,26 @@ const SHEET_ID = 'site-nav';
       </span>
       <span class="visually-hidden"> home</span>
     </a>
+    <nav class="header-links" aria-label="Site">
+      <ul class="header-links-list" role="list">
+        {headerLinks.map((link) => (
+          <li>
+            <a class="nav-link" href={link.href} aria-current={current(link.href)}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
     {/*
-      Below 80rem this is a native popover: the browser handles open, close, Esc, light dismiss,
-      the top layer and focus return, with or without JavaScript. From 80rem, and in browsers
-      without the Popover API, it is laid out inline as an ordinary row of links.
-      src/scripts/enhance-inline.js only adds inert-behind and close-at-desktop.
+      Where the Popover API exists this is a native popover at every width: the browser handles
+      open, close, Esc, light dismiss, the top layer and focus return, with or without JavaScript.
+      Without the API it is laid out inline as rows of links under the header.
+      src/scripts/enhance-inline.js only adds inert-behind and first-link focus.
     */}
     <div class="nav-sheet" id={SHEET_ID} popover data-nav-sheet>
       <div class="nav-sheet-head">
-        <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+        <a class="brand" href="/" aria-current={current('/')}>
           <BrandMark />
           lab
           <span class="brand-slash" aria-hidden="true">
@@ -72,27 +89,49 @@ const SHEET_ID = 'site-nav';
       </div>
       <p class="nav-sheet-eyebrow">{tools.length} tools</p>
       <nav class="site-nav" aria-label="Main">
-        {links.map((link) => (
-          <a
-            class="nav-link"
-            href={link.href}
-            aria-current={path === link.href ? 'page' : undefined}
-            data-group={link.group}
-            data-meta={link.meta}
-          >
-            <span class="nav-chip">
-              <Icon name={link.icon} size={20} />
-            </span>
-            <span class="nav-label">{link.label}</span>
-            <Icon name="chevron-right" size={16} class="nav-chevron" />
-          </a>
+        {groups.map((group) => (
+          <div class="nav-group">
+            <p class="nav-group-label" id={group.labelId}>
+              <Icon name={group.icon} size={16} />
+              {group.name}
+            </p>
+            <ul class="nav-list" role="list" aria-labelledby={group.labelId}>
+              {group.links.map((link) => (
+                <li>
+                  <a class="nav-link" href={link.href} aria-current={current(link.href)}>
+                    <span class="nav-chip">
+                      <Icon name={link.icon} size={20} />
+                    </span>
+                    <span class="nav-label">{link.label}</span>
+                    <Icon name="chevron-right" size={16} class="nav-chevron" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
+        <div class="nav-group" data-group="site">
+          <p class="nav-group-label" id="nav-group-site">
+            <Icon name="flask-conical" size={16} />
+            The lab
+          </p>
+          <ul class="nav-list" role="list" aria-labelledby="nav-group-site">
+            {siteLinks.map((link) => (
+              <li>
+                <a class="nav-link" href={link.href} aria-current={current(link.href)}>
+                  <span class="nav-chip">
+                    <Icon name={link.icon} size={20} />
+                  </span>
+                  <span class="nav-label">{link.label}</span>
+                  <Icon name="chevron-right" size={16} class="nav-chevron" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </nav>
       <div class="nav-sheet-foot">
         <p class="nav-sheet-slogan">Web for all, all for web.</p>
-        <p>
-          <a href="/methodology/">How the tools are checked</a>
-        </p>
         <p>
           <a href={REPORT_URL}>Report a wrong result</a>
         </p>
@@ -101,7 +140,8 @@ const SHEET_ID = 'site-nav';
     <ThemeToggle />
     <button class="button button-secondary button-sm menu-button" type="button" popovertarget={SHEET_ID}>
       <Icon name="menu" size={16} />
-      Menu
+      <span class="menu-label-narrow">Menu</span>
+      <span class="menu-label-wide">Tools</span>
     </button>
   </div>
 </header>

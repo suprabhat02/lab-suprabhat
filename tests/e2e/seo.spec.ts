@@ -322,10 +322,19 @@ test('navigation, home cards and llms tool entries match the collection in order
 }) => {
   await page.goto('/');
   const hrefs = tools.map((tool) => `/${tool.slug}/`);
-  await expect(page.locator('.site-nav a')).toHaveText([...tools.map((tool) => tool.navLabel), 'About']);
+  // Grouped by category in the sheet (groups and tools in collection order), then the lab's own pages.
+  const grouped = [...new Set(tools.map((tool) => tool.category))].flatMap((category) =>
+    tools.filter((tool) => tool.category === category),
+  );
+  await expect(page.locator('.site-nav a')).toHaveText([
+    ...grouped.map((tool) => tool.navLabel),
+    'All tools',
+    'Methodology',
+    'About',
+  ]);
   expect(
     await page.locator('.site-nav a').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
-  ).toEqual([...hrefs, '/about/']);
+  ).toEqual([...grouped.map((tool) => `/${tool.slug}/`), '/tools/', '/methodology/', '/about/']);
   await expect(page.locator('.tool-list .tool-title a')).toHaveText(tools.map((tool) => tool.title));
   expect(
     await page

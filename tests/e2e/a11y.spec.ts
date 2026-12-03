@@ -136,7 +136,7 @@ test('long code remains keyboard-scrollable inside its named region', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('header exposes every tool and marks the current page', async ({ page }) => {
+test('the menu exposes every tool and marks the current page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const links = [
     ['/specificity/', 'Specificity'],
@@ -149,6 +149,7 @@ test('header exposes every tool and marks the current page', async ({ page }) =>
   ] as const;
   for (const [route, label] of links) {
     await page.goto(route);
+    await page.locator('.menu-button').click();
     const nav = page.getByRole('navigation', { name: 'Main', exact: true });
     for (const [href, name] of links) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
@@ -160,10 +161,19 @@ test('header exposes every tool and marks the current page', async ({ page }) =>
     // The current page is marked by weight and an accent bar, not colour alone; nav links have no underline.
     expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('600');
     expect(await current.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
-    expect(await current.evaluate((el) => getComputedStyle(el).borderBlockEndWidth)).toBe(
+    expect(await current.evaluate((el) => getComputedStyle(el).borderInlineStartWidth)).toBe(
       await strokeToken(page, '--stroke-emphasis'),
     );
+    await page.keyboard.press('Escape');
   }
+  // The header row marks its current page with the underline bar.
+  const about = page
+    .getByRole('navigation', { name: 'Site', exact: true })
+    .getByRole('link', { name: 'About' });
+  await expect(about).toHaveAttribute('aria-current', 'page');
+  expect(await about.evaluate((el) => getComputedStyle(el).borderBlockEndWidth)).toBe(
+    await strokeToken(page, '--stroke-emphasis'),
+  );
 });
 
 test('selection and focus-ring tokens resolve to the accent palette in both themes', async ({ page }) => {
@@ -280,7 +290,14 @@ test('forced colors hides the decorative hatch but keeps the hero stage bordered
   await expect(card).toHaveCSS('box-shadow', 'none');
 });
 
-const BUTTON_ROUTES = ['/', '/specificity/', '/accessible-name/', '/stylesheet-audit/', '/focus-order/', '/popover-wiring/'];
+const BUTTON_ROUTES = [
+  '/',
+  '/specificity/',
+  '/accessible-name/',
+  '/stylesheet-audit/',
+  '/focus-order/',
+  '/popover-wiring/',
+];
 
 test('every button is a pill of at least 24px, and icon-only buttons are named', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

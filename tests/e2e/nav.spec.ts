@@ -2,7 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-// Below 80rem the nav is a native popover sheet; from 80rem it is an inline row.
+// The nav is a native popover sheet at every width, grouped by category. From 48rem the header row
+// also shows Methodology and About, and the button reads Tools instead of Menu.
 const MOBILE = { width: 360, height: 740 };
 const TABLET = { width: 768, height: 900 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -17,7 +18,7 @@ async function open(page: Page) {
   await expect.poll(() => isOpen(page)).toBe(true);
 }
 
-test.describe('below 80rem', () => {
+test.describe('on a phone', () => {
   test.use({ viewport: MOBILE });
 
   test('the mark leaves each home link named lab home', async ({ page }) => {
@@ -132,7 +133,7 @@ test('the sheet opens and closes without JavaScript', async ({ browser }) => {
     await menuButton(page).focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('.site-nav')).toBeVisible();
-    await expect(page.locator('.site-nav a')).toHaveCount(7);
+    await expect(page.locator('.site-nav a')).toHaveCount(9);
     await expect(page.locator('.site-nav').getByRole('link', { name: 'Popovers' })).toHaveAttribute(
       'href',
       '/popover-wiring/',
@@ -152,26 +153,46 @@ test('the backdrop closes the sheet on a tablet', async ({ page }) => {
   await expect.poll(() => isOpen(page)).toBe(false);
 });
 
-test('an open sheet closes when the viewport reaches 80rem', async ({ page }) => {
+test('the sheet stays usable when the viewport grows past 48rem', async ({ page }) => {
   await page.setViewportSize(TABLET);
   await page.goto('/');
   await open(page);
   await page.setViewportSize(DESKTOP);
+  expect(await isOpen(page)).toBe(true);
+  await page.keyboard.press('Escape');
   await expect.poll(() => isOpen(page)).toBe(false);
   expect(await page.evaluate(() => document.querySelector<HTMLElement>('.site-main')?.inert)).toBe(false);
 });
 
-test('from 80rem the nav is an inline row and the menu button is gone', async ({ page }) => {
+test('from 48rem the header shows Tools, Methodology and About, and the sheet groups tools', async ({
+  page,
+}) => {
   await page.setViewportSize(DESKTOP);
+  await page.goto('/methodology/');
+  const site = page.getByRole('navigation', { name: 'Site', exact: true });
+  await expect(site.getByRole('link')).toHaveText(['Methodology', 'About']);
+  await expect(site.getByRole('link', { name: 'Methodology' })).toHaveAttribute('aria-current', 'page');
+  await expect(menuButton(page)).toHaveAccessibleName('Tools');
+  await open(page);
+  const main = page.getByRole('navigation', { name: 'Main', exact: true });
+  const groups = await main.getByRole('list').evaluateAll((lists) =>
+    lists.map((list) => ({
+      label: list.getAttribute('aria-labelledby')
+        ? document.getElementById(list.getAttribute('aria-labelledby') ?? '')?.textContent?.trim()
+        : null,
+      links: [...list.querySelectorAll('a')].map((a) => a.textContent?.trim()),
+    })),
+  );
+  expect(groups.map((group) => group.label)).toEqual(['CSS', 'Accessibility', 'HTML', 'The lab']);
+  expect(groups.at(-1)?.links).toEqual(['All tools', 'Methodology', 'About']);
+  expect(groups.flatMap((group) => group.links)).toHaveLength(9);
+});
+
+test('below 48rem the button reads Menu and the header row has no page links', async ({ page }) => {
+  await page.setViewportSize(MOBILE);
   await page.goto('/');
-  await expect(menuButton(page)).toBeHidden();
-  await expect(page.locator('.site-nav')).toBeVisible();
-  await expect(page.locator('.nav-sheet-head')).toBeHidden();
-  await expect(page.locator('.nav-chip').first()).toBeHidden();
-  const tops = await page
-    .locator('.site-nav a')
-    .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(1);
+  await expect(menuButton(page)).toHaveAccessibleName('Menu');
+  await expect(page.getByRole('navigation', { name: 'Site', exact: true })).toBeHidden();
 });
 
 test('without the Popover API the links fall back to a visible row', async ({ page }) => {
@@ -195,6 +216,7 @@ test('without the Popover API the links fall back to a visible row', async ({ pa
     return found.join(' ');
   });
   expect(fallback).toMatch(/\.site-header \.menu-button\s*\{\s*display: none;/);
+  expect(fallback).toMatch(/\.header-links\s*\{\s*display: none;/);
   expect(fallback).toMatch(/\.nav-sheet\s*\{\s*display: contents;/);
   expect(fallback).toMatch(/\.nav-sheet-head, \.nav-sheet-eyebrow, \.nav-sheet-foot\s*\{\s*display: none;/);
 });

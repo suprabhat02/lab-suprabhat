@@ -1,5 +1,21 @@
 # Decisions
 
+## Grouped navigation sheet at every width (2026-12-03)
+
+From 80rem the header was an inline row of every tool plus About: seven links,
+one more for each new tool. The sheet is now the tool menu at every width, with
+one labelled list per category built by `groupByCategory` (shared with
+`/tools/`), then "The lab" (All tools, Methodology, About). From 48rem the
+header row shows only Methodology and About, and the menu button reads "Tools".
+Tool URLs stay flat: links, not URL paths, tell search engines the structure,
+and moving URLs would break shared `?s=` links. No category hub pages yet; with
+one to three tools each they would repeat `/tools/`. The open-time stagger now
+steps per group, not per link, because the CSP forbids inline `--i` styles and
+`nth-child` rules per link would need editing for every new tool. The script no
+longer closes the sheet at 80rem, since the sheet exists at every width.
+
+This supersedes the 80rem inline-row parts of the navigation-sheet entry below.
+
 ## Markdown twin of every page (2026-12-01)
 
 `scripts/llms-full.mjs` already turns each indexable page's `<main>` into
