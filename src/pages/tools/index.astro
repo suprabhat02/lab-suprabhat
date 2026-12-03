@@ -5,14 +5,11 @@ import SectionHeader from '../../components/SectionHeader.astro';
 import { CATEGORY_ICONS } from '../../lib/icons';
 import { getTools } from '../../lib/seo/tools';
 import { WEBSITE_ID, ref, toolItemList } from '../../lib/seo/entities';
+import { groupByCategory } from '../../lib/seo/categories';
 
 const tools = await getTools();
 // Groups appear in the order of their first tool, so `order` controls both levels.
-const categories = [...new Set(tools.map((tool) => tool.data.category))].map((name) => ({
-  name,
-  id: `category-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-  tools: tools.filter((tool) => tool.data.category === name),
-}));
+const categories = groupByCategory(tools);
 const site = Astro.site ?? new URL('https://lab.suprabhat-dev.com');
 const url = new URL('/tools/', site).href;
 const jsonLd = [

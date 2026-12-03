@@ -45,11 +45,6 @@
       if (first instanceof HTMLElement) first.focus();
     });
 
-    // From 80rem the links are an inline row; an open sheet would be stuck in the top layer.
-    var wide = matchMedia('(min-width: 80rem)');
-    wide.addEventListener('change', function () {
-      if (wide.matches && nav.matches(':popover-open')) nav.hidePopover();
-    });
   }
 
   // ---------- Card spotlight ----------
