@@ -1,5 +1,21 @@
 # Decisions
 
+## Copy report as Markdown, starting with Popover Wiring Map (2026-12-03)
+
+A result is most useful where the fix happens: an issue or a pull request. Popover
+Wiring Map now has "Copy report", which copies the same analysis as the page
+(verdict, connections, findings with fixes and rule links, stacking) as
+Markdown, with the share link when the markup fits in one. Reports quote pasted
+markup, so `src/lib/report/markdown.ts` escapes table cells and picks a code
+fence longer than any backtick run; a hostile name can't add a column or end a
+code span. Backslashes inside code cells are left alone on purpose: code spans
+print them literally, and GFM only reads a backslash before a pipe as an escape.
+CodeQL's incomplete-escaping rule flagged the first version; the behaviour is
+pinned by a unit test instead. Without the Clipboard API, or when permission is refused, the report
+is shown selected in a read-only field. Copying a report doesn't change the
+page URL. The other tools get a `report.ts` beside their engine in later
+changes, reusing the same helpers.
+
 ## Grouped navigation sheet at every width (2026-12-03)
 
 From 80rem the header was an inline row of every tool plus About: seven links,

@@ -73,8 +73,32 @@ test('the editor does not cover the findings when following a desktop result lin
   await page.goto(route);
   await page.getByRole('link', { name: 'Findings', exact: true }).click();
   await expect(page.locator('#wiring-findings')).toBeInViewport();
-  await expect.poll(() => page.locator('#wiring-findings').evaluate((heading) => {
-    const box = heading.getBoundingClientRect();
-    return heading.contains(document.elementFromPoint(box.left + 4, box.top + box.height / 2));
-  })).toBe(true);
+  await expect
+    .poll(() =>
+      page.locator('#wiring-findings').evaluate((heading) => {
+        const box = heading.getBoundingClientRect();
+        return heading.contains(document.elementFromPoint(box.left + 4, box.top + box.height / 2));
+      }),
+    )
+    .toBe(true);
+});
+
+test('Copy report gives Markdown with the map, a link back and no URL change', async ({ page }) => {
+  // Without the Clipboard API the report is shown in a selected, read-only field: the same text in
+  // every engine, and the path people without clipboard permission get.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto(route);
+  await page.getByLabel('Your HTML').fill(example);
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  const text = page.getByLabel('Report in Markdown');
+  await expect(text).toBeVisible();
+  await expect(text).toBeFocused();
+  const report = await text.inputValue();
+  expect(report.startsWith('## Popover Wiring Map report\n')).toBe(true);
+  expect(report).toMatch(/Open this map: http:\/\/localhost:\d+\/popover-wiring\/\?s=[\w-]+/);
+  expect(report).toContain('| 1 | Notes');
+  await expect(page.locator('#wire-copy-status')).toHaveText('Select and copy the report below.');
+  expect(new URL(page.url()).search).toBe('');
+  await page.getByLabel('Your HTML').fill(example + ' ');
+  await expect(text).toBeHidden();
 });
