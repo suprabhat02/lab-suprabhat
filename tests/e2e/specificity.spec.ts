@@ -553,3 +553,20 @@ test.describe('site', () => {
     expect(count).toBe(4);
   });
 });
+
+test('Copy report works as the first interaction and keeps the page URL', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/specificity/');
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  const field = page.getByLabel('Report in Markdown');
+  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+  const report = await field.inputValue();
+  expect(report.startsWith('## CSS Specificity Wars report\n')).toBe(true);
+  expect(report).toMatch(/http:\/\/localhost:\d+\/specificity\/\?s=[\w-]+/);
+  expect(report).toContain('### Breakdowns');
+  expect(report.match(/\| Wins/g)).toHaveLength(1);
+  expect(new URL(page.url()).search).toBe('');
+  await page.getByLabel('Selector 1', { exact: true }).fill('#a');
+  await expect(field).toBeHidden();
+});

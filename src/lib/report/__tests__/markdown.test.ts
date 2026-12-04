@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cell, cellCode, code, table } from '../markdown';
+import { cell, cellCode, code, fence, table } from '../markdown';
 
 describe('cell', () => {
   it('keeps a table cell on one line and escapes pipes and backslashes', () => {
@@ -40,5 +40,12 @@ describe('cellCode and table', () => {
 
   it('builds header, separator and rows', () => {
     expect(table(['A', 'B'], [['1', '2']])).toBe('| A | B |\n| --- | --- |\n| 1 | 2 |');
+  });
+});
+
+describe('fence', () => {
+  it('uses three backticks for plain code and more when the code has a run', () => {
+    expect(fence('a { }', 'css')).toBe('```css\na { }\n```');
+    expect(fence('x ```` y')).toBe('`````\nx ```` y\n`````');
   });
 });

@@ -35,3 +35,10 @@ export function table(headers: readonly string[], rows: readonly (readonly strin
   const line = (values: readonly string[]) => `| ${values.join(' | ')} |`;
   return [line(headers), line(headers.map(() => '---')), ...rows.map(line)].join('\n');
 }
+
+/** A fenced code block that can hold any text: the fence is longer than any backtick run inside. */
+export function fence(text: string, language = ''): string {
+  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((run) => run[0].length));
+  const marks = '`'.repeat(longest + 1);
+  return `${marks}${language}\n${text.replace(/\r\n?/g, '\n')}\n${marks}`;
+}

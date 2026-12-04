@@ -75,7 +75,8 @@ const app = document.querySelector<HTMLElement>('[data-app]');
 if (app) {
   const tabs = setupTabs();
   const zones = [app, document.querySelector('[data-tabs]'), document.querySelector('[data-suggestions]')];
-  const ACTIONS = '[data-add], [data-copy], [data-remove], [data-add-row], [data-remove-row], a[data-try]';
+  const ACTIONS =
+    '[data-add], [data-copy], [data-copy-report], [data-remove], [data-add-row], [data-remove-row], a[data-try]';
   let started = false;
   let pending: HTMLElement | null = null;
 
