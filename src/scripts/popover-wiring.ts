@@ -23,7 +23,8 @@ if (root) {
   };
   function firstClick(event: MouseEvent) {
     const button =
-      event.target instanceof Element && event.target.closest<HTMLButtonElement>('[data-wire-copy]');
+      event.target instanceof Element &&
+      event.target.closest<HTMLButtonElement>('[data-wire-copy], [data-wire-copy-report]');
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();

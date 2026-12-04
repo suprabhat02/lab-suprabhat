@@ -4,6 +4,8 @@ import { analyze, DEFAULT_HTML } from '../lib/focusorder/model';
 import { decodeState, encodeState, SHARE_VERSION } from '../lib/focusorder/share';
 import { analysisView, verdictView } from '../lib/focusorder/views';
 import { mount } from '../lib/view/h';
+import { toMarkdown } from '../lib/focusorder/report';
+import { copyReport, resetReport } from '../lib/report/copy';
 
 export function start(app: HTMLElement): void {
   const find = <T extends Element>(selector: string): T => {
@@ -20,6 +22,11 @@ export function start(app: HTMLElement): void {
   const copyStatus = find<HTMLElement>('[data-focus-copy-status]');
   const fallback = find<HTMLInputElement>('[data-focus-link]');
   const fallbackWrap = find<HTMLElement>('[data-focus-link-wrap]');
+  const reportTarget = {
+    status: copyStatus,
+    wrap: find<HTMLElement>('[data-focus-report-wrap]'),
+    field: find<HTMLTextAreaElement>('[data-focus-report]'),
+  };
 
   let timer = 0;
   let announceTimer = 0;
@@ -64,6 +71,7 @@ export function start(app: HTMLElement): void {
     timer = window.setTimeout(() => render(), 120);
     copyStatus.textContent = '';
     fallbackWrap.hidden = true;
+    resetReport(reportTarget);
   });
 
   copy.addEventListener('click', () => {
@@ -92,6 +100,24 @@ export function start(app: HTMLElement): void {
         copyStatus.textContent = 'Link copied.';
       }, manual);
     } else manual();
+  });
+
+  find<HTMLButtonElement>('[data-focus-copy-report]').addEventListener('click', () => {
+    window.clearTimeout(timer);
+    const result = render(false);
+    if (!result.ok) {
+      copyStatus.textContent = 'Fix the HTML before copying a report.';
+      return;
+    }
+    // Link back to this trace when the markup fits in a share link; the page URL stays as it is.
+    const encoded = encodeState({ v: SHARE_VERSION, html: input.value });
+    let link: string | null = null;
+    if (encoded.ok) {
+      const url = new URL('/focus-order/', location.origin);
+      url.searchParams.set('s', encoded.value);
+      link = url.href;
+    }
+    copyReport(toMarkdown(result.value, link), reportTarget);
   });
 
   render(shared !== null || input.value !== DEFAULT_HTML);

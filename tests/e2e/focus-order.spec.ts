@@ -143,3 +143,21 @@ test.describe('the tool', () => {
     }
   });
 });
+
+test('Copy report works as the first interaction and keeps the page URL', async ({ page }) => {
+  // No Clipboard API: the report is shown selected in a read-only field, in every engine.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto(route);
+  // The controller loads on first interaction; this click must not be lost while it does.
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  const field = page.getByLabel('Report in Markdown');
+  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+  const report = await field.inputValue();
+  expect(report.startsWith('## Focus Order Trace report\n')).toBe(true);
+  expect(report).toMatch(/Open this trace: http:\/\/localhost:\d+\/focus-order\/\?s=[\w-]+/);
+  expect(report).toContain('### Checks and fixes');
+  expect(new URL(page.url()).search).toBe('');
+  await page.getByLabel('Your HTML').fill('<button>Save</button>');
+  await expect(field).toBeHidden();
+});

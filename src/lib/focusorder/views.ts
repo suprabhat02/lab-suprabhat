@@ -5,7 +5,7 @@ import type { FocusCheck, Wcag } from './checks';
 import type { Analysis, StopView } from './model';
 import type { SkipReason } from './order';
 
-const UNDERSTANDING: Readonly<Record<Wcag, string>> = {
+export const UNDERSTANDING: Readonly<Record<Wcag, string>> = {
   '2.4.3': 'focus-order',
   '4.1.2': 'name-role-value',
   '2.1.1': 'keyboard',
@@ -13,7 +13,7 @@ const UNDERSTANDING: Readonly<Record<Wcag, string>> = {
 };
 
 /** Short labels shown on a stop; the full wording is in Checks and fixes. */
-const ISSUE_LABELS: Readonly<Record<FocusCheck['code'], string>> = {
+export const ISSUE_LABELS: Readonly<Record<FocusCheck['code'], string>> = {
   'positive-tabindex': 'Positive tabindex',
   'no-role': 'No role',
   'no-name': 'No name',
@@ -24,7 +24,7 @@ const ISSUE_LABELS: Readonly<Record<FocusCheck['code'], string>> = {
   'visual-order': 'May look out of order',
 };
 
-const SKIP_REASONS: Readonly<Record<SkipReason, string>> = {
+export const SKIP_REASONS: Readonly<Record<SkipReason, string>> = {
   'negative-tabindex': 'tabindex is negative: focusable by script, never by Tab.',
   disabled: 'Disabled.',
   hidden: 'Hidden with the hidden attribute or an inline style.',
