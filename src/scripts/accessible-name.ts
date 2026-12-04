@@ -26,7 +26,9 @@ if (app) {
   };
   function hold(event: MouseEvent) {
     const button =
-      event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-name-copy]') : null;
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('[data-name-copy], [data-name-copy-report]')
+        : null;
     if (!button || ready) return;
     event.preventDefault();
     event.stopPropagation();

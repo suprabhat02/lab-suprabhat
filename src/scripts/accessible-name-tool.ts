@@ -4,6 +4,8 @@ import { decodeState, encodeState, SHARE_VERSION } from '../lib/accname/share';
 import { analysisView, optionsView, verdictView } from '../lib/accname/views';
 import { errorMessage } from '../lib/app/views';
 import { mount } from '../lib/view/h';
+import { toMarkdown } from '../lib/accname/report';
+import { copyReport, resetReport } from '../lib/report/copy';
 
 export function start(app: HTMLElement): void {
   const input = app.querySelector<HTMLTextAreaElement>('[data-name-html]');
@@ -17,6 +19,9 @@ export function start(app: HTMLElement): void {
   const copyStatus = app.querySelector<HTMLElement>('[data-name-copy-status]');
   const fallback = app.querySelector<HTMLInputElement>('[data-name-link]');
   const fallbackWrap = app.querySelector<HTMLElement>('[data-name-link-wrap]');
+  const reportButton = app.querySelector<HTMLButtonElement>('[data-name-copy-report]');
+  const reportWrap = app.querySelector<HTMLElement>('[data-name-report-wrap]');
+  const reportField = app.querySelector<HTMLTextAreaElement>('[data-name-report]');
   if (
     !input ||
     !select ||
@@ -28,10 +33,14 @@ export function start(app: HTMLElement): void {
     !copy ||
     !copyStatus ||
     !fallback ||
-    !fallbackWrap
+    !fallbackWrap ||
+    !reportButton ||
+    !reportWrap ||
+    !reportField
   ) {
     throw new Error('Missing accessible name tool elements.');
   }
+  const reportTarget = { status: copyStatus, wrap: reportWrap, field: reportField };
   let selected = Number(select.value || 0);
   let timer = 0;
   let announceTimer = 0;
@@ -86,10 +95,29 @@ export function start(app: HTMLElement): void {
     timer = window.setTimeout(() => render(), 120);
     copyStatus.textContent = '';
     fallbackWrap.hidden = true;
+    resetReport(reportTarget);
   });
   select.addEventListener('change', () => {
     selected = Number(select.value);
+    resetReport(reportTarget);
     render();
+  });
+  reportButton.addEventListener('click', () => {
+    window.clearTimeout(timer);
+    const result = render(false);
+    if (!result.ok) {
+      copyStatus.textContent = 'Fix the HTML before copying a report.';
+      return;
+    }
+    // Link back to this calculation when the markup fits in a share link; the page URL stays as it is.
+    const encoded = encodeState({ v: SHARE_VERSION, html: input.value, element: selected });
+    let link: string | null = null;
+    if (encoded.ok) {
+      const url = new URL('/accessible-name/', location.origin);
+      url.searchParams.set('s', encoded.value);
+      link = url.href;
+    }
+    copyReport(toMarkdown(result.value, link), reportTarget);
   });
   copy.addEventListener('click', () => {
     window.clearTimeout(timer);

@@ -239,3 +239,17 @@ test('fits a 320px viewport and has a working listing and OG image', async ({ pa
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toContain('image/png');
 });
+
+test('Copy report works as the first interaction and keeps the page URL', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/accessible-name/');
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  const field = page.getByLabel('Report in Markdown');
+  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+  const report = await field.inputValue();
+  expect(report.startsWith('## Accessible Name Wars report\n')).toBe(true);
+  expect(report).toMatch(/Open this check: http:\/\/localhost:\d+\/accessible-name\/\?s=[\w-]+/);
+  expect(report).toContain('### Which source wins?');
+  expect(new URL(page.url()).search).toBe('');
+});
