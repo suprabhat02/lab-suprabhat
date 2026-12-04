@@ -1,5 +1,15 @@
 # Decisions
 
+## Copy report on Selector Playground; shared selector breakdown (2026-12-04)
+
+Selector Playground gets Copy report: each selector in the list with its part
+by part table (kind, the three columns, why) ending in the total, plus
+warnings. The playground promises no input in the URL, so its report has no
+share link; the selector is in the report itself. `selectorBreakdown` in
+`src/lib/app/report.ts` is shared with Specificity Wars so both explain a
+selector the same way. The page had no early-click handling; its loader now
+holds a Copy report click until the analyzer is ready.
+
 ## Copy report on Stylesheet Audit (2026-12-04)
 
 Stylesheet Audit gets Copy report: the numbers, the ten heaviest selectors,
