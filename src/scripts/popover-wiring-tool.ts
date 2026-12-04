@@ -3,6 +3,7 @@ import { reportView } from '../lib/invokers/views';
 import { decodeState, encodeState, SHARE_VERSION } from '../lib/invokers/share';
 import { mount } from '../lib/view/h';
 import { toMarkdown } from '../lib/invokers/report';
+import { copyReport, resetReport } from '../lib/report/copy';
 
 export function start(root: HTMLElement): void {
   const find = <T extends HTMLElement>(selector: string) => {
@@ -17,8 +18,11 @@ export function start(root: HTMLElement): void {
   const copyStatus = find('#wire-copy-status');
   const fallback = find<HTMLInputElement>('#wire-link');
   const manual = find('#wire-manual');
-  const reportManual = find('#wire-report-manual');
-  const reportText = find<HTMLTextAreaElement>('#wire-report-text');
+  const reportTarget = {
+    status: copyStatus,
+    wrap: find('#wire-report-manual'),
+    field: find<HTMLTextAreaElement>('#wire-report-text'),
+  };
   notice.hidden = true;
   const render = () => {
     const result = analyze(input.value);
@@ -48,7 +52,7 @@ export function start(root: HTMLElement): void {
     window.clearTimeout(timer);
     notice.hidden = true;
     manual.hidden = true;
-    reportManual.hidden = true;
+    resetReport(reportTarget);
     copyStatus.textContent = '';
     timer = window.setTimeout(render, 120);
   });
@@ -94,18 +98,6 @@ export function start(root: HTMLElement): void {
       url.searchParams.set('s', state.value);
       link = url.href;
     }
-    const text = toMarkdown(result.value, link);
-    const showReport = () => {
-      reportManual.hidden = false;
-      reportText.value = text;
-      reportText.focus();
-      reportText.select();
-      copyStatus.textContent = 'Select and copy the report below.';
-    };
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text).then(() => {
-        copyStatus.textContent = 'Report copied as Markdown.';
-      }, showReport);
-    } else showReport();
+    copyReport(toMarkdown(result.value, link), reportTarget);
   });
 }

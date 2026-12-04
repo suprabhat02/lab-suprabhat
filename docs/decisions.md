@@ -1,5 +1,15 @@
 # Decisions
 
+## Copy report on Focus Order Trace; one browser helper (2026-12-04)
+
+Focus Order Trace gets Copy report: Tab order table, focusable elements Tab
+skips, and each check with its fix and WCAG link. The clipboard and fallback
+code now lives in `src/lib/report/copy.ts`, shared with Popover Wiring Map. The
+lazy loaders hold an early click and replay it once the tool is ready; they
+only held Copy link, so a first click on Copy report was lost. Both loaders
+now hold either button, and a browser test makes Copy report the first
+interaction.
+
 ## Copy report as Markdown, starting with Popover Wiring Map (2026-12-03)
 
 A result is most useful where the fix happens: an issue or a pull request. Popover

@@ -102,3 +102,11 @@ test('Copy report gives Markdown with the map, a link back and no URL change', a
   await page.getByLabel('Your HTML').fill(example + ' ');
   await expect(text).toBeHidden();
 });
+
+test('Copy report works as the first interaction', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto(route);
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  await expect(page.getByLabel('Report in Markdown')).toBeVisible();
+  expect(await page.getByLabel('Report in Markdown').inputValue()).toMatch(/^## Popover Wiring Map report\n/);
+});

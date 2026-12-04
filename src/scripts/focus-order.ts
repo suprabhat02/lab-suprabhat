@@ -26,10 +26,12 @@ if (app) {
         console.error('Could not load the focus order tool.', error);
       });
   };
-  // Hold an early Copy link click and replay it once the controller is ready.
+  // Hold an early Copy link or Copy report click and replay it once the controller is ready.
   function hold(event: MouseEvent) {
     const button =
-      event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-focus-copy]') : null;
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('[data-focus-copy], [data-focus-copy-report]')
+        : null;
     if (!button || ready) return;
     event.preventDefault();
     event.stopPropagation();
