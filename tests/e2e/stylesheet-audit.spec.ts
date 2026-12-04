@@ -96,7 +96,7 @@ test('200% text zoom preserves stacked panes, controls and internal scrolling', 
     expect(metric.y).toBeGreaterThanOrEqual(previousBottom);
     previousBottom = metric.bottom;
   }
-  for (const control of await page.locator('.workbench-input :is(textarea, button)').all()) {
+  for (const control of await page.locator('.workbench-input :is(textarea, button):visible').all()) {
     const box = await control.boundingBox();
     if (!box) throw new Error('Missing zoomed control.');
     expect(box.x).toBeGreaterThanOrEqual(input.x);
@@ -223,4 +223,17 @@ test('is discoverable, has an OG image, and fits at 320px with reduced motion', 
   const og = await request.get('/og/stylesheet-audit.png');
   expect(og.status()).toBe(200);
   expect(og.headers()['content-type']).toContain('image/png');
+});
+
+test('Copy report works as the first interaction, after the worker finishes', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/stylesheet-audit/');
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  const field = page.getByLabel('Report in Markdown');
+  await expect(field).toBeVisible();
+  const report = await field.inputValue();
+  expect(report.startsWith('## Stylesheet Audit report\n')).toBe(true);
+  expect(report).toMatch(/Open this audit: http:\/\/localhost:\d+\/stylesheet-audit\/\?s=[\w-]+/);
+  expect(report).toContain('### Highest specificity');
+  expect(new URL(page.url()).search).toBe('');
 });

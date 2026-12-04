@@ -1,5 +1,13 @@
 # Decisions
 
+## Copy report on Stylesheet Audit (2026-12-04)
+
+Stylesheet Audit gets Copy report: the numbers, the ten heaviest selectors,
+findings by group (first 20 each, with the remaining count), and layer order.
+The audit runs in a worker, so a report asked for before it finishes is sent
+when it does. If the browser has dropped clipboard permission by then, the
+report is shown selected in the read-only field.
+
 ## Copy report on Accessible Name Wars (2026-12-04)
 
 Accessible Name Wars gets Copy report: the verdict, element, role, rough

@@ -4,6 +4,8 @@ import { decodeState, encodeState, validateCss } from '../lib/audit/share';
 import { auditView, tableView } from '../lib/audit/views';
 import type { Sort } from '../lib/audit/views';
 import { h, mount } from '../lib/view/h';
+import { toMarkdown } from '../lib/audit/report';
+import { copyReport, resetReport } from '../lib/report/copy';
 
 export function start(app: HTMLElement): void {
   const input = app.querySelector<HTMLTextAreaElement>('[data-audit-css]');
@@ -14,8 +16,24 @@ export function start(app: HTMLElement): void {
   const status = app.querySelector<HTMLElement>('[data-audit-copy-status]');
   const fallback = app.querySelector<HTMLInputElement>('[data-audit-link]');
   const fallbackWrap = app.querySelector<HTMLElement>('[data-audit-link-wrap]');
-  if (!input || !output || !live || !notice || !copy || !status || !fallback || !fallbackWrap)
+  const reportButton = app.querySelector<HTMLButtonElement>('[data-audit-copy-report]');
+  const reportWrap = app.querySelector<HTMLElement>('[data-audit-report-wrap]');
+  const reportField = app.querySelector<HTMLTextAreaElement>('[data-audit-report]');
+  if (
+    !input ||
+    !output ||
+    !live ||
+    !notice ||
+    !copy ||
+    !status ||
+    !fallback ||
+    !fallbackWrap ||
+    !reportButton ||
+    !reportWrap ||
+    !reportField
+  )
     throw new Error('Missing stylesheet audit controls.');
+  const reportTarget = { status, wrap: reportWrap, field: reportField };
   const shared = new URLSearchParams(location.search).get('s');
   if (shared !== null) {
     const decoded = decodeState(shared);
@@ -30,9 +48,16 @@ export function start(app: HTMLElement): void {
   let deadline = 0;
   let revision = 0;
   let model: Audit | null = null;
+  // The audit runs in a worker. A report asked for before it finishes is sent when it does; if the
+  // browser no longer allows the clipboard by then, the report field is shown instead.
+  let reportWanted = false;
   let sort: Sort = 'none';
   const showError = (message: string) => {
     model = null;
+    if (reportWanted) {
+      reportWanted = false;
+      status.textContent = 'Fix the CSS before copying a report.';
+    }
     input.setAttribute('aria-invalid', 'true');
     output.removeAttribute('aria-busy');
     mount(output, h('p', { class: 'notice' }, message));
@@ -78,6 +103,7 @@ export function start(app: HTMLElement): void {
       input.removeAttribute('aria-invalid');
       model = event.data.result.value;
       render();
+      if (reportWanted) sendReport(model);
       live.textContent = `${model.metrics.selectors} selectors, ${model.metrics.important} important declarations.${model.truncated ? ' Showing only the first 5,000 selectors.' : ''}`;
     };
     worker.onerror = (event) => {
@@ -97,7 +123,9 @@ export function start(app: HTMLElement): void {
     window.clearTimeout(timer);
     window.clearTimeout(deadline);
     model = null;
+    reportWanted = false;
     fallbackWrap.hidden = true;
+    resetReport(reportTarget);
     updateShare();
     timer = window.setTimeout(run, 150);
   });
@@ -122,6 +150,29 @@ export function start(app: HTMLElement): void {
         status.textContent = 'Link copied.';
       }, manual);
     else manual();
+  });
+  const sendReport = (current: Audit) => {
+    reportWanted = false;
+    const encoded = encodeState({ v: 1, css: input.value });
+    let link: string | null = null;
+    if (encoded.ok) {
+      const url = new URL('/stylesheet-audit/', location.origin);
+      url.searchParams.set('s', encoded.value);
+      link = url.href;
+    }
+    copyReport(toMarkdown(current, link), reportTarget);
+  };
+  reportButton.addEventListener('click', () => {
+    if (model) {
+      sendReport(model);
+      return;
+    }
+    if (input.getAttribute('aria-invalid') === 'true') {
+      status.textContent = 'Fix the CSS before copying a report.';
+      return;
+    }
+    reportWanted = true;
+    status.textContent = 'Preparing the report…';
   });
   output.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('[data-audit-sort]') : null;
