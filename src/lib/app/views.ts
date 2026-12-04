@@ -8,7 +8,7 @@ import type { PartKind, SelectorPart, Specificity, SpecificityResult } from '../
 import { cascadeAsCss } from './model';
 import type { CascadeModel, ContenderModel, DuelModel, NestingModel } from './model';
 
-const COLUMN_LABELS = ['IDs', 'Classes', 'Types'] as const;
+export const COLUMN_LABELS = ['IDs', 'Classes', 'Types'] as const;
 const COLUMN_KEYS = ['a', 'b', 'c'] as const;
 
 export const icon = {
@@ -258,7 +258,7 @@ export function suggestionsView(duel: DuelModel): VNode[] {
 
 /* ---------- Anatomy ---------- */
 
-const KIND_LABEL: Record<PartKind, string> = {
+export const KIND_LABEL: Record<PartKind, string> = {
   id: 'ID',
   class: 'Class',
   attribute: 'Attribute',
@@ -270,7 +270,7 @@ const KIND_LABEL: Record<PartKind, string> = {
   functional: 'Functional pseudo-class',
 };
 
-const DEFAULT_NOTE: Partial<Record<PartKind, string>> = {
+export const DEFAULT_NOTE: Partial<Record<PartKind, string>> = {
   id: 'Adds 1 to the first column.',
   class: 'Adds 1 to the second column.',
   attribute: 'Adds 1 to the second column, like a class.',
@@ -279,7 +279,7 @@ const DEFAULT_NOTE: Partial<Record<PartKind, string>> = {
   'pseudo-element': 'Adds 1 to the third column, like a type.',
 };
 
-const partText = (p: SelectorPart) =>
+export const partText = (p: SelectorPart) =>
   p.kind === 'combinator' && p.text.trim() === '' ? 'space' : p.text.trim();
 
 function highlighted(result: SpecificityResult): VElement {

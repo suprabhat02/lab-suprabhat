@@ -26,7 +26,7 @@ test('analyzes typed selectors with highlighted parts and per-part contributions
   );
   await expect(output.locator('tfoot .num')).toHaveText(['1', '2', '2']);
   await expect(page.locator('.workbench-input #playground-score dd')).toHaveText('(1,2,2)');
-  await expect(page.getByRole('status')).toContainText('specificity (1,2,2)');
+  await expect(page.locator('#playground-status')).toContainText('specificity (1,2,2)');
   await expect(input).toBeFocused();
   expect(errors).toEqual([]);
 });
@@ -106,4 +106,20 @@ test.describe('without JavaScript', () => {
     await expect(toggle).toHaveAttribute('data-state', 'dark');
     await expect(toggle.locator('svg.lucide-moon')).toHaveCount(1);
   });
+});
+
+test('Copy report works as the first interaction and puts nothing in the URL', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/playground/');
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  const field = page.getByLabel('Report in Markdown');
+  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+  const report = await field.inputValue();
+  expect(report.startsWith('## Selector Playground report\n')).toBe(true);
+  expect(report).toContain('**Total**');
+  expect(report).not.toMatch(/https?:\/\//);
+  expect(new URL(page.url()).search).toBe('');
+  await page.getByLabel('CSS selector', { exact: true }).fill('a');
+  await expect(field).toBeHidden();
 });

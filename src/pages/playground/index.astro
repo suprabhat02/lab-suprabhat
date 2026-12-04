@@ -8,6 +8,7 @@ import { anatomyView, playgroundScoreView } from '../../lib/app/views';
 import { calculate } from '../../lib/cascade/specificity';
 import { PLAYGROUND_SELECTOR } from '../../lib/app/defaults';
 import { renderToString } from '../../lib/view/h';
+import Icon from '../../components/Icon.astro';
 
 const tool = await getEntry('tools', 'playground');
 if (!tool) throw new Error('Missing tools/playground.md');
@@ -45,6 +46,19 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
         </p>
         <p class="status" id="playground-status" role="status" aria-atomic="true"></p>
       </div>
+      <div class="duel-actions js-only">
+        <button class="button button-secondary" type="button" id="playground-copy-report">
+          <Icon name="list-checks" size={16} />
+          Copy report
+        </button>
+        <p class="status" id="playground-copy-status" role="status"></p>
+      </div>
+      <div class="field" id="playground-report-wrap" hidden>
+        <label class="label" for="playground-report">
+          Report in Markdown
+        </label>
+        <textarea class="input" id="playground-report" rows="8" readonly spellcheck="false"></textarea>
+      </div>
       <div
         class="flow"
         id="playground-score"
@@ -70,9 +84,11 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
     <div class="prose flow">
       <h3 id="selector-anatomy">What does a CSS selector analyzer show?</h3>
       <p>
-        The analyzer highlights the <a href="https://www.w3.org/TR/selectors-4/#structure">parts of a selector</a>
+        The analyzer highlights the{' '}
+        <a href="https://www.w3.org/TR/selectors-4/#structure">parts of a selector</a>
         and shows what each adds to its specificity. In a selector list, each selector gets its own score.
-        Read across a row to connect the highlighted text to its contribution, then check the total for that selector.
+        Read across a row to connect the highlighted text to its contribution, then check the total for that
+        selector.
       </p>
       <h3 id="selector-warnings">Why does the analyzer warn about a selector?</h3>
       <p>
@@ -85,29 +101,36 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
       <p>
         A solid underline marks an ID, a dashed line marks the class column and a dotted line marks the type
         column. A double underline marks a functional pseudo-class. Check its arguments rather than counting
-        the double line as a fourth column: <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">the
-        specificity rules</a> give <code>:where()</code> zero weight.
+        the double line as a fourth column:{' '}
+        <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">the specificity rules</a> give{' '}
+        <code>:where()</code> zero weight.
       </p>
-      <h3 id="selector-functional-pseudo-classes">How do :is(), :not() and :has() count toward specificity?</h3>
+      <h3 id="selector-functional-pseudo-classes">
+        How do :is(), :not() and :has() count toward specificity?
+      </h3>
       <p>
         <code>:is()</code>, <code>:not()</code> and <code>:has()</code> take the specificity of their most
         specific argument, whichever element matched. So <code>:is(#nav, .menu) a</code> scores 1,0,1 even on
-        a <code>.menu</code> link. <code>:where()</code> always adds zero, which makes it the tool for low-weight
-        defaults. See the <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">specificity rules</a>.
+        a <code>.menu</code> link. <code>:where()</code> always adds zero, which makes it the tool for
+        low-weight defaults. See the{' '}
+        <a href="https://www.w3.org/TR/selectors-4/#specificity-rules">specificity rules</a>.
       </p>
       <h3 id="selector-nesting">Does CSS nesting change a selector's specificity?</h3>
       <p>
         Yes, sometimes. The nesting selector <code>&amp;</code> behaves like <code>:is()</code> around the
         parent rule's whole selector list, so it takes the list's highest specificity. Inside
-        <code>.card, #promo {'{'} &amp; h2 {'{'}…{'}'} {'}'}</code>, every match of <code>&amp; h2</code> scores
-        1,0,1. Expand nested rules in <a href="/specificity/">the specificity calculator</a> to check.
+        <code>
+          .card, #promo {'{'} &amp; h2 {'{'}…{'}'} {'}'}
+        </code>
+        , every match of <code>&amp; h2</code> scores 1,0,1. Expand nested rules in{' '}
+        <a href="/specificity/">the specificity calculator</a> to check.
       </p>
       <h3 id="selector-pseudo-elements">How do pseudo-elements and the universal selector count?</h3>
       <p>
-        A pseudo-element such as <code>::before</code> or <code>::marker</code> counts in the type column, like
-        an element name, so <code>p::first-line</code> scores 0,0,2. The universal selector <code>*</code> and
-        the combinators (space, <code>&gt;</code>, <code>+</code>, <code>~</code>) add nothing. A pseudo-class
-        such as <code>:hover</code> counts in the class column.
+        A pseudo-element such as <code>::before</code> or <code>::marker</code> counts in the type column,
+        like an element name, so <code>p::first-line</code> scores 0,0,2. The universal selector{' '}
+        <code>*</code> and the combinators (space, <code>&gt;</code>, <code>+</code>, <code>~</code>) add
+        nothing. A pseudo-class such as <code>:hover</code> counts in the class column.
       </p>
       <h3 id="selector-attribute-id">Why doesn't [id="main"] count as an ID?</h3>
       <p>
@@ -129,23 +152,62 @@ const anatomy = anatomyView([contender]).map(renderToString).join('');
   const output = document.querySelector<HTMLElement>('#playground-anatomy');
   const status = document.querySelector<HTMLElement>('#playground-status');
   const score = document.querySelector<HTMLElement>('#playground-score');
-  if (!input || !output || !status || !score) throw new Error('Missing playground elements.');
+  const copy = document.querySelector<HTMLButtonElement>('#playground-copy-report');
+  const copyStatus = document.querySelector<HTMLElement>('#playground-copy-status');
+  const reportWrap = document.querySelector<HTMLElement>('#playground-report-wrap');
+  const reportField = document.querySelector<HTMLTextAreaElement>('#playground-report');
+  if (!input || !output || !status || !score || !copy || !copyStatus || !reportWrap || !reportField)
+    throw new Error('Missing playground elements.');
 
   let loading = false;
+  let ready = false;
+  // A Copy report click before the analyzer loads is held and replayed once it has.
+  let pendingCopy = false;
   async function enhance() {
-    if (loading || !input || !output || !status || !score) return;
+    if (
+      loading ||
+      !input ||
+      !output ||
+      !status ||
+      !score ||
+      !copy ||
+      !copyStatus ||
+      !reportWrap ||
+      !reportField
+    )
+      return;
     loading = true;
     try {
       const { start } = await import('../../scripts/playground');
-      start(input, output, status, score);
+      start(input, output, status, score, {
+        button: copy,
+        target: { status: copyStatus, wrap: reportWrap, field: reportField },
+      });
+      ready = true;
       input.removeEventListener('focus', enhance);
       input.removeEventListener('input', enhance);
+      if (pendingCopy) {
+        pendingCopy = false;
+        copy.click();
+      }
     } catch (error) {
       loading = false;
+      pendingCopy = false;
       status.textContent = 'The analyzer could not load. Type again to retry, or reload the page.';
       console.error('Could not start the selector playground.', error);
     }
   }
   input.addEventListener('focus', enhance);
   input.addEventListener('input', enhance);
+  copy.addEventListener(
+    'click',
+    (event) => {
+      if (ready) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      pendingCopy = true;
+      void enhance();
+    },
+    true,
+  );
 </script>
