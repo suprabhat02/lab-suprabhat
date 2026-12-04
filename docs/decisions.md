@@ -1,5 +1,16 @@
 # Decisions
 
+## Copy report on Specificity Wars: every tool has one (2026-12-04)
+
+Specificity Wars gets Copy report for the duel: the verdict, each selector's
+score and result, the fixes for the chosen selector (code in fenced blocks
+whose fence outgrows any backtick run), and each selector's breakdown from the
+shared `selectorBreakdown`. Nesting and cascade stay behind the share link,
+which carries the whole state; the report says so rather than half-reporting
+them. The duel is rebuilt from current inputs on click, so a report never lags
+behind the render debounce, and any duel change hides a stale report. All six
+tools now have Copy report.
+
 ## Copy report on Selector Playground; shared selector breakdown (2026-12-04)
 
 Selector Playground gets Copy report: each selector in the list with its part

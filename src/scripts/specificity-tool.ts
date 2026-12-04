@@ -19,8 +19,10 @@ import {
 } from '../lib/app/views';
 import { decodeState, encodeState, LAYER_NAME, LIMITS } from '../lib/cascade/share';
 import type { AppInputs, CascadeRow, Mode, ShareState } from '../lib/cascade/share';
-import type { Specificity } from '../lib/cascade/types';
+import type { Result, Specificity } from '../lib/cascade/types';
 import { h, mount, renderToDom, rich } from '../lib/view/h';
+import { duelReport } from '../lib/app/report';
+import { copyReport } from '../lib/report/copy';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
@@ -51,6 +53,9 @@ export function start(app: HTMLElement, tabs: TabsController): void {
     add: q<HTMLButtonElement>('[data-add]', app),
     copy: q<HTMLButtonElement>('[data-copy]', app),
     copyStatus: q<HTMLElement>('[data-copy-status]', app),
+    copyReport: q<HTMLButtonElement>('[data-copy-report]', app),
+    reportWrap: q<HTMLElement>('[data-report-wrap]', app),
+    reportField: q<HTMLTextAreaElement>('[data-report-field]', app),
     shareFallback: q<HTMLInputElement>('[data-share-fallback]', app),
     notice: q<HTMLElement>('[data-share-notice]', app),
     form: q<HTMLFormElement>('[data-duel]', app),
@@ -136,6 +141,11 @@ export function start(app: HTMLElement, tabs: TabsController): void {
   let duel: DuelModel | null = null;
 
   function renderDuel(options: { full?: boolean; announce?: boolean } = {}): void {
+    // Any change to the duel makes a shown report stale.
+    if (els.reportWrap && els.reportField) {
+      els.reportWrap.hidden = true;
+      els.reportField.value = '';
+    }
     if (!calc) return;
     duel = buildDuel(state.selectors, calc, state.target);
     const model = duel;
@@ -226,16 +236,22 @@ export function start(app: HTMLElement, tabs: TabsController): void {
 
   /* ---------- Copy link ---------- */
 
-  els.copy?.addEventListener('click', () => {
-    const status = els.copyStatus;
+  const shareLink = (): Result<string> => {
     const encoded = encodeState(toShare());
-    if (!encoded.ok) {
-      if (status) status.textContent = encoded.error.message;
-      return;
-    }
+    if (!encoded.ok) return encoded;
     const url = new URL('/specificity/', window.location.origin);
     url.searchParams.set('s', encoded.value);
-    const link = url.href;
+    return { ok: true, value: url.href };
+  };
+
+  els.copy?.addEventListener('click', () => {
+    const status = els.copyStatus;
+    const shared = shareLink();
+    if (!shared.ok) {
+      if (status) status.textContent = shared.error.message;
+      return;
+    }
+    const link = shared.value;
     const fallback = () => {
       const field = els.shareFallback;
       const wrap = q<HTMLElement>('[data-share-wrap]', app);
@@ -252,6 +268,22 @@ export function start(app: HTMLElement, tabs: TabsController): void {
         if (status) status.textContent = 'Link copied.';
       }, fallback);
     } else fallback();
+  });
+
+  /* ---------- Copy report ---------- */
+
+  const reportTarget =
+    els.copyStatus && els.reportWrap && els.reportField
+      ? { status: els.copyStatus, wrap: els.reportWrap, field: els.reportField }
+      : null;
+  els.copyReport?.addEventListener('click', () => {
+    if (!reportTarget) return;
+    // The duel is rebuilt from the current inputs, so the report never lags behind a debounce.
+    void loadCalc().then((calculate) => {
+      const shared = shareLink();
+      const model = buildDuel(state.selectors, calculate, state.target);
+      copyReport(duelReport(model, shared.ok ? shared.value : null), reportTarget);
+    });
   });
 
   /* ---------- Nesting ---------- */

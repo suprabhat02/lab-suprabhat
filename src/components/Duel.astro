@@ -31,12 +31,29 @@ const contenders = html(duel.contenders.map((c, i) => contenderView(i, duel.cont
         <Icon name="copy" size={16} />
         Copy link
       </button>
+      <button class="button button-secondary js-only" type="button" data-copy-report>
+        <Icon name="list-checks" size={16} />
+        Copy report
+      </button>
       <p class="status" data-copy-status role="status"></p>
       <div class="share-fallback field" data-share-wrap hidden>
         <label class="label" for="share-link">
           Link to this comparison
         </label>
         <input class="input" id="share-link" type="text" readonly data-share-fallback />
+      </div>
+      <div class="share-fallback field" data-report-wrap hidden>
+        <label class="label" for="duel-report">
+          Report in Markdown
+        </label>
+        <textarea
+          class="input"
+          id="duel-report"
+          rows="8"
+          readonly
+          spellcheck="false"
+          data-report-field
+        ></textarea>
       </div>
     </div>
   </form>
