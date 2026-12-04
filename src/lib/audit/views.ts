@@ -7,7 +7,7 @@ import type { Audit } from './model';
 import type { IssueCode } from './types';
 
 export type Sort = 'none' | 'ascending' | 'descending';
-const triple = (value: readonly number[] | null): string => (value ? value.join(', ') : 'None');
+export const triple = (value: readonly number[] | null): string => (value ? value.join(', ') : 'None');
 
 export function summaryView(model: Audit): VNode[] {
   const m = model.metrics;
