@@ -1,5 +1,14 @@
 # Decisions
 
+## Copy report on Accessible Name Wars (2026-12-04)
+
+Accessible Name Wars gets Copy report: the verdict, element, role, rough
+announcement and description, the top-level "which source wins" trace, and
+each check with its fix, WCAG link and example. Elements longer than 200
+characters are cut in the report, since the share link has the whole markup.
+The announcement and WCAG link helpers moved into `views.ts` exports so the
+page and the report can't disagree.
+
 ## Copy report on Focus Order Trace; one browser helper (2026-12-04)
 
 Focus Order Trace gets Copy report: Tab order table, focusable elements Tab

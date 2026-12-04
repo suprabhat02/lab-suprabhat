@@ -5,7 +5,7 @@ import { elementLabel } from './model';
 import type { Analysis } from './model';
 import type { AccNode, TraceStep } from './types';
 
-const OUTCOMES = {
+export const OUTCOMES = {
   used: 'Used',
   skipped: 'Skipped',
   empty: 'Skipped: empty',
@@ -73,7 +73,7 @@ const VOID = new Set([
 ]);
 const sourceText = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-function source(node: AccNode): string {
+export function source(node: AccNode): string {
   if (node.tag === '#text') return sourceText(node.text);
   if (node.tag.startsWith('#')) return '';
   const attributes = Object.entries(node.attributes)
@@ -88,14 +88,21 @@ export function optionsView(model: Analysis): VNode[] {
   );
 }
 
+/** A rough screen reader announcement: the name, then the role in words. */
+export function announcedAs(model: Analysis): string {
+  return `${model.name.value ? `${model.name.value}, ` : ''}${SPOKEN_ROLES[model.role] ?? model.role}`;
+}
+
+/** WCAG Understanding page for a check, or null when the check isn't tied to a criterion. */
+export function understandingUrl(wcag: '4.1.2' | '2.5.3' | null): string | null {
+  if (!wcag) return null;
+  return `https://www.w3.org/WAI/WCAG22/Understanding/${wcag === '2.5.3' ? 'label-in-name' : 'name-role-value'}.html`;
+}
+
 export function verdictView(model: Analysis): VNode[] {
   return [
     h('p', { class: 'name-verdict', 'data-name-verdict': true }, model.verdict),
-    h(
-      'p',
-      {},
-      `Roughly announced as: ${model.name.value ? `${model.name.value}, ` : ''}${SPOKEN_ROLES[model.role] ?? model.role}.`,
-    ),
+    h('p', {}, `Roughly announced as: ${announcedAs(model)}.`),
     h(
       'p',
       { class: 'muted' },
@@ -152,13 +159,7 @@ export function analysisView(model: Analysis): VNode[] {
                 ? h(
                     'p',
                     {},
-                    h(
-                      'a',
-                      {
-                        href: `https://www.w3.org/WAI/WCAG22/Understanding/${check.wcag === '2.5.3' ? 'label-in-name' : 'name-role-value'}.html`,
-                      },
-                      `WCAG ${check.wcag}`,
-                    ),
+                    h('a', { href: understandingUrl(check.wcag) ?? undefined }, `WCAG ${check.wcag}`),
                   )
                 : null,
               h('p', {}, check.fix),
