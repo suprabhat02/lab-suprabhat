@@ -128,12 +128,20 @@ const contents = [
   description="How each tool in the lab is tested: the reference data and oracle libraries it is compared with, what it can't tell you, and how to report a wrong result."
   path="/methodology/"
   og="methodology"
-  jsonLd={[{
-    '@type': 'TechArticle', '@id': `${url}#article`, url, headline: 'How the tools are checked',
-    isPartOf: ref(WEBSITE_ID), author: ref(PERSON_ID), publisher: ref(PERSON_ID),
-    citation: [...new Set(tools.map((tool) => tool.data.citations[0]))],
-    dateModified: methodologyUpdatedAt, inLanguage: 'en',
-  }]}
+  jsonLd={[
+    {
+      '@type': 'TechArticle',
+      '@id': `${url}#article`,
+      url,
+      headline: 'How the tools are checked',
+      isPartOf: ref(WEBSITE_ID),
+      author: ref(PERSON_ID),
+      publisher: ref(PERSON_ID),
+      citation: [...new Set(tools.map((tool) => tool.data.citations[0]))],
+      dateModified: methodologyUpdatedAt,
+      inLanguage: 'en',
+    },
+  ]}
   ogAlt="How the tools are checked"
   breadcrumbs={[
     { name: 'Home', path: '/' },
@@ -202,7 +210,9 @@ const contents = [
                     <li set:html={html(item)} />
                   ))}
                 </ul>
-                <p>Reference: <a href={tool.data.citations[0]}>{tool.data.term}</a>.</p>
+                <p>
+                  Reference: <a href={tool.data.citations[0]}>{tool.data.term}</a>.
+                </p>
                 <h3>Known limits</h3>
                 <ul>
                   {method?.limits.map((item) => (

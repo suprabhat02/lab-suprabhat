@@ -1,4 +1,8 @@
 ---
+import { EXAMPLES } from '../../lib/accname/examples';
+import { encodeState as encodeExample, SHARE_VERSION as EXAMPLE_VERSION } from '../../lib/accname/share';
+import ToolExamples from '../../components/ToolExamples.astro';
+import { exampleLinks } from '../../lib/examples/links';
 import { getEntry } from 'astro:content';
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import ToolWorkbench from '../../components/ToolWorkbench.astro';
@@ -14,6 +18,9 @@ const tool = await getEntry('tools', 'accessible-name');
 if (!tool) throw new Error('Missing tools/accessible-name.md');
 const result = analyze(DEFAULT_HTML, 0, parseHtml);
 if (!result.ok) throw new Error(result.error.message);
+const examples = exampleLinks('/accessible-name/', EXAMPLES, (example) =>
+  encodeExample({ v: EXAMPLE_VERSION, html: example.input, element: example.element ?? 0 }),
+);
 ---
 
 <ToolLayout
@@ -23,6 +30,7 @@ if (!result.ok) throw new Error(result.error.message);
   lead="Accessible Name Wars: paste HTML and follow the label the browser chooses."
   app="accessible-name"
 >
+  <ToolExamples slot="examples" links={examples} />
   <ToolWorkbench inputLabel="HTML source">
     <Fragment slot="input">
       <p class="notice" data-name-notice role="status" hidden></p>

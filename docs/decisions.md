@@ -1,5 +1,22 @@
 # Decisions
 
+## Ready-made examples as share links (2026-12-06)
+
+Five tools list four examples. On the four paste-in tools they sit under the
+intro, above the tool: inside the input panel they made it too tall to stay
+sticky and put links between the input and its buttons in the Tab order. On
+Specificity Wars they sit under the duel, so both scoreboards still fit a
+phone's first screen. Each example is typed data
+beside its engine (`examples.ts`), turned into a share link at build time by
+`exampleLinks`, which throws if one doesn't encode, so a broken example can't
+ship. No new runtime code: following the link is the same as opening a shared
+result, and Specificity Wars loads its examples in place through the existing
+`data-try` handler. A unit test per engine checks that each example shows what
+its label claims (the finding, the winner, the layer order). Links are
+`nofollow`; the parameter URLs canonicalise to the tool page. Selector
+Playground has no examples list: it never puts input in a URL, and typing a
+selector is already instant.
+
 ## Copy report on Specificity Wars: every tool has one (2026-12-04)
 
 Specificity Wars gets Copy report for the duel: the verdict, each selector's

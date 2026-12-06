@@ -1,0 +1,28 @@
+---
+/**
+ * Ready-made examples under a tool's input. Each one is a share link built at build time, so it
+ * works like any shared result: no extra runtime code. `nofollow`: the parameter URLs all
+ * canonicalise to the tool page, so crawlers needn't spend time on them.
+ */
+interface Props {
+  links: readonly { label: string; href: string }[];
+  /** Specificity Wars loads `data-try` links in place, without a reload. */
+  inPlace?: boolean;
+}
+const { links, inPlace = false } = Astro.props;
+---
+
+<div class="tool-examples">
+  <p class="tool-examples-label" id="tool-examples-label">
+    Try an example
+  </p>
+  <ul class="tool-examples-list" role="list" aria-labelledby="tool-examples-label">
+    {links.map((link) => (
+      <li>
+        <a href={link.href} rel="nofollow" data-try={inPlace ? '' : undefined}>
+          {link.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

@@ -1,4 +1,8 @@
 ---
+import { EXAMPLES } from '../../lib/audit/examples';
+import { encodeState as encodeExample } from '../../lib/audit/share';
+import ToolExamples from '../../components/ToolExamples.astro';
+import { exampleLinks } from '../../lib/examples/links';
 import { getEntry } from 'astro:content';
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import ToolWorkbench from '../../components/ToolWorkbench.astro';
@@ -14,6 +18,9 @@ if (!tool) throw new Error('Missing tools/stylesheet-audit.md');
 const result = analyze(DEFAULT_CSS);
 if (!result.ok) throw new Error(result.error.message);
 const output = auditView(result.value).map(renderToString).join('');
+const examples = exampleLinks('/stylesheet-audit/', EXAMPLES, (example) =>
+  encodeExample({ v: 1, css: example.input }),
+);
 ---
 
 <ToolLayout
@@ -23,6 +30,7 @@ const output = auditView(result.value).map(renderToString).join('');
   lead="Stylesheet Audit: follow specificity from the first selector to the last."
   app="stylesheet-audit"
 >
+  <ToolExamples slot="examples" links={examples} />
   <ToolWorkbench inputLabel="CSS source">
     <Fragment slot="input">
       <p class="notice" data-audit-notice role="status" hidden></p>
