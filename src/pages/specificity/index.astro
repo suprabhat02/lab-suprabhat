@@ -1,4 +1,8 @@
 ---
+import { EXAMPLES, exampleSelectors } from '../../lib/app/examples';
+import { encodeState as encodeExample } from '../../lib/cascade/share';
+import ToolExamples from '../../components/ToolExamples.astro';
+import { exampleLinks } from '../../lib/examples/links';
 import { getEntry } from 'astro:content';
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import Duel from '../../components/Duel.astro';
@@ -15,6 +19,13 @@ if (!tool) throw new Error('Missing tools/specificity.md');
 const duel = buildDuel(DEFAULT_INPUTS.selectors, calculate);
 const nesting = buildNesting(DEFAULT_INPUTS.nesting, calculate);
 const cascade = buildCascade(DEFAULT_INPUTS.cascade, calculate);
+const examples = exampleLinks('/specificity/', EXAMPLES, (example) =>
+  encodeExample({
+    v: 1,
+    mode: 'anatomy',
+    inputs: { ...DEFAULT_INPUTS, selectors: exampleSelectors(example) },
+  }),
+);
 ---
 
 <ToolLayout
@@ -25,6 +36,10 @@ const cascade = buildCascade(DEFAULT_INPUTS.cascade, calculate);
   app="specificity"
 >
   <Duel duel={duel} />
+  {/* Below the duel: on a phone both scoreboards must fit the first screen. */}
+  <div class="wrap">
+    <ToolExamples links={examples} inPlace />
+  </div>
   <ToolPanels
     slot="after-tool"
     duel={duel}

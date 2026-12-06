@@ -60,6 +60,8 @@ const jsonLd = toolNodes(url, tool.data);
       </nav>
       <h1 id="tool-title">{heading}</h1>
       <p class="tool-lead">{lead}</p>
+      {/* Ready-made inputs, above the tool so the panel stays short enough to stay sticky. */}
+      <slot name="examples" />
       <noscript>
         <p class="notice">JavaScript is off. This complete worked example will not update.</p>
       </noscript>

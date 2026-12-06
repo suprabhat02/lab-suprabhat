@@ -1,4 +1,8 @@
 ---
+import { EXAMPLES } from '../../lib/invokers/examples';
+import { encodeState as encodeExample, SHARE_VERSION as EXAMPLE_VERSION } from '../../lib/invokers/share';
+import ToolExamples from '../../components/ToolExamples.astro';
+import { exampleLinks } from '../../lib/examples/links';
 import { getEntry } from 'astro:content';
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import ToolWorkbench from '../../components/ToolWorkbench.astro';
@@ -22,6 +26,9 @@ const commands = [
   ['request-close', 'dialog', 'Request closure of an open dialog; a cancel listener can prevent closure.'],
   ['--custom', 'Element', 'Dispatch a command event. There is no built-in visual action.'],
 ];
+const examples = exampleLinks('/popover-wiring/', EXAMPLES, (example) =>
+  encodeExample({ v: EXAMPLE_VERSION, html: example.input }),
+);
 ---
 
 <ToolLayout
@@ -31,6 +38,7 @@ const commands = [
   lead="Follow each control to its target. See which connections work, which stop at a missing ID, and what to change."
   app="popover-wiring"
 >
+  <ToolExamples slot="examples" links={examples} />
   <ToolWorkbench inputLabel="HTML source" stacked>
     <Fragment slot="input">
       <p class="notice" data-wire-notice role="status" hidden></p>
