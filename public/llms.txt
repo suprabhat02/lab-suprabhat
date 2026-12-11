@@ -6,6 +6,8 @@ Author: Suprabhat Kumar (https://suprabhat-dev.com/). Source code: https://githu
 
 Every tool pairs an interactive answer with a long-form explainer. Pages are static HTML and work without JavaScript as read-only examples.
 
+Every tool can copy a Markdown report of its result, ready to paste into an issue or pull request. Accessible Name Wars, Focus Order Trace, Popover Wiring Map, Specificity Wars and Stylesheet Audit can also copy a share link and load ready-made examples in one click. Input is parsed in the browser and never stored; only Copy link and Copy report put it in a link, and links are not encrypted.
+
 [Full text of all indexable pages](https://lab.suprabhat-dev.com/llms-full.txt)
 
 Every page also has a Markdown version at its URL plus `index.html.md`, for example https://lab.suprabhat-dev.com/popover-wiring/index.html.md.
