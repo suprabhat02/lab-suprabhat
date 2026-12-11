@@ -87,6 +87,37 @@ const work = fileURLToPath(new URL('../.lighthouse/', import.meta.url));
 mkdirSync(work, { recursive: true });
 const out = `${work}run.json`;
 const failures = [];
+let lastReport;
+
+const ms = (value) => `${Math.round(value)}ms`;
+const itemsOf = (report, id) => report.audits[id]?.details?.items ?? [];
+
+/**
+ * The few facts that explain a low Performance score, from the last run of a route: main-thread
+ * time by kind of work, the longest tasks and their scripts, and animations the compositor can't
+ * run. Each line is one fact, so a CI log answers "why" without the HTML report.
+ */
+function explainPerformance(report) {
+  const lines = [];
+  const work = itemsOf(report, 'mainthread-work-breakdown')
+    .toSorted((a, b) => b.duration - a.duration)
+    .slice(0, 4)
+    .map((item) => `${item.groupLabel ?? item.group} ${ms(item.duration)}`);
+  if (work.length) lines.push(`main thread: ${work.join(', ')}`);
+  const tasks = itemsOf(report, 'long-tasks')
+    .toSorted((a, b) => b.duration - a.duration)
+    .slice(0, 3)
+    .map((item) => `${ms(item.duration)} at ${ms(item.startTime)} (${item.url || 'no script'})`);
+  if (tasks.length) lines.push(`longest tasks: ${tasks.join('; ')}`);
+  const animations = itemsOf(report, 'non-composited-animations').flatMap((item) =>
+    (item.subItems?.items ?? []).map(
+      (sub) =>
+        `${sub.animation ?? 'animation'} on ${item.node?.selector ?? 'an element'}: ${sub.failureReason}`,
+    ),
+  );
+  if (animations.length) lines.push(`not composited: ${animations.slice(0, 5).join('; ')}`);
+  return lines;
+}
 
 try {
   await waitFor(base);
@@ -108,6 +139,7 @@ try {
           { stdio: 'ignore' },
         );
         const report = JSON.parse(readFileSync(out, 'utf8'));
+        lastReport = report;
         if (report.runtimeError) throw new Error(`${route}: ${report.runtimeError.message}`);
         for (const key of CATEGORIES) scores[key].push(Math.round(report.categories[key].score * 100));
         metrics.lcp.push(report.audits['largest-contentful-paint'].numericValue);
@@ -123,6 +155,8 @@ try {
       for (const key of GATED) {
         if (m[key] < 100) failures.push(`${preset} ${route}: ${key} ${m[key]}`);
       }
+      // A Performance score is reported, not gated, so print why it dropped: the log is all CI keeps.
+      if (m.performance < 100) for (const line of explainPerformance(lastReport)) console.log(`    ${line}`);
     }
   }
 } finally {
