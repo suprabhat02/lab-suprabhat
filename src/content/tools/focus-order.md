@@ -24,7 +24,7 @@ keywords:
   - keyboard navigation
   - wcag 2.4.3
 publishedAt: 2026-11-29
-updatedAt: 2026-12-01
+updatedAt: 2026-12-06
 ogTitle: Where does Tab go next?
 ---
 

@@ -25,7 +25,7 @@ keywords:
   - '@scope'
   - css nesting
 publishedAt: 2026-11-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-06
 ogTitle: Which CSS selector wins?
 ---
 
