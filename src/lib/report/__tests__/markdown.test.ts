@@ -5,6 +5,37 @@ describe('cell', () => {
   it('keeps a table cell on one line and escapes pipes and backslashes', () => {
     expect(cell(' a | b\nc\r\nd \\ ')).toBe('a \\| b c d \\\\');
   });
+
+  it('escapes a backslash before the character after it, never twice', () => {
+    // An input backslash before a pipe must stay a visible backslash, not escape the pipe.
+    expect(cell('a\\|b')).toBe('a\\\\\\|b');
+    expect(cell('\\*')).toBe('\\\\\\*');
+    expect(cell('C:\\path\\')).toBe('C:\\\\path\\\\');
+  });
+
+  it('shows pasted Markdown, HTML and mentions as text', () => {
+    expect(cell('Open <menu> & *Save*')).toBe('Open \\<menu\\> \\& \\*Save\\*');
+    expect(cell('[x](javascript:y) `z` _w_ ~v~ $u$ @team')).toBe(
+      '\\[x\\](javascript:y) \\`z\\` \\_w\\_ \\~v\\~ \\$u\\$ \\@team',
+    );
+  });
+
+  it('escapes a block marker only at the start of the value', () => {
+    expect(cell('# Title')).toBe('\\# Title');
+    expect(cell('> quote')).toBe('\\> quote');
+    expect(cell('- item - more')).toBe('\\- item - more');
+    expect(cell('+ item')).toBe('\\+ item');
+    expect(cell('2. step')).toBe('2\\. step');
+    expect(cell('10) step')).toBe('10\\) step');
+    expect(cell('1.5 rem')).toBe('1.5 rem');
+    expect(cell('Line 3. Done')).toBe('Line 3. Done');
+  });
+
+  it('leaves ordinary text alone', () => {
+    expect(cell('Opens the menu (popover), then closes it.')).toBe(
+      'Opens the menu (popover), then closes it.',
+    );
+  });
 });
 
 describe('code', () => {
