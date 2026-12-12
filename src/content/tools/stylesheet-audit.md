@@ -22,7 +22,7 @@ keywords:
   - CSS layers
   - CSS maintenance
 publishedAt: 2026-11-25
-updatedAt: 2026-12-01
+updatedAt: 2026-12-06
 ogTitle: See the shape of your CSS
 ---
 

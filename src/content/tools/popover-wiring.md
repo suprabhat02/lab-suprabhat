@@ -24,6 +24,6 @@ keywords:
   - invoker commands
   - popover dialog checker
 publishedAt: 2026-12-01
-updatedAt: 2026-12-01
+updatedAt: 2026-12-06
 ogTitle: Which button opens what?
 ---
