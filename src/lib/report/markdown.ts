@@ -1,14 +1,30 @@
 // Pure helpers for the "Copy report" Markdown. Reports quote pasted markup, so every value is
-// escaped: a pipe or newline in a name must not break a table, and a backtick must not end a code
-// span early.
+// escaped: a pipe or newline in a name must not break a table, a backtick must not end a code span
+// early, and Markdown in a pasted name must show as text instead of being rendered.
 
-/** One line of plain text, safe inside a Markdown table cell or list item. */
+/**
+ * Characters that start inline Markdown anywhere in a line: emphasis, code spans, links and images,
+ * raw HTML, entities, GFM tables and strikethrough, GitHub math and @mentions. CommonMark lets any
+ * ASCII punctuation be escaped with a backslash, so an escaped character always renders as itself.
+ * The backslash is in the same class and handled in the same single pass, so the backslash added
+ * for one character is never escaped a second time.
+ */
+const INLINE_SPECIAL = /[\\`*_[\]<>&|~$@]/g;
+
+/**
+ * One line of plain text, shown exactly as written inside a Markdown table cell, list item or
+ * paragraph. Pasted names such as `<menu>`, `*Save*` or `@team` would otherwise render as HTML,
+ * emphasis or a mention instead of the text the tool found. A leading `#`, `>`, `-`, `+` or `1.`
+ * is escaped too, so a value that starts a line can't become a heading, quote or list.
+ */
 export function cell(text: string): string {
-  return text
+  const line = text
     .replace(/\r\n?|\n/g, ' ')
-    .replace(/\\/g, '\\\\')
-    .replace(/\|/g, '\\|')
-    .trim();
+    .trim()
+    .replace(INLINE_SPECIAL, (char) => `\\${char}`);
+  if (/^[#>+-]/.test(line)) return `\\${line}`;
+  const ordinal = /^\d+(?=[.)](?: |$))/.exec(line)?.[0];
+  return ordinal === undefined ? line : `${ordinal}\\${line.slice(ordinal.length)}`;
 }
 
 /** Inline code that can hold any text, backticks included (CommonMark code spans). */

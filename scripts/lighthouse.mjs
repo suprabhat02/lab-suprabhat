@@ -12,6 +12,11 @@
 //
 // Performance is printed but never fails the check: on shared CI runners it moves with the
 // machine, not the code. The three other categories are deterministic for a static page.
+//
+// Before measuring, one throwaway run per preset loads the first route. The first audit on a
+// fresh runner pays for Chrome's and the preview server's cold start, so without it the route
+// that sorts first (the home page) scored from 69 to 100 across pull requests that never
+// touched it, while every other route held 100.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -119,25 +124,31 @@ function explainPerformance(report) {
   return lines;
 }
 
+/** One Lighthouse run of `route` with `preset`, written to `out`. */
+function audit(route, preset) {
+  execFileSync(
+    bin('lighthouse'),
+    [
+      `${base}${route}`,
+      '--quiet',
+      '--chrome-flags=--headless=new',
+      '--output=json',
+      `--output-path=${out}`,
+      ...(preset === 'desktop' ? ['--preset=desktop'] : []),
+    ],
+    { stdio: 'ignore' },
+  );
+}
+
 try {
   await waitFor(base);
   for (const preset of presets) {
+    audit(routes[0], preset); // Warm-up: its result is discarded.
     for (const route of routes) {
       const scores = Object.fromEntries(CATEGORIES.map((key) => [key, []]));
       const metrics = { lcp: [], cls: [], tbt: [] };
       for (let i = 0; i < runs; i++) {
-        execFileSync(
-          bin('lighthouse'),
-          [
-            `${base}${route}`,
-            '--quiet',
-            '--chrome-flags=--headless=new',
-            '--output=json',
-            `--output-path=${out}`,
-            ...(preset === 'desktop' ? ['--preset=desktop'] : []),
-          ],
-          { stdio: 'ignore' },
-        );
+        audit(route, preset);
         const report = JSON.parse(readFileSync(out, 'utf8'));
         lastReport = report;
         if (report.runtimeError) throw new Error(`${route}: ${report.runtimeError.message}`);
